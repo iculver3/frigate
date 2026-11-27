@@ -117,6 +117,111 @@ esac
 
 The `frigate:latest` image remains available for future use.
 
+## GPU deployment: uploaded video analysis
+
+The upload worker runs object detection and person pose estimation on an NVIDIA GPU without requiring a live camera. **Object detection is operational; fall assessment is experimental, and slip classification is unavailable.** The verified deployment on `192.168.2.144` uses container `frigatecam-gpu`, image `frigatecam:gpu-activity-4271c7800-1`, and GPU 1 (RTX PRO 6000 Blackwell Max-Q). Do not reuse the unauthenticated local smoke-test configuration above.
+
+### Build on the GPU server
+
+Use an amd64 Linux host with Docker Buildx, GNU Make, a working NVIDIA driver, and NVIDIA Container Toolkit with CDI support. Run `nvidia-ctk cdi list` and select **one** device. The current host has a dedicated CDI entry for GPU 1; `onnx:0` in the config below refers to that card's index **inside** the container, not host GPU 0.
+
+Stage the feature source in a private build directory, preserving file modes. The verified build includes uncommitted backend, frontend, and Nginx changes on top of `4271c7800`: `git archive HEAD` alone will silently build the old UI. Include the reviewed modified and new source files, not local credentials, uploaded clips, or model weights. From the staged repository root on the server:
+
+```bash
+BUILD_ID="4271c7800-activity-$(date -u +%Y%m%d%H%M%S)"
+IMAGE="frigatecam:gpu-$BUILD_ID"
+make version COMMIT_HASH="$BUILD_ID" GITHUB_REF_NAME=dev
+ARCH=amd64 COMPUTE_LEVEL="50 60 70 80 90" \
+  docker buildx bake --file=docker/tensorrt/trt.hcl tensorrt \
+  --set "tensorrt.tags=$IMAGE" --load
+```
+
+### Stage models and configure Frigate
+
+The worker does not download models. Under `$HOME/frigatecam-builds/activity-models` on the server, place the [YOLOX-tiny ONNX release](https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx), its [80 COCO class names in upstream order](https://github.com/Megvii-BaseDetection/YOLOX/blob/0.1.1rc0/yolox/data/datasets/coco_classes.py) as `yolox-coco80.txt` (one `index  label` per line, starting at `0  person`), and the `rtmo-s.onnx` artifact pinned in the [pose model manifest](frigate/data_processing/common/fall_detection/pose_model.json). Keep the model licenses with the files. The container's runtime user needs read access.
+
+Verify the staged files before starting the service:
+
+```bash
+MODEL_DIR="$HOME/frigatecam-builds/activity-models"
+(cd "$MODEL_DIR" && sha256sum --check <<'SUMS'
+427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7  yolox_tiny.onnx
+0a46b4e03398728430273e2e9a19171d8de21280a20a9a3b2c6ffc8709dc4228  yolox-coco80.txt
+1cd6a3517658903233e9ccb78666554862f57f0944b6886e2048093594aef4e7  rtmo-s.onnx
+SUMS
+)
+```
+
+Merge these settings into `/config/config.yml`, preserving existing accounts, cameras, and unrelated settings. For an upload-only installation, `cameras: {}` and `mqtt: {enabled: false}` are sufficient alongside this fragment. The ONNX detector needs the `.onnx` file, **not** the bundled OpenVINO `.xml` model.
+
+```yaml
+auth:
+  enabled: true
+tls:
+  enabled: true
+models:
+  - scene: default
+    devices: ["onnx:0"]
+    path: /activity-models/yolox_tiny.onnx
+    labelmap_path: /activity-models/yolox-coco80.txt
+    model_type: yolox
+    width: 416
+    height: 416
+    input_tensor: nchw
+    input_pixel_format: bgr
+    input_dtype: float_denorm
+fall_detection:
+  pose_model_path: /activity-models/rtmo-s.onnx
+  device: GPU
+```
+
+### Start or upgrade
+
+For upgrades, first test the candidate image with separate config/media storage and a spare loopback port. Back up the production config **before** editing it. At cutover, stop and rename the old container to keep it for rollback; never run two instances against the same writable volumes. Use the existing volume names below to preserve accounts and recordings. With `IMAGE` and `MODEL_DIR` set as above, the production launch is:
+
+```bash
+GPU_DEVICE=nvidia.com/frigate=GPU-417dfd95-e4cd-6b87-c9bd-5d0c6514eb74
+docker run -d --name frigatecam-gpu --restart=unless-stopped \
+  --device="$GPU_DEVICE" --shm-size=256m --tmpfs /tmp/cache:rw,size=512m \
+  --log-driver=json-file --log-opt max-size=10m --log-opt max-file=3 \
+  -p 127.0.0.1:8971:8971 \
+  --mount type=volume,src=frigatecam-gpu-config,dst=/config \
+  --mount type=volume,src=frigatecam-gpu-media,dst=/media/frigate \
+  --mount "type=bind,src=$MODEL_DIR,dst=/activity-models,readonly" \
+  "$IMAGE"
+docker inspect frigatecam-gpu --format 'Health={{.State.Health.Status}} Restarts={{.RestartCount}}'
+```
+
+Wait for `healthy` with no restart loop. Keep port 5000 unpublished. If cutover fails, stop and rename the replacement, restore the previous config, then rename and start the retained container. For the verified cutover these backups are `frigatecam-gpu-pre-activity1` and `/config/.config-pre-activity1.yml`; neither rollback nor upgrade requires deleting the volumes.
+
+### Verify through the browser
+
+From your workstation, forward the authenticated HTTPS port over SSH (substitute your SSH user or host alias):
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:18971:127.0.0.1:8971 user@192.168.2.144
+```
+
+Open [Analyze a video clip](https://127.0.0.1:18971/activity-analysis), sign in as a named administrator, choose a local MP4, and select **Upload and analyze**. Wait for **Analysis complete** and inspect **Detected objects** and **Activity assessments**. Anonymous access to `/api/activity-analysis/jobs/...` on the HTTPS port should return `401`.
+
+To repeat the browser check, generate a three-second control clip from the repository's public example image on a workstation with FFmpeg, then upload the resulting file:
+
+```bash
+ffmpeg -n -loop 1 -i docs/static/img/plus/attribute-example-face.jpg \
+  -t 3 -vf 'pad=ceil(iw/2)*2:ceil(ih/2)*2' -r 5 -c:v libx264 \
+  -pix_fmt yuv420p /tmp/frigate-people-and-cars.mp4
+```
+
+The verified UI run checked **15 frames**, returned **15 person detections** (peak confidence 0.91) and **30 car detections** (0.89), and analyzed **13 confirmed-person samples**, skipping none. Counts are detections across sampled frames, not unique people or vehicles. This still-image clip tests the upload-to-results path, not motion recognition.
+
+### Current limitations
+
+- **Input and capacity:** One active upload or analysis job. MP4 with one H.264 video stream only, up to 250 MiB, 10 minutes, 1080p (landscape or portrait), and 60 input FPS. The worker samples up to 5 FPS and yields to busy live detectors. Very brief actions can fall between samples.
+- **Falls:** Only confirmed person tracks supply pose evidence. Occlusion, overlapping people, or track loss can leave too little evidence. Any timestamped fall candidate is for manual review; its score is not a calibrated probability. The UI reports **Classifier not validated**. Accuracy on representative labeled camera footage has not been established.
+- **Slips:** No separately validated slip model is installed. **Classifier unavailable** does not mean “no slip,” and a possible fall does not establish its cause.
+- **Privacy and retention:** Analysis stays local. Uploaded clips do not create live events or alerts and are not used for training. Raw files are removed after completion, failure, or cancellation. Results can be deleted immediately and otherwise expire after 24 hours or on service restart.
+
 ## Donations
 
 If you would like to make a donation to support development, please use [Github Sponsors](https://github.com/sponsors/blakeblackshear).
