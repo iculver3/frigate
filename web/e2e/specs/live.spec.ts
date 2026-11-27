@@ -9,6 +9,7 @@
 
 import { test, expect, type FrigateApp } from "../fixtures/frigate-test";
 import { LivePage } from "../pages/live.page";
+import { PLACEHOLDER_PNG } from "../helpers/api-mocker";
 import {
   installWsFrameCapture,
   readWsFrames,
@@ -197,6 +198,66 @@ test.describe("Amcrest ONVIF toolbar", () => {
       app.page.getByRole("button", { name: /PTZ camera presets/i }),
     ).toBeVisible();
   }
+
+  test("Mask sits before Pan and switches only the live picture @mobile", async ({
+    frigateApp: app,
+  }) => {
+    await app.page.route(`**/api/${PTZ_CAMERA}/body-mask.mjpeg`, (route) =>
+      route.fulfill({ contentType: "image/png", body: PLACEHOLDER_PNG }),
+    );
+    await open(app, "Amcrest", ["pt", "zoom"]);
+    const mask = app.page.getByRole("checkbox", { name: "Mask", exact: true });
+    const pan = app.page.getByRole(app.isMobile ? "button" : "group", {
+      name,
+      exact: true,
+    });
+    const player = app.page.locator("#player-container");
+    const normal = player.locator(`div[data-camera="${PTZ_CAMERA}"]`);
+    await expect(normal).toBeAttached();
+    await expect(mask).not.toBeChecked();
+    const checkboxRect = await mask.boundingBox();
+    const panRect = await pan.boundingBox();
+    expect(checkboxRect!.x + checkboxRect!.width).toBeLessThanOrEqual(
+      panRect!.x,
+    );
+    await mask.focus();
+    await app.page.keyboard.press("Space");
+    await expect(mask).toBeChecked();
+    await expect(normal).not.toBeAttached();
+    await expect(
+      player.getByRole("img", { name: "Live view with person bodies masked" }),
+    ).toBeVisible();
+    await expect(
+      player.locator("video, canvas, img[src*='/latest.']"),
+    ).toHaveCount(0);
+    await expect(pan).toBeVisible();
+    await app.page.keyboard.press("Space");
+    await expect(mask).not.toBeChecked();
+    await expect(normal).toBeAttached();
+    await expect(
+      player.locator("img[src*='body-mask.mjpeg']"),
+    ).not.toBeAttached();
+  });
+
+  test("Mask on a fixed camera never falls back to raw video on error @mobile", async ({
+    frigateApp: app,
+  }) => {
+    await app.page.route("**/api/backyard/body-mask.mjpeg", (route) =>
+      route.fulfill({ contentType: "text/plain", body: "not an image" }),
+    );
+    await app.goto("/#backyard");
+    const mask = app.page.getByRole("checkbox", { name: "Mask", exact: true });
+    await mask.check();
+    await expect(
+      app.page.getByText(
+        "Masked view unavailable. No unmasked video is shown.",
+      ),
+    ).toBeVisible();
+    await expect(
+      app.page.locator("#player-container").locator("img, video, canvas"),
+    ).toHaveCount(0);
+    await expect(mask).toBeChecked();
+  });
 
   test("advertised controls send camera-specific movement followed by STOP", async ({
     frigateApp: app,

@@ -17,6 +17,7 @@ type WebRtcPlayerProps = {
   camera: string;
   playbackEnabled?: boolean;
   audioEnabled?: boolean;
+  audioOnly?: boolean;
   volume?: number;
   microphoneEnabled?: boolean;
   iOSCompatFullScreen?: boolean; // ios doesn't support fullscreen divs so we must support the video element
@@ -35,6 +36,7 @@ export default function WebRtcPlayer({
   camera,
   playbackEnabled = true,
   audioEnabled = false,
+  audioOnly = false,
   volume,
   microphoneEnabled = false,
   iOSCompatFullScreen = false,
@@ -218,7 +220,7 @@ export default function WebRtcPlayer({
     }
 
     // No mic here. It's a separate connection, so toggling talk never reloads.
-    const aPc = PeerConnection("video+audio");
+    const aPc = PeerConnection(audioOnly ? "audio" : "video+audio");
     connect(aPc);
 
     return () => {
@@ -231,7 +233,15 @@ export default function WebRtcPlayer({
         pcRef.current = undefined;
       }
     };
-  }, [camera, connect, PeerConnection, pcRef, videoRef, playbackEnabled]);
+  }, [
+    camera,
+    connect,
+    PeerConnection,
+    pcRef,
+    videoRef,
+    playbackEnabled,
+    audioOnly,
+  ]);
 
   // Backchannel connection, alive only while the mic is on.
   useEffect(() => {
@@ -459,6 +469,7 @@ export default function WebRtcPlayer({
     <video
       ref={videoRef}
       className={className}
+      disablePictureInPicture={audioOnly}
       controls={iOSCompatControls}
       autoPlay
       playsInline

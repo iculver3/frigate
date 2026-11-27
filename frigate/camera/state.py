@@ -18,6 +18,7 @@ from frigate.config import (
 from frigate.const import CLIPS_DIR, THUMB_DIR
 from frigate.ptz.autotrack import PtzAutoTracker, calculate_max_target_box
 from frigate.track.tracked_object import TrackedObject
+from frigate.util.body_mask import PersonMask, mask_person_bodies
 from frigate.util.image import (
     SharedMemoryFrameManager,
     draw_box_with_label,
@@ -47,6 +48,7 @@ class CameraState:
         self.frame_cache: dict[float, dict[str, Any]] = {}
         self.zone_objects: defaultdict[str, list[Any]] = defaultdict(list)
         self._current_frame = np.zeros(self.camera_config.frame_shape_yuv, np.uint8)
+        self._person_masks: tuple[PersonMask, ...] | None = None
         self._last_frame_shape: tuple[int, int] = self.camera_config.frame_shape_yuv
         self.current_frame_lock = threading.Lock()
         self.current_frame_time = 0.0
@@ -85,6 +87,19 @@ class CameraState:
             self.lpr_min_obj_area = self.camera_config.lpr.min_area * 20
 
     def get_current_frame(self, draw_options: dict[str, Any] = {}) -> np.ndarray:
+        if draw_options.get("person_bodies"):
+            with self.current_frame_lock:
+                # The writer replaces this array, never mutates it. cvtColor
+                # allocates a private BGR image after the lock is released.
+                source, people = self._current_frame, self._person_masks
+            if people is None:
+                return np.zeros(
+                    (source.shape[0] * 2 // 3, source.shape[1], 3), np.uint8
+                )
+            frame = cv2.cvtColor(source, cv2.COLOR_YUV2BGR_I420)
+            mask_person_bodies(frame, people)
+            return frame
+
         with self.current_frame_lock:
             frame_copy = np.copy(self._current_frame)
             frame_time = self.current_frame_time
@@ -344,6 +359,7 @@ class CameraState:
         current_detections: dict[str, dict[str, Any]],
         motion_boxes: list[tuple[int, int, int, int]],
         regions: list[tuple[int, int, int, int]],
+        person_masks: tuple[PersonMask, ...] | None = None,
     ) -> None:
         if self._discard_stale_resolution_state(current_detections):
             return
@@ -601,6 +617,12 @@ class CameraState:
             if current_frame is not None:
                 self.current_frame_time = frame_time
                 self._current_frame = np.copy(current_frame)
+                self._person_masks = (
+                    person_masks
+                    if person_masks is not None
+                    and self.frame_manager.frame_is_current(frame_name, frame_time)
+                    else None
+                )
 
             self.previous_frame_id = frame_name
 

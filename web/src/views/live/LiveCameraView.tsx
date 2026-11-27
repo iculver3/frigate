@@ -12,10 +12,12 @@ import {
 import CameraFeatureToggle from "@/components/dynamic/CameraFeatureToggle";
 import FilterSwitch from "@/components/filter/FilterSwitch";
 import LivePlayer from "@/components/player/LivePlayer";
+import MaskedLivePlayer from "@/components/player/MaskedLivePlayer";
 import StreamTechnologySelect from "@/components/player/StreamTechnologySelect";
 import LiveStreamSelect from "@/components/player/LiveStreamSelect";
 import { useAutoLiveStream } from "@/hooks/use-auto-live-stream";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import {
   DropdownMenu,
@@ -170,6 +172,7 @@ export default function LiveCameraView({
     streamNameLoaded && userPreferredLiveModeLoaded && forceLowBandwidthLoaded;
 
   const [mic, setMic] = useState(false);
+  const [maskBodies, setMaskBodies] = useState(false);
   const [debug, setDebug] = useState(false);
   // error fallback latches, layered on top in preferredLiveMode
   const [webRTC, setWebRTC] = useState(false);
@@ -445,7 +448,7 @@ export default function LiveCameraView({
   const [showStats, setShowStats] = useState(false);
 
   useSearchEffect("debug", (value: string) => {
-    if (value === "true") {
+    if (value === "true" && !maskBodies) {
       setDebug(true);
     }
 
@@ -563,12 +566,12 @@ export default function LiveCameraView({
   }, [windowAspectRatio, containerRef]);
 
   const cameraAspectRatio = useMemo(() => {
-    if (fullResolution.width && fullResolution.height) {
+    if (!maskBodies && fullResolution.width && fullResolution.height) {
       return fullResolution.width / fullResolution.height;
     } else {
       return camera.detect.width / camera.detect.height;
     }
-  }, [camera, fullResolution]);
+  }, [camera, fullResolution, maskBodies]);
 
   const constrainedAspectRatio = useMemo<number>(() => {
     if (isMobile || fullscreen) {
@@ -746,6 +749,22 @@ export default function LiveCameraView({
                 )}
               </Button>
             )}
+            <Label
+              htmlFor="live-body-mask"
+              title={t("bodyMask.description")}
+              className="flex min-h-8 cursor-pointer items-center gap-1 bg-secondary px-1.5 text-secondary-foreground"
+            >
+              <Checkbox
+                id="live-body-mask"
+                checked={maskBodies}
+                disabled={debug || (!maskBodies && (!cameraEnabled || pip))}
+                onCheckedChange={(checked) => {
+                  if (checked && document.pictureInPictureElement) return;
+                  setMaskBodies(checked === true);
+                }}
+              />
+              {t("bodyMask.label")}
+            </Label>
             {camera.onvif.host && cameraEnabled && !debug && (
               <AmcrestPtzToolbar
                 key={camera.name}
@@ -788,7 +807,7 @@ export default function LiveCameraView({
                     setPip(false);
                   }
                 }}
-                disabled={!cameraEnabled || debug}
+                disabled={!cameraEnabled || debug || maskBodies}
               />
             )}
             {supports2WayTalk && (
@@ -857,6 +876,7 @@ export default function LiveCameraView({
               supportsAudioOutput={supportsAudioOutput}
               supports2WayTalk={supports2WayTalk}
               cameraEnabled={cameraEnabled}
+              maskBodies={maskBodies}
               debug={debug}
               setDebug={setDebug}
             />
@@ -921,30 +941,45 @@ export default function LiveCameraView({
                     </Stage>
                   </div>
                 )}
-                <LivePlayer
-                  key={camera.name}
-                  className={fullscreen ? "rounded-none" : ""}
-                  windowVisible
-                  showStillWithoutActivity={false}
-                  alwaysShowCameraName={false}
-                  cameraConfig={camera}
-                  playAudio={audio}
-                  playInBackground={playInBackground ?? false}
-                  showStats={showStats}
-                  micEnabled={mic}
-                  iOSCompatFullScreen={isIOS}
-                  preferredLiveMode={preferredLiveMode}
-                  autoLive={preferencesLoaded}
-                  useWebGL={true}
-                  streamName={streamName ?? ""}
-                  pip={pip}
-                  containerRef={containerRef}
-                  setFullResolution={setFullResolution}
-                  onError={handleError}
-                  onHealthSample={autoSelected ? onHealthSample : undefined}
-                  streamAuto={autoSelected}
-                  onMicrophoneError={handleMicrophoneError}
-                />
+                {maskBodies ? (
+                  <MaskedLivePlayer
+                    key={camera.name}
+                    camera={camera.name}
+                    enabled={cameraEnabled}
+                    stream={preferencesLoaded ? (streamName ?? "") : ""}
+                    mode={preferredLiveMode}
+                    audio={Boolean(audio && supportsAudioOutput)}
+                    mic={mic}
+                    playInBackground={playInBackground ?? false}
+                    onError={handleError}
+                    onMicrophoneError={handleMicrophoneError}
+                  />
+                ) : (
+                  <LivePlayer
+                    key={camera.name}
+                    className={fullscreen ? "rounded-none" : ""}
+                    windowVisible
+                    showStillWithoutActivity={false}
+                    alwaysShowCameraName={false}
+                    cameraConfig={camera}
+                    playAudio={audio}
+                    playInBackground={playInBackground ?? false}
+                    showStats={showStats}
+                    micEnabled={mic}
+                    iOSCompatFullScreen={isIOS}
+                    preferredLiveMode={preferredLiveMode}
+                    autoLive={preferencesLoaded}
+                    useWebGL={true}
+                    streamName={streamName ?? ""}
+                    pip={pip}
+                    containerRef={containerRef}
+                    setFullResolution={setFullResolution}
+                    onError={handleError}
+                    onHealthSample={autoSelected ? onHealthSample : undefined}
+                    streamAuto={autoSelected}
+                    onMicrophoneError={handleMicrophoneError}
+                  />
+                )}
               </div>
             </TransformComponent>
             {camera?.audio?.enabled_in_config &&
@@ -1017,6 +1052,7 @@ type FrigateCameraFeaturesProps = {
   supportsAudioOutput: boolean;
   supports2WayTalk: boolean;
   cameraEnabled: boolean;
+  maskBodies: boolean;
   debug: boolean;
   setDebug: (debug: boolean) => void;
 };
@@ -1048,6 +1084,7 @@ function FrigateCameraFeatures({
   supportsAudioOutput,
   supports2WayTalk,
   cameraEnabled,
+  maskBodies,
   debug,
   setDebug,
 }: FrigateCameraFeaturesProps) {
@@ -1354,7 +1391,7 @@ function FrigateCameraFeatures({
           isActive={false}
           title={t("snapshot.takeSnapshot")}
           onClick={handleSnapshotClick}
-          disabled={!cameraEnabled || debug || isSnapshotLoading}
+          disabled={!cameraEnabled || debug || maskBodies || isSnapshotLoading}
           loading={isSnapshotLoading}
         />
         {!fullscreen && (
@@ -1671,6 +1708,7 @@ function FrigateCameraFeatures({
                       className="ml-1"
                       id="debug"
                       checked={debug}
+                      disabled={maskBodies}
                       onCheckedChange={(checked) => setDebug(checked)}
                     />
                   </div>
@@ -1987,7 +2025,9 @@ function FrigateCameraFeatures({
                 <div className="flex flex-row items-stretch gap-2">
                   <Button
                     onClick={handleSnapshotClick}
-                    disabled={!cameraEnabled || debug || isSnapshotLoading}
+                    disabled={
+                      !cameraEnabled || debug || maskBodies || isSnapshotLoading
+                    }
                     className="h-auto w-full whitespace-normal"
                   >
                     {isSnapshotLoading && (
@@ -2045,6 +2085,7 @@ function FrigateCameraFeatures({
                 <FilterSwitch
                   label={t("streaming.debugView", { ns: "components/dialog" })}
                   isChecked={debug}
+                  disabled={maskBodies}
                   onCheckedChange={(checked) => setDebug(checked)}
                 />
               </div>

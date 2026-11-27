@@ -6059,6 +6059,37 @@ paths:
         - frigateUserAuth: []
       x-required-role: camera
       description: '**Access:** Authenticated user with access to the referenced camera.'
+  /{camera_name}/body-mask.mjpeg:
+    get:
+      tags:
+        - Media
+      summary: Body Mask Feed
+      description: |-
+        **Access:** Authenticated user with access to the referenced camera.
+
+        Stream detect frames with detected people's bodies covered, without altering recordings.
+      operationId: body_mask_feed__camera_name__body_mask_mjpeg_get
+      parameters:
+        - name: camera_name
+          in: path
+          required: true
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Camera Name
+      responses:
+        '200':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateUserAuth: []
+      x-required-role: camera
   /{camera_name}/ptz/info:
     get:
       tags:

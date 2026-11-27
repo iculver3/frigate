@@ -34,6 +34,7 @@ from frigate.ptz.autotrack import ptz_moving_at_frame_time
 from frigate.track import ObjectTracker
 from frigate.track.norfair_tracker import NorfairTracker
 from frigate.track.tracked_object import TrackedObjectAttribute
+from frigate.util.body_mask import snapshot_person_masks
 from frigate.util.builtin import EventsPerSecond
 from frigate.util.image import (
     FrameManager,
@@ -620,6 +621,16 @@ def process_frames(
         else:
             fps_tracker.update()
             camera_metrics.process_fps.value = fps_tracker.eps()
+            person_masks = (
+                snapshot_person_masks(
+                    detections.values(),
+                    frame_time,
+                    (d[2] for d in consolidated_detections if d[0] == "person"),
+                )
+                if camera_config.detect.enabled
+                and "person" in camera_config.objects.track
+                else None
+            )
             detected_objects_queue.put(
                 (
                     camera_config.name,
@@ -628,6 +639,7 @@ def process_frames(
                     detections,
                     motion_boxes,
                     regions,
+                    person_masks,
                 )
             )
             camera_metrics.detection_fps.value = object_detector.fps.eps()

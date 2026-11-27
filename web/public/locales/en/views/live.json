@@ -4,6 +4,12 @@
     "withCamera": "{{camera}} - Live - CameraAI"
   },
   "lowBandwidthMode": "Low-bandwidth Mode",
+  "bodyMask": {
+    "label": "Mask",
+    "description": "Cover detected people except their faces in this live view only.",
+    "picture": "Live view with person bodies masked",
+    "unavailable": "Masked view unavailable. No unmasked video is shown."
+  },
   "twoWayTalk": {
     "enable": "Enable Two Way Talk",
     "disable": "Disable Two Way Talk",

@@ -142,6 +142,31 @@ async def mjpeg_feed(
         )
 
 
+@router.get(
+    "/{camera_name}/body-mask.mjpeg",
+    dependencies=[Depends(require_camera_access)],
+    response_class=StreamingResponse,
+)
+async def body_mask_feed(request: Request, camera_name: str):
+    """Stream detect frames with detected people's bodies covered, without altering recordings."""
+    camera = request.app.frigate_config.cameras.get(camera_name)
+    if camera is None or camera_name == "birdseye":
+        return JSONResponse(
+            content={"success": False, "message": "Camera not found"}, status_code=404
+        )
+    return StreamingResponse(
+        imagestream(
+            request.app.detected_frames_processor,
+            camera_name,
+            min(5, max(1, camera.detect.fps)),
+            min(720, camera.detect.height or 360),
+            {"person_bodies": True},
+        ),
+        media_type="multipart/x-mixed-replace;boundary=frame",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
+
+
 def imagestream(
     detected_frames_processor: TrackedObjectProcessor,
     camera_name: str,
