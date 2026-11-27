@@ -158,7 +158,7 @@ function useHelpfulLinks(content: string | undefined) {
     if (content.includes("The current SHM size of")) {
       links.push({
         link: getLocaleDocUrl(
-          "frigate/installation/#calculating-required-shm-size",
+          "troubleshooting/common_errors/#shared-memory-calculator",
         ),
         text: "Calculate Correct SHM Size",
       });

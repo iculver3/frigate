@@ -15,7 +15,7 @@ Semantic Search is accessed via the _Explore_ view in the CameraAI+ UI.
 
 :::info
 
-Semantic search requires a one-time internet connection to download embedding models from HuggingFace. Once cached, models work fully offline. See [Network Requirements](/frigate/network_requirements#one-time-model-downloads) for details.
+Semantic search requires a one-time internet connection to download embedding models from HuggingFace. Once cached, models work fully offline. See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#one-time-model-downloads) for details.
 
 :::
 

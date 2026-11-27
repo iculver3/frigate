@@ -24,7 +24,7 @@ The jsmpeg live view will use more browser and client GPU resources. Using go2rt
 
 :::info
 
-WebRTC may use an external STUN server for NAT traversal. MSE and HLS streaming do not require any internet access. See [Network Requirements](/frigate/network_requirements#webrtc-stun) for details.
+WebRTC may use an external STUN server for NAT traversal. MSE and HLS streaming do not require any internet access. See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#webrtc-stun) for details.
 
 :::
 
@@ -252,7 +252,7 @@ See [go2rtc WebRTC docs](https://github.com/AlexxIT/go2rtc/tree/v1.9.14#module-w
 For devices that support two way talk, CameraAI+ can be configured to use the feature from the camera's Live view in the Web UI. You should:
 
 - Set up go2rtc with [WebRTC](#webrtc-extra-configuration).
-- Ensure you access CameraAI+ via https (may require [opening port 8971](/frigate/installation/#ports)).
+- Ensure you access CameraAI+ via https (may require [opening port 8971](https://docs.frigate.video/frigate/installation/#ports)).
 - For the Home Assistant CameraAI+ card, [follow the docs](http://card.camera/#/usage/2-way-audio) for the correct source.
 
 The two-way talk control in the single-camera Live view is only enabled when WebRTC is available; if WebRTC isn't configured or can't connect, the control is shown disabled.

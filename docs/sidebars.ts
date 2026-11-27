@@ -4,23 +4,7 @@ import frigateHttpApiSidebar from "./docs/integrations/api/sidebar";
 
 const sidebars: SidebarsConfig = {
   docs: {
-    "CameraAI+": [
-      "frigate/index",
-      "frigate/hardware",
-      "frigate/planning_setup",
-      "frigate/installation",
-      "frigate/updating",
-      "frigate/camera_setup",
-      "frigate/video_pipeline",
-      "frigate/network_requirements",
-      "frigate/glossary",
-    ],
-    Guides: [
-      "guides/getting_started",
-      "guides/ha_notifications",
-      "guides/ha_network_storage",
-      "guides/reverse_proxy",
-    ],
+    "CameraAI+": ["home"],
     Usage: [
       "usage/live",
       "usage/review",
@@ -192,10 +176,6 @@ const sidebars: SidebarsConfig = {
         },
         items: ["troubleshooting/cpu", "troubleshooting/memory"],
       },
-    ],
-    Development: [
-      "development/contributing",
-      "development/contributing-boards",
     ],
   },
 };

@@ -208,7 +208,7 @@ CameraAI+ supports fully local audio transcription using either `sherpa-onnx` or
 
 :::info
 
-Audio transcription requires a one-time internet connection to download the Whisper or Sherpa-ONNX model on first use. Once cached, transcription runs fully offline. See [Network Requirements](/frigate/network_requirements#one-time-model-downloads) for details.
+Audio transcription requires a one-time internet connection to download the Whisper or Sherpa-ONNX model on first use. Once cached, transcription runs fully offline. See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#one-time-model-downloads) for details.
 
 :::
 

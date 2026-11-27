@@ -4,6 +4,7 @@ title: Common Error Messages
 ---
 
 import FaqItem from "@site/src/components/FaqItem";
+import ShmCalculator from "@site/src/components/ShmCalculator";
 
 This page is an index of error messages you might see in CameraAI+'s logs, what each one means, and where to go next. It is organized by the kind of problem, not by which component logged the message.
 
@@ -127,7 +128,7 @@ This comes from the NVIDIA container runtime while starting the container, not f
 The process was killed by the CPU for executing an unsupported instruction. There are two distinct causes in CameraAI+:
 
 - **A Coral EdgeTPU** on a newer kernel with an outdated gasket driver. See [EdgeTPU: Illegal instruction](/troubleshooting/edgetpu#attempting-to-load-tpu-as-pci--fatal-python-error-illegal-instruction).
-- **A CPU without AVX/AVX2**, when enabling semantic search, face recognition, license plate recognition, classification, or audio transcription. These features use libraries compiled with AVX and crash immediately on CPUs that lack it (commonly Intel Celeron/Pentium before the 2020 Tiger Lake generation). See the [CPU requirements](/frigate/planning_setup#cpu).
+- **A CPU without AVX/AVX2**, when enabling semantic search, face recognition, license plate recognition, classification, or audio transcription. These features use libraries compiled with AVX and crash immediately on CPUs that lack it (commonly Intel Celeron/Pentium before the 2020 Tiger Lake generation). See the [CPU requirements](https://docs.frigate.video/frigate/planning_setup/#cpu).
 
 </FaqItem>
 
@@ -157,7 +158,7 @@ See [GPU: no supported devices found](/troubleshooting/gpu#cant-get-optimization
 
 CameraAI+ ran out of shared memory (`/dev/shm`). The container's `shm_size` is too small for the number and resolution of your detect streams, or you added cameras after startup without increasing it.
 
-See [Calculating required shm-size](/frigate/installation#calculating-required-shm-size). If you cannot increase `shm_size`, lowering the `SHM_MAX_FRAMES` environment variable reduces how many frames CameraAI+ buffers per camera.
+Use the [shared memory calculator](#shared-memory-calculator) to size the container. If you cannot increase `shm_size`, lowering the `SHM_MAX_FRAMES` environment variable reduces how many frames CameraAI+ buffers per camera.
 
 </FaqItem>
 
@@ -174,6 +175,12 @@ See [Recordings: No space left on device](/troubleshooting/recordings#i-see-the-
 A silent exit is usually the host or container out-of-memory killer. Because `/dev/shm` and `/tmp/cache` are memory-backed, they count against the container's memory limit, so aggressive shm or cache sizing can trigger it. Give the container more memory, or reduce shm/cache sizing, and check the host's OOM messages (`dmesg`).
 
 </FaqItem>
+
+### Shared memory calculator
+
+Enter the number of cameras and the resolution of their **detect** streams, not their recording streams. For Docker Compose, use the result for the service’s `shm_size`.
+
+<ShmCalculator />
 
 ## Database
 

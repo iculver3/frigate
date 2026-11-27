@@ -9,7 +9,7 @@ For more information about how to use Plus to improve your model, see the [Plus 
 
 :::info
 
-Plus requires an active internet connection to communicate with `https://api.frigate.video` for model downloads, image uploads, and annotations. See [Network Requirements](/frigate/network_requirements#frigate) for details.
+Plus requires an active internet connection to communicate with `https://api.frigate.video` for model downloads, image uploads, and annotations. See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#frigate) for details.
 
 :::
 

@@ -27,12 +27,12 @@ services:
       - /dev/dri/renderD128:/dev/dri/renderD128 # Intel / AMD GPU, update for your hardware
 ```
 
-Or with `docker run`, add `--device /dev/dri/renderD128`. See the [installation docs](/frigate/installation) for a complete example.
+Or with `docker run`, add `--device /dev/dri/renderD128`. See the [installation docs](https://docs.frigate.video/frigate/installation/) for a complete example.
 
 If it still isn't working after passing the device through:
 
 - **Confirm the render node exists and is the correct one.** Run `ls /dev/dri` on the host. You should see one or more `renderD12X` entries. Systems with more than one GPU (an Intel iGPU plus a discrete GPU) can expose both `/dev/dri/renderD128` and `/dev/dri/renderD129`, and the numbering is not guaranteed. Pass through the correct node, or map the entire directory (`/dev/dri:/dev/dri`, or `--device /dev/dri`) so all render nodes are available.
-- **Check device permissions.** The CameraAI+ process must be able to access the render node. This is usually automatic when the container runs as root (the default), but nested setups such as an unprivileged Proxmox/LXC container often require making the device accessible on the host (for example, a world-readable render node) or running the container privileged. Note that running CameraAI+ inside an LXC is not officially supported. See the [installation docs](/frigate/installation#proxmox) for details.
+- **Check device permissions.** The CameraAI+ process must be able to access the render node. This is usually automatic when the container runs as root (the default), but nested setups such as an unprivileged Proxmox/LXC container often require making the device accessible on the host (for example, a world-readable render node) or running the container privileged. Note that running CameraAI+ inside an LXC is not officially supported. See the [installation docs](https://docs.frigate.video/frigate/installation/#proxmox) for details.
 
 ### Failed to download frame: -5
 

@@ -56,7 +56,7 @@ Hover over any dot to see a tooltip describing what it means. Open a section to 
 
 ## Configuration File Location
 
-For users who prefer to edit the YAML configuration file directly, it is recommended to start with a minimal configuration and add to it as described in [the getting started guide](../guides/getting_started.md).
+For users who prefer to edit the YAML configuration file directly, it is recommended to start with a minimal configuration and then [add your camera inputs](./cameras.md#setting-up-camera-inputs).
 
 - **Home Assistant App:** `/addon_configs/<addon_directory>/config.yml` (see [directory list](#accessing-app-config-dir))
 - **All other installations:** Map to `/config/config.yml` inside the container

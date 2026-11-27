@@ -9,7 +9,7 @@ The best way to integrate with Home Assistant is to use the [official integratio
 
 ### Preparation
 
-CameraAI+ itself must be installed and running before setting up the integration. See the [installation documentation](../frigate/installation.md) for details.
+CameraAI+ itself must be installed and running before setting up the integration. See the [installation documentation](https://docs.frigate.video/frigate/installation/) for details.
 
 The CameraAI+ integration requires the `mqtt` integration to be installed and
 manually configured first.

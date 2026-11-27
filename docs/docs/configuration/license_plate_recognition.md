@@ -14,7 +14,7 @@ LPR works best when the license plate is clearly visible to the camera. For movi
 
 :::info
 
-License plate recognition requires a one-time internet connection to download OCR and detection models from GitHub. Once cached, models work fully offline. See [Network Requirements](/frigate/network_requirements#one-time-model-downloads) for details.
+License plate recognition requires a one-time internet connection to download OCR and detection models from GitHub. Once cached, models work fully offline. See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#one-time-model-downloads) for details.
 
 :::
 

@@ -230,7 +230,7 @@ export default function StorageMetrics({
                       <div className="mt-2 flex items-center text-primary">
                         <Link
                           to={getLocaleDocUrl(
-                            "frigate/installation#calculating-required-shm-size",
+                            "troubleshooting/common_errors/#shared-memory-calculator",
                           )}
                           target="_blank"
                           rel="noopener noreferrer"

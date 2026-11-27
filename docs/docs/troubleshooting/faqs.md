@@ -5,7 +5,7 @@ title: Frequently Asked Questions
 
 ### Fatal Python error: Bus error
 
-This error message is due to a shm-size that is too small. Try updating your shm-size according to [this guide](../frigate/installation.md#calculating-required-shm-size).
+This error message is due to a shm-size that is too small. Try updating your shm-size according to [this guide](/troubleshooting/common_errors/#shared-memory-calculator).
 
 ### How can I get sound or audio in my recordings? {#audio-in-recordings}
 
@@ -29,7 +29,7 @@ You can open `chrome://media-internals/` in another tab and then try to playback
 
 ### What do I do if my cameras sub stream is not good enough?
 
-CameraAI+ generally [recommends cameras with configurable sub streams](/frigate/hardware.md). However, if your camera does not have a sub stream that is a suitable resolution, the main stream can be resized.
+CameraAI+ generally [recommends cameras with configurable sub streams](https://docs.frigate.video/frigate/hardware/). However, if your camera does not have a sub stream that is a suitable resolution, the main stream can be resized.
 
 To do this efficiently the following setup is required:
 
@@ -179,9 +179,9 @@ See [Object Filters](../configuration/object_filters.md) for more on tuning `min
 
 ### How do I correct CameraAI+ when it detects something as the wrong object? {/* #how-do-i-correct-frigate-when-it-detects-something-as-the-wrong-object */}
 
-CameraAI+'s object detection relies on a machine learning [model](../frigate/glossary.md#model), and the free [COCO-trained](https://cocodataset.org/#explore) models that ship with CameraAI+ can misidentify objects in scenes they weren't trained on. There are two ways to handle this, depending on whether you want to _teach_ the model or just _suppress_ the bad result.
+CameraAI+'s object detection relies on a machine learning [model](https://docs.frigate.video/frigate/glossary/#model), and the free [COCO-trained](https://cocodataset.org/#explore) models that ship with CameraAI+ can misidentify objects in scenes they weren't trained on. There are two ways to handle this, depending on whether you want to _teach_ the model or just _suppress_ the bad result.
 
-**Train or fine-tune a model with your own images.** The most durable fix is to improve the model itself. The biggest gains usually come from fine-tuning a model on images from your own cameras so it learns your specific scene. Some tools are freely available, and [Plus](https://frigate.video/plus) is a paid option that does this - models are trained on security-camera footage and can be fine-tuned on images you submit from your own setup. When CameraAI+ mislabels something, open the tracked object in Explore, select the **Snapshot** tab, and use **Submit to Plus** to send the example with the correct label (or mark it as a [false positive](../frigate/glossary.md#false-positive)). Once you've submitted examples and [requested a model](../plus/first_model.md), the retrained model will be more accurate for your cameras. See [Submitting examples to Plus](../integrations/plus.md#submit-examples) for the full workflow.
+**Train or fine-tune a model with your own images.** The most durable fix is to improve the model itself. The biggest gains usually come from fine-tuning a model on images from your own cameras so it learns your specific scene. Some tools are freely available, and [Plus](https://frigate.video/plus) is a paid option that does this - models are trained on security-camera footage and can be fine-tuned on images you submit from your own setup. When CameraAI+ mislabels something, open the tracked object in Explore, select the **Snapshot** tab, and use **Submit to Plus** to send the example with the correct label (or mark it as a [false positive](https://docs.frigate.video/frigate/glossary/#false-positive)). Once you've submitted examples and [requested a model](../plus/first_model.md), the retrained model will be more accurate for your cameras. See [Submitting examples to Plus](../integrations/plus.md#submit-examples) for the full workflow.
 
 **Suppress the misidentification with filters.** You can use filters to stop a specific false positive from being tracked:
 

@@ -91,7 +91,7 @@ export default function OtherOptions({
           ) : (
             <p className={styles.helpText}>
               See{" "}
-              <Link to="/frigate/installation#calculating-required-shm-size">
+              <Link to="/troubleshooting/common_errors/#shared-memory-calculator">
                 calculating required SHM size
               </Link>{" "}
               for the correct value.

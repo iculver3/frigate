@@ -48,7 +48,7 @@ Video decoding is one of the most CPU-intensive tasks in CameraAI+. While an AI 
 
 ### Configuration
 
-CameraAI+ provides preset configurations for common hardware acceleration scenarios. Set up `hwaccel_args` based on your hardware in your [configuration](../configuration/advanced/reference.md) as described in the [getting started guide](../guides/getting_started.md).
+CameraAI+ provides preset configurations for common hardware acceleration scenarios. Set up `hwaccel_args` based on your hardware in your [configuration](../configuration/advanced/reference.md) as described in the [video acceleration guide](../configuration/hardware_acceleration_video.md).
 
 ### Troubleshooting Hardware Acceleration
 
@@ -64,7 +64,7 @@ If hardware acceleration isn't working:
 
 **Priority: Critical**
 
-Choosing the right detector for your hardware is the single most important factor for detection performance. The detector is responsible for running the AI model that identifies objects in video frames. Different detector types have vastly different performance characteristics and hardware requirements, as detailed in the [hardware documentation](../frigate/hardware.md).
+Choosing the right detector for your hardware is the single most important factor for detection performance. The detector is responsible for running the AI model that identifies objects in video frames. Different detector types have vastly different performance characteristics and hardware requirements, as detailed in the [hardware documentation](https://docs.frigate.video/frigate/hardware/).
 
 ### Understanding Detector Performance
 
@@ -74,7 +74,7 @@ CameraAI+ uses motion detection as a first-line check before running expensive o
 
 ### Choosing the Right Detector
 
-Different detectors have vastly different performance characteristics, see the expected performance for object detectors in [the hardware docs](../frigate/hardware.md)
+Different detectors have vastly different performance characteristics, see the expected performance for object detectors in [the hardware docs](https://docs.frigate.video/frigate/hardware/)
 
 ### Multiple Detector Instances
 

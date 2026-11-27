@@ -88,7 +88,7 @@ const ShmCalculator = () => {
           The resolution below is the <strong>detect</strong> stream resolution,
           not the <strong>record</strong> stream resolution. SHM size is
           determined by the detect resolution used for object detection.{" "}
-          <Link to="/frigate/camera_setup#choosing-a-detect-resolution">
+          <Link to="/configuration/cameras/#setting-up-camera-inputs">
             Learn more about choosing a detect resolution.
           </Link>
         </Admonition>

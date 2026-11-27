@@ -550,7 +550,7 @@ docker exec -it frigate df -h /media/frigate
 docker exec -it frigate mount | grep media
 ```
 
-See the [storage mount layout](/frigate/installation#storage) for how the volumes are expected to be configured.
+See the [storage mount layout](https://docs.frigate.video/frigate/installation/#storage) for how the volumes are expected to be configured.
 
 ### The `/tmp/cache` area is separate
 

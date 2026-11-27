@@ -300,17 +300,17 @@ models:
 
 This detector is available for use with the Hailo-8, Hailo-8L and Hailo-8R AI Acceleration Modules. The integration identifies which of them is attached and selects the matching default model if no custom model is specified.
 
-See the [installation docs](../frigate/installation.md#hailo-8) for information on configuring the Hailo hardware.
+See the [installation docs](https://docs.frigate.video/frigate/installation/#hailo-8) for information on configuring the Hailo hardware.
 
 :::info
 
-If no custom model is provided, the Hailo detector downloads a default model from the Hailo Model Zoo on first startup. Once cached, the model works fully offline. See [Network Requirements](/frigate/network_requirements#hardware-specific-detector-models) for details.
+If no custom model is provided, the Hailo detector downloads a default model from the Hailo Model Zoo on first startup. Once cached, the model works fully offline. See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#hardware-specific-detector-models) for details.
 
 :::
 
 :::info
 
-The HailoRT runtime is not part of the CameraAI+ image. It is downloaded and installed into `/config/.local` the first time a Hailo detector is configured, verified against pinned checksums, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](/frigate/network_requirements#detector-runtimes) for how to provide the files yourself.
+The HailoRT runtime is not part of the CameraAI+ image. It is downloaded and installed into `/config/.local` the first time a Hailo detector is configured, verified against pinned checksums, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](https://github.com/blakeblackshear/frigate/blob/11f4dd194c6504f7007d12f4493458495551d06e/docs/docs/frigate/network_requirements.md#detector-runtimes) for how to provide the files yourself.
 
 :::
 
@@ -606,13 +606,13 @@ sidecar is named `xdna`.
 
 This detector is available for use with the MemryX MX3 accelerator M.2 module. CameraAI+ supports the MX3 on compatible hardware platforms, providing efficient and high-performance object detection.
 
-See the [installation docs](../frigate/installation.md#memryx-mx3) for information on configuring the MemryX hardware.
+See the [installation docs](https://docs.frigate.video/frigate/installation/#memryx-mx3) for information on configuring the MemryX hardware.
 
 To configure a MemryX detector, simply set the `type` attribute to `memryx` and follow the configuration guide below.
 
 :::info
 
-The MemryX SDK is not part of the CameraAI+ image. It is downloaded and installed into `/config/.local` the first time a MemryX detector is configured, verified against pinned checksums, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](/frigate/network_requirements#detector-runtimes) for how to provide the files yourself.
+The MemryX SDK is not part of the CameraAI+ image. It is downloaded and installed into `/config/.local` the first time a MemryX detector is configured, verified against pinned checksums, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](https://github.com/blakeblackshear/frigate/blob/11f4dd194c6504f7007d12f4493458495551d06e/docs/docs/frigate/network_requirements.md#detector-runtimes) for how to provide the files yourself.
 
 :::
 
@@ -676,13 +676,13 @@ For detailed instructions on compiling models, refer to the [MemryX Compiler](ht
 
 This detector is available for use with the DEEPX NPU, both the DX-M1 M.2 module and the DX-M1M on the Sixfab AI HAT+ for the Raspberry Pi 5. The configuration below applies unchanged to either form factor. DEEPX NPU support in CameraAI+ is developed and maintained by [Sixfab](https://sixfab.com).
 
-See the [installation docs](../frigate/installation.md#deepx-npu) for information on installing the DEEPX kernel driver and runtime on the host and passing the NPU through to the container.
+See the [installation docs](https://github.com/blakeblackshear/frigate/blob/11f4dd194c6504f7007d12f4493458495551d06e/docs/docs/frigate/installation.md#deepx-npu) for information on installing the DEEPX kernel driver and runtime on the host and passing the NPU through to the container.
 
 To run a model on a DEEPX NPU, list a `deepx` device on that model.
 
 :::info
 
-The DX-RT Python bindings are not part of the CameraAI+ image. They are downloaded and installed into `/config/.local` the first time a DEEPX device is configured, verified against pinned checksums, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](/frigate/network_requirements#detector-runtimes) for how to provide the files yourself.
+The DX-RT Python bindings are not part of the CameraAI+ image. They are downloaded and installed into `/config/.local` the first time a DEEPX device is configured, verified against pinned checksums, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](https://github.com/blakeblackshear/frigate/blob/11f4dd194c6504f7007d12f4493458495551d06e/docs/docs/frigate/network_requirements.md#detector-runtimes) for how to provide the files yourself.
 
 :::
 
@@ -808,7 +808,7 @@ This implementation uses the [Synaptics model conversion](https://synaptics-syna
 
 This implementation is based on sdk `v1.5.0`.
 
-See the [installation docs](../frigate/installation.md#synaptics) for information on configuring the SL-series NPU hardware.
+See the [installation docs](https://docs.frigate.video/frigate/installation/#synaptics) for information on configuring the SL-series NPU hardware.
 
 ### Configuration {#configuration-synaptics}
 
@@ -830,7 +830,7 @@ This implementation uses the [Rockchip's RKNN-Toolkit2](https://github.com/airoc
 
 :::info
 
-If no custom model is provided, the RKNN detector downloads a default model from GitHub on first startup. Once cached, the model works fully offline. See [Network Requirements](/frigate/network_requirements#hardware-specific-detector-models) for details.
+If no custom model is provided, the RKNN detector downloads a default model from GitHub on first startup. Once cached, the model works fully offline. See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#hardware-specific-detector-models) for details.
 
 :::
 
@@ -849,7 +849,7 @@ models:
 
 ### Prerequisites
 
-Make sure to follow the [Rockchip specific installation instructions](/frigate/installation#rockchip-platform).
+Make sure to follow the [Rockchip specific installation instructions](https://docs.frigate.video/frigate/installation/#rockchip-platform).
 
 :::tip
 
@@ -925,17 +925,17 @@ Hardware accelerated object detection is supported on the following SoCs:
 
 This implementation uses the [AXera Pulsar2 Toolchain](https://huggingface.co/AXERA-TECH/Pulsar2).
 
-See the [installation docs](../frigate/installation.md#axera) for information on configuring the AXEngine hardware.
+See the [installation docs](https://github.com/blakeblackshear/frigate/blob/11f4dd194c6504f7007d12f4493458495551d06e/docs/docs/frigate/installation.md#axera) for information on configuring the AXEngine hardware.
 
 :::info
 
-The AXEngine detector downloads its default model from HuggingFace on first startup. Once cached, the model works fully offline. See [Network Requirements](/frigate/network_requirements#hardware-specific-detector-models) for details.
+The AXEngine detector downloads its default model from HuggingFace on first startup. Once cached, the model works fully offline. See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#hardware-specific-detector-models) for details.
 
 :::
 
 :::info
 
-The AXEngine python package is not part of the CameraAI+ image. It is downloaded and installed into `/config/.local` the first time an AXEngine detector is configured, verified against a pinned checksum, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](/frigate/network_requirements#detector-runtimes) for how to provide the file yourself.
+The AXEngine python package is not part of the CameraAI+ image. It is downloaded and installed into `/config/.local` the first time an AXEngine detector is configured, verified against a pinned checksum, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](https://github.com/blakeblackshear/frigate/blob/11f4dd194c6504f7007d12f4493458495551d06e/docs/docs/frigate/network_requirements.md#detector-runtimes) for how to provide the file yourself.
 
 :::
 
@@ -953,11 +953,11 @@ When configuring the AXEngine detector, you have to specify the model name.
 
 Hardware accelerated object detection is supported on the Axelera Metis AI Accelerator, available in M.2 and PCIe card formats. Inference runs through Axelera's low-level runtime (`axelera.runtime`), which executes compiled YOLO-family models with a flat per-frame latency.
 
-See the [installation docs](../frigate/installation.md#axelera-metis) for information on configuring the Metis hardware.
+See the [installation docs](https://github.com/blakeblackshear/frigate/blob/11f4dd194c6504f7007d12f4493458495551d06e/docs/docs/frigate/installation.md#axelera-metis) for information on configuring the Metis hardware.
 
 :::info
 
-The Axelera runtime is not part of the CameraAI+ image. It is downloaded and installed into `/config/.local` the first time an Axelera detector is configured, verified against pinned checksums, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](/frigate/network_requirements#detector-runtimes) for how to provide the files yourself.
+The Axelera runtime is not part of the CameraAI+ image. It is downloaded and installed into `/config/.local` the first time an Axelera detector is configured, verified against pinned checksums, and updated automatically when a CameraAI+ release pins a new version. If the container has no internet access, see [Detector runtimes](https://github.com/blakeblackshear/frigate/blob/11f4dd194c6504f7007d12f4493458495551d06e/docs/docs/frigate/network_requirements.md#detector-runtimes) for how to provide the files yourself.
 
 :::
 

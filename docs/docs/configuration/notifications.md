@@ -14,7 +14,7 @@ CameraAI+ offers native notifications using the [WebPush Protocol](https://web.d
 
 :::info
 
-Push notifications require internet access from the CameraAI+ server to the browser vendor's push service (e.g., Google FCM, Mozilla autopush). See [Network Requirements](/frigate/network_requirements#push-notifications) for details.
+Push notifications require internet access from the CameraAI+ server to the browser vendor's push service (e.g., Google FCM, Mozilla autopush). See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#push-notifications) for details.
 
 :::
 
@@ -164,7 +164,7 @@ Push notifications involve CameraAI+, your browser, and your browser vendor's pu
    - CameraAI+ must be reached over `https` with a certificate your device trusts. Browsers silently refuse to register a service worker otherwise, and a self-signed certificate that is not installed as trusted on the device will fail.
    - On iOS, notifications only work when CameraAI+ has been installed to the Home Screen via **Share > Add to Home Screen** and opened from that icon. Safari and Chrome tabs cannot receive web push on iOS.
    - Each device must be registered individually, and CameraAI+ must be restarted after registering before anything can be sent, including test notifications.
-   - The CameraAI+ server needs outbound internet access to the browser vendor's push service. See [Network Requirements](/frigate/network_requirements#push-notifications).
+   - The CameraAI+ server needs outbound internet access to the browser vendor's push service. See [Network Requirements](https://docs.frigate.video/frigate/network_requirements/#push-notifications).
 
 3. Test from the UI. Use the `Send a test notification` button in <NavPath path="Settings > Notifications" />. If the log shows `Sending test notification` but nothing arrives on the device, the problem is between the push service and your device rather than in CameraAI+.
 

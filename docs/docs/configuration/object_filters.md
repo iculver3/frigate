@@ -7,7 +7,7 @@ import ConfigTabs from "@site/src/components/ConfigTabs";
 import TabItem from "@theme/TabItem";
 import NavPath from "@site/src/components/NavPath";
 
-There are several types of object filters that can be used to reduce [false positive](/frigate/glossary#false-positive) rates.
+There are several types of object filters that can be used to reduce [false positive](https://docs.frigate.video/frigate/glossary/#false-positive) rates.
 
 ## Object Scores
 
