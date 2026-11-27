@@ -741,9 +741,15 @@ class FrigateApp:
                     notice_registry=self.notice_registry,
                     clip_analyzer=create_clip_analyzer(
                         lambda: self.config,
-                        lambda: self.stop_event.is_set()
-                        or any(d.detection_start.value for d in self.detectors.values())
-                        or any(not q.empty() for q in self.detection_queues.values()),
+                        lambda: (
+                            self.stop_event.is_set()
+                            or any(
+                                d.detection_start.value for d in self.detectors.values()
+                            )
+                            or any(
+                                not q.empty() for q in self.detection_queues.values()
+                            )
+                        ),
                     ),
                 ),
                 host="127.0.0.1",
