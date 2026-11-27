@@ -2,7 +2,7 @@
   "time": {
     "untilForTime": "Bis {{time}}",
     "last7": "Letzte 7 Tage",
-    "untilForRestart": "Bis Frigate neu startet ist.",
+    "untilForRestart": "Bis CameraAI neu startet ist.",
     "today": "Heute",
     "yesterday": "Gestern",
     "thisWeek": "Diese Woche",
@@ -205,7 +205,7 @@
     "help": "Hilfe",
     "documentation": {
       "title": "Dokumentation",
-      "label": "Frigate Dokumentation"
+      "label": "CameraAI Dokumentation"
     },
     "live": {
       "allCameras": "Alle Kameras",
@@ -217,7 +217,7 @@
       "title": "Live"
     },
     "review": "Überprüfen",
-    "restart": "Frigate neu starten",
+    "restart": "CameraAI neu starten",
     "darkMode": {
       "light": "Hell",
       "label": "Dunkler Modus",
@@ -283,7 +283,7 @@
     "title": "Rolle",
     "admin": "Administrator",
     "viewer": "Zuschauer",
-    "desc": "Administratoren haben vollen Zugang zu allen Funktionen der Frigate Benutzeroberfläche. Zuschauer können nur Kameras betrachten, erkannte Objekte überprüfen und historische Aufnahmen durchsehen."
+    "desc": "Administratoren haben vollen Zugang zu allen Funktionen der CameraAI Benutzeroberfläche. Zuschauer können nur Kameras betrachten, erkannte Objekte überprüfen und historische Aufnahmen durchsehen."
   },
   "pagination": {
     "previous": {
@@ -300,13 +300,13 @@
   "notFound": {
     "title": "404",
     "desc": "Seite nicht gefunden",
-    "documentTitle": "Nicht gefunden - Frigate"
+    "documentTitle": "Nicht gefunden - CameraAI"
   },
   "selectItem": "Wähle {{item}}",
   "readTheDocumentation": "Dokumentation lesen",
   "accessDenied": {
     "desc": "Du hast keine Berechtigung diese Seite anzuzeigen.",
-    "documentTitle": "Zugang verweigert - Frigate",
+    "documentTitle": "Zugang verweigert - CameraAI",
     "title": "Zugang verweigert"
   },
   "information": {
@@ -314,7 +314,7 @@
   },
   "field": {
     "optional": "Optional",
-    "internalID": "Die interne ID, die Frigate in der Konfiguration und Datenbank verwendet"
+    "internalID": "Die interne ID, die CameraAI in der Konfiguration und Datenbank verwendet"
   },
   "list": {
     "two": "{{0}} und {{1}}",
@@ -330,7 +330,7 @@
     "title": "Seite arbeitet nicht mehr",
     "desc": "Die Seite erzeugt einen unerwarteten Fehler. Ein Reload löst das Problem meist. Wenn der Fehler weiter besteht, dann kopiere die Details und füge diese in einen Github-Diskussions-Eintrag hinzu.",
     "staleTitle": "Neuladen erforderlich",
-    "staleDesc": "Ein Teil des Interface konnte nicht geladen werden, welches meist die Ursache hat, das Frigate eine Aktualisierung durchgeführt hat während das Tab offen war. Bitte neuladen.",
+    "staleDesc": "Ein Teil des Interface konnte nicht geladen werden, welches meist die Ursache hat, das CameraAI eine Aktualisierung durchgeführt hat während das Tab offen war. Bitte neuladen.",
     "partial": "Teil des Interfaces arbeitet nicht",
     "copyDetails": "Kopiere Details",
     "copyFailed": "Kann die Details nicht in die Zwischenablage kopieren"

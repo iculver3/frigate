@@ -3,24 +3,20 @@ import * as path from "node:path";
 import type { Config, PluginConfig } from "@docusaurus/types";
 import type * as OpenApiPlugin from "docusaurus-plugin-openapi-docs";
 
-// Bump when a new stable release ships
-const STABLE_VERSION = "0.19";
-
 const config: Config = {
-  title: "Frigate",
+  title: "CameraAI+ Documentation",
   tagline: "NVR With Realtime Object Detection for IP Cameras",
-  url: "https://docs.frigate.video",
-  baseUrl: "/",
+  url: process.env.DOCS_ORIGIN || "http://localhost",
+  baseUrl: "/docs/",
+  trailingSlash: true,
   onBrokenLinks: "throw",
   onBrokenMarkdownLinks: "warn",
-  favicon: "img/branding/favicon.ico",
+  favicon: "cameraai.svg",
   organizationName: "blakeblackshear",
   projectName: "frigate",
   themes: [
     "@docusaurus/theme-mermaid",
     "docusaurus-theme-openapi-docs",
-    "@inkeep/docusaurus/chatButton",
-    "@inkeep/docusaurus/searchBar",
   ],
   markdown: {
     mermaid: true,
@@ -35,54 +31,9 @@ const config: Config = {
     },
   },
   themeConfig: {
-    announcementBar: {
-      id: "frigate_plus",
-      content: `
-        <span style="margin-right: 8px; display: inline-block; animation: pulse 2s infinite;">🚀</span>
-        Get more relevant and accurate detections with Frigate+ models.
-        <a style="margin-left: 12px; padding: 3px 10px; background: #94d2bd; color: #001219; text-decoration: none; border-radius: 4px; font-weight: 500; " target="_blank" rel="noopener noreferrer" href="https://frigate.video/plus/">Learn more</a>
-        <span style="margin-left: 8px; display: inline-block; animation: pulse 2s infinite;">✨</span>
-        <style>
-          @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50%       { transform: scale(1.1); }
-          }
-        </style>`,
-      backgroundColor: "#005f73",
-      textColor: "#e0fbfc",
-      isCloseable: false,
-    },
     docs: {
       sidebar: {
         hideable: true,
-      },
-    },
-    inkeepConfig: {
-      baseSettings: {
-        apiKey: "b1a4c4d73c9b48aa5b3cdae6e4c81f0bb3d1134eeb5a7100",
-        integrationId: "cm6xmhn9h000gs601495fkkdx",
-        organizationId: "org_map2JQEOco8U1ZYY",
-        primaryBrandColor: "#010101",
-      },
-      aiChatSettings: {
-        chatSubjectName: "Frigate",
-        botAvatarSrcUrl: "https://frigate.video/images/favicon.png",
-        getHelpCallToActions: [
-          {
-            name: "GitHub",
-            url: "https://github.com/blakeblackshear/frigate",
-            icon: {
-              builtIn: "FaGithub",
-            },
-          },
-        ],
-        quickQuestions: [
-          "How to configure and setup camera settings?",
-          "How to setup notifications?",
-          "Supported builtin detectors?",
-          "How to restream video feed?",
-          "How can I get sound or audio in my recordings?",
-        ],
       },
     },
     prism: {
@@ -127,69 +78,17 @@ const config: Config = {
       },
     ],
     navbar: {
-      title: "Frigate",
-      logo: {
-        alt: "Frigate",
-        src: "img/branding/logo.svg",
-        srcDark: "img/branding/logo-dark.svg",
-      },
-      items: [
-        {
-          href: "https://github.com/blakeblackshear/frigate/releases",
-          label: `${STABLE_VERSION}`,
-          position: "left",
-        },
-        {
-          to: "/",
-          activeBasePath: "docs",
-          label: "Docs",
-          position: "left",
-        },
-        {
-          href: "https://frigate.video",
-          label: "Website",
-          position: "right",
-        },
-        {
-          href: "http://demo.frigate.video",
-          label: "Demo",
-          position: "right",
-        },
-        {
-          type: "localeDropdown",
-          position: "right",
-          dropdownItemsAfter: [
-            {
-              label: "简体中文（社区翻译）",
-              href: "https://docs.frigate-cn.video",
-            },
-          ],
-        },
-        {
-          href: "https://github.com/blakeblackshear/frigate",
-          label: "GitHub",
-          position: "right",
-        },
-      ],
+      title: "CameraAI+ Documentation",
+      logo: { alt: "", src: "cameraai.svg" },
+      items: [{ to: "/", label: "User guide", position: "left" }],
     },
     footer: {
       style: "dark",
-      links: [
-        {
-          title: "Community",
-          items: [
-            {
-              label: "GitHub",
-              href: "https://github.com/blakeblackshear/frigate",
-            },
-            {
-              label: "Discussions",
-              href: "https://github.com/blakeblackshear/frigate/discussions",
-            },
-          ],
-        },
-      ],
-      copyright: `Copyright © ${new Date().getFullYear()} Frigate, Inc.`,
+      links: [{ title: "Source and license", items: [
+        { label: "Upstream documentation source", href: "https://github.com/blakeblackshear/frigate/tree/dev/docs" },
+        { label: "MIT license", href: "pathname:///docs/LICENSE.txt" },
+      ] }],
+      copyright: "Independent CameraAI+ edition. Original documentation copyright © 2026 Frigate, Inc.",
     },
   },
   plugins: [
@@ -223,9 +122,6 @@ const config: Config = {
         docs: {
           routeBasePath: "/",
           sidebarPath: "./sidebars.ts",
-          // Please change this to your repo.
-          editUrl:
-            "https://github.com/blakeblackshear/frigate/edit/master/docs/",
           sidebarCollapsible: false,
           docItemComponent: "@theme/ApiItem", // Derived from docusaurus-theme-openapi
         },

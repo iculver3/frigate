@@ -1,14 +1,14 @@
 {
   "documentTitle": {
-    "storage": "Lagringsstatistik - Frigate",
-    "general": "Allmän statistik - Frigate",
-    "cameras": "Kamerastatistik - Frigate",
+    "storage": "Lagringsstatistik - CameraAI",
+    "general": "Allmän statistik - CameraAI",
+    "cameras": "Kamerastatistik - CameraAI",
     "logs": {
-      "frigate": "Frigate-loggar - Frigate",
-      "go2rtc": "go2rtc-loggar - Frigate",
-      "nginx": "Nginx-loggar - Frigate"
+      "frigate": "CameraAI-loggar - CameraAI",
+      "go2rtc": "go2rtc-loggar - CameraAI",
+      "nginx": "Nginx-loggar - CameraAI"
     },
-    "enrichments": "Berikningsstatistik - Frigate"
+    "enrichments": "Berikningsstatistik - CameraAI"
   },
   "logs": {
     "copy": {
@@ -98,7 +98,7 @@
       "bandwidth": "Bandbredd",
       "unused": {
         "title": "Oanvänt",
-        "tips": "Det här värdet kanske inte korrekt motsvarar det lediga utrymme som är tillgängligt för Frigate om hårddisken även innehåller andra filer än Frigates inspelningar. Frigate spårar inte lagringsanvändning utanför sina egna inspelningar."
+        "tips": "Det här värdet kanske inte korrekt motsvarar det lediga utrymme som är tillgängligt för CameraAI om hårddisken även innehåller andra filer än CameraAIs inspelningar. CameraAI spårar inte lagringsanvändning utanför sina egna inspelningar."
       },
       "title": "Kameralagring",
       "camera": "Kamera",
@@ -108,7 +108,7 @@
     "overview": "Översikt",
     "recordings": {
       "title": "Inspelningar",
-      "tips": "Detta värde representerar den totala lagringsmängden som används av inspelningarna i Frigates databas. Frigate spårar inte lagringsanvändningen för alla filer på din disk.",
+      "tips": "Detta värde representerar den totala lagringsmängden som används av inspelningarna i CameraAIs databas. CameraAI spårar inte lagringsanvändningen för alla filer på din disk.",
       "earliestRecording": "Tidigast tillgängliga inspelning:"
     },
     "shm": {

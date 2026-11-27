@@ -3,7 +3,7 @@
   "noPreviewFoundFor": "Tidak ada Pratinjau untuk {{cameraName}}",
   "submitFrigatePlus": {
     "submit": "Kirim",
-    "title": "Kirim frame ini ke Frigate+?",
+    "title": "Kirim frame ini ke Plus?",
     "previewError": "Gagal memuat pratinjau snapshot. Rekaman mungkin tidak tersedia saat ini."
   },
   "noRecordingsFoundForThisTime": "Tidak ada rekaman ditemukan pada waktu ini",
@@ -34,10 +34,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Berhasil mengirim frame ke Frigate+"
+      "submittedFrigatePlus": "Berhasil mengirim frame ke Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Gagal mengirim frame ke Frigate+",
+      "submitFrigatePlusFailed": "Gagal mengirim frame ke Plus",
       "playRecordingsFailed": "Gagal memutar rekaman (galat {{code}}): {{message}}"
     }
   },

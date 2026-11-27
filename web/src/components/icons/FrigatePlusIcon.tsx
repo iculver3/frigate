@@ -1,24 +1,14 @@
-import { forwardRef } from "react";
-import { LuPlus } from "react-icons/lu";
-import Logo from "../Logo";
-import { cn } from "@/lib/utils";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import { LuSquarePlus } from "react-icons/lu";
 
-type FrigatePlusIconProps = {
-  className?: string;
-  onClick?: () => void;
-};
+type FrigatePlusIconProps = ComponentPropsWithoutRef<"button">;
 
-const FrigatePlusIcon = forwardRef<HTMLDivElement, FrigatePlusIconProps>(
-  ({ className, onClick }, ref) => {
+const FrigatePlusIcon = forwardRef<HTMLButtonElement, FrigatePlusIconProps>(
+  (props, ref) => {
     return (
-      <div
-        ref={ref}
-        className={cn("relative flex items-center", className)}
-        onClick={onClick}
-      >
-        <Logo className="size-full" />
-        <LuPlus className="absolute size-2 translate-x-3 translate-y-3/4" />
-      </div>
+      <button ref={ref} type="button" {...props}>
+        <LuSquarePlus aria-hidden="true" className="size-full" />
+      </button>
     );
   },
 );

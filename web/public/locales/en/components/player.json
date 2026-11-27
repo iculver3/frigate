@@ -3,7 +3,7 @@
   "noPreviewFound": "No Preview Found",
   "noPreviewFoundFor": "No Preview Found for {{cameraName}}",
   "submitFrigatePlus": {
-    "title": "Submit this frame to Frigate+?",
+    "title": "Submit this frame to Plus?",
     "submit": "Submit",
     "previewError": "Could not load snapshot preview. The recording may not be available at this time."
   },
@@ -51,10 +51,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Successfully submitted frame to Frigate+"
+      "submittedFrigatePlus": "Successfully submitted frame to Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Failed to submit frame to Frigate+",
+      "submitFrigatePlusFailed": "Failed to submit frame to Plus",
       "playRecordingsFailed": "Failed to play recordings (error {{code}}): {{message}}"
     }
   }

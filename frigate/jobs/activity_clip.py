@@ -220,7 +220,11 @@ class _Sink:
     @classmethod
     def _retain(cls, prev: Assessment, new: Assessment) -> bool:
         """Keep positives and the strongest experimental candidate across all windows."""
-        if prev.verdict == "positive":
+        if prev.verdict == "positive" or (
+            prev.action == "possible_fall"
+            and prev.verdict == "unvalidated"
+            and new.verdict == "insufficient_evidence"
+        ):
             return True
         before, after = cls._candidate(prev), cls._candidate(new)
         return (
@@ -233,10 +237,14 @@ class _Sink:
         summary = self.current.setdefault(key, {})
         for a in output.assessments:
             floor = self.initial.get(a.action)
+            # A versionless abstention can come from the engine before scoring.
+            # Only then use the loaded model's no-evidence status.
             if (
                 a.verdict == "insufficient_evidence"
+                and a.model_version is None
                 and floor
-                and floor.verdict in ("unavailable", "unvalidated")
+                and floor.verdict
+                in ("unavailable", "unvalidated", "insufficient_evidence")
             ):
                 a = floor
             prev = summary.get(a.action)

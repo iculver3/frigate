@@ -1,16 +1,16 @@
 {
   "documentTitle": {
-    "cameras": "Estadístiques de càmera - Frigate",
-    "storage": "Estadístiques d'emmagatzematge - Frigate",
-    "general": "Estadístiques generals - Frigate",
+    "cameras": "Estadístiques de càmera - CameraAI",
+    "storage": "Estadístiques d'emmagatzematge - CameraAI",
+    "general": "Estadístiques generals - CameraAI",
     "logs": {
-      "frigate": "Registres de Frigate - Frigate",
-      "go2rtc": "Registres de Go2RTC - Frigate",
-      "nginx": "Registres de Nginix - Frigate",
-      "websocket": "Registres de missatges - Frigate"
+      "frigate": "Registres de CameraAI - CameraAI",
+      "go2rtc": "Registres de Go2RTC - CameraAI",
+      "nginx": "Registres de Nginix - CameraAI",
+      "websocket": "Registres de missatges - CameraAI"
     },
-    "enrichments": "Estadístiques complementàries - Frigate",
-    "health": "Salut - Frigate"
+    "enrichments": "Estadístiques complementàries - CameraAI",
+    "health": "Salut - CameraAI"
   },
   "title": "Sistema",
   "metrics": "Mètriques del sistema",
@@ -128,7 +128,7 @@
     "recordings": {
       "title": "Gravacions",
       "earliestRecording": "Gravació més antiga disponible:",
-      "tips": "Aquest valor representa l'emmagatzematge total utilitzat per les gravacions a la base de dades de Frigate. Frigate no registre l'ús de tots els arxius del disc."
+      "tips": "Aquest valor representa l'emmagatzematge total utilitzat per les gravacions a la base de dades de CameraAI. CameraAI no registre l'ús de tots els arxius del disc."
     },
     "cameraStorage": {
       "camera": "Càmera",
@@ -138,7 +138,7 @@
       "title": "Emmagatzematge de càmera",
       "unused": {
         "title": "Sense utilitzar",
-        "tips": "Aquest valor pot no de forma exacta representar l'espai lliure disponible a Frigate si tens altres fitxers emmagatzemats en la vostra unitat més enllà dels registres de Frigate. Frigate no rastreja l'ús d'emmagatzematge extern als seus registres."
+        "tips": "Aquest valor pot no de forma exacta representar l'espai lliure disponible a CameraAI si tens altres fitxers emmagatzemats en la vostra unitat més enllà dels registres de CameraAI. CameraAI no rastreja l'ús d'emmagatzematge extern als seus registres."
       },
       "percentageOfTotalUsed": "Percentatge del total",
       "subStream": {
@@ -281,7 +281,7 @@
     "title": "Salut",
     "notices": {
       "title": "Avís",
-      "empty": "La instal·lació de Frigate és saludable",
+      "empty": "La instal·lació de CameraAI és saludable",
       "openSettings": "Obre la configuració",
       "openLink": "Obre l'enllaç",
       "noMatches": "No hi ha avisos que coincideixin amb el filtre",
@@ -299,11 +299,11 @@
         "shm_too_low": "L'assignació /dev/shm ({{total}} MB) s'hauria d'augmentar a com a mínim {{min}} MB",
         "failed_login_one": "Error en l'intent d'inici de sessió de {{user}}",
         "failed_login_other": "Intents d'inici de sessió fallits per {{user}}",
-        "update_available": "Frigate {{version}} està disponible",
+        "update_available": "La versió {{version}} del projecte original està disponible",
         "ffmpeg_high_cpu": "L'ús de la CPU FFmpeg és alt ({{cpu}}% mitjana)",
         "detect_high_cpu": "L'ús de la CPU de detecció és alt ({{cpu}}% mitjana)",
-        "object_processing_behind": "No s'ha pogut mantenir el processament d'objectes rastrejat, de manera que s'han deixat anar els fotogrames de la càmera. Comprova la utilització de la CPU, i si els límits de la CPU o la fixació al contenidor o VM estan deixant la Frigate massa poca CPU",
-        "analytics_prompt": "Considereu compartir estadístiques d'ús anònimes per ajudar els desenvolupadors a millorar Frigate"
+        "object_processing_behind": "No s'ha pogut mantenir el processament d'objectes rastrejat, de manera que s'han deixat anar els fotogrames de la càmera. Comprova la utilització de la CPU, i si els límits de la CPU o la fixació al contenidor o VM estan deixant la CameraAI massa poca CPU",
+        "analytics_prompt": "Podeu compartir estadístiques d'ús anònimes amb els desenvolupadors del projecte original"
       },
       "streamPrefix": "Flux {{index}}: {{message}}",
       "streamPrefixRestream": "Flux {{index}} (via go2rtc): {{message}}",
@@ -342,7 +342,7 @@
       "nothingConfigured": "Res configurat",
       "allCameras": "Totes les càmeres",
       "probeUnavailable": "La detecció de maquinari no està disponible",
-      "justStarted": "Frigate acaba de començar",
+      "justStarted": "CameraAI acaba de començar",
       "deviceNotFound": "{{devices}} no s'ha trobat en aquest sistema",
       "detectorNotRunning": "El procés del detector no s'està executant",
       "inferenceVerySlow": "La inferència és molt lenta ({{speed}} ms)",

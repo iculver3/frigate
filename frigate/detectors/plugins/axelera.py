@@ -373,7 +373,7 @@ class _AxeleraRuntimeInference:
             except (ImportError, ModuleNotFoundError) as exc:
                 raise ImportError(
                     "Axelera runtime (axelera.runtime) is not available in this "
-                    "environment. Frigate installs it at startup when an Axelera "
+                    "environment. CameraAI installs it at startup when an Axelera "
                     "detector is configured; check the startup log for errors."
                 ) from exc
             runtime_factory = Context

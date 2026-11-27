@@ -3,7 +3,7 @@
   "noPreviewFound": "Перадпрагляд не знойдзены",
   "noPreviewFoundFor": "Перадпрагляд для {{cameraName}} не знойдзены",
   "submitFrigatePlus": {
-    "title": "Адправіць гэты кадр у Frigate+?",
+    "title": "Адправіць гэты кадр у Plus?",
     "submit": "Адправіць",
     "previewError": "Не ўдалося загрузіць перадпрагляд здымка. Магчыма, запіс зараз недаступны."
   },
@@ -37,10 +37,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Кадр паспяхова адпраўлены ў Frigate+"
+      "submittedFrigatePlus": "Кадр паспяхова адпраўлены ў Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Не ўдалося адправіць кадр у Frigate+",
+      "submitFrigatePlusFailed": "Не ўдалося адправіць кадр у Plus",
       "playRecordingsFailed": "Не ўдалося прайграць запісы (памылка {{code}}): {{message}}"
     }
   },

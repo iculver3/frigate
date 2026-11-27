@@ -1,8 +1,8 @@
 {
   "documentTitle": {
-    "default": "Прямой эфир - Frigate"
+    "default": "Прямой эфир - CameraAI"
   },
-  "documentTitle.withCamera": "{{camera}} - Прямой эфир - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Прямой эфир - CameraAI",
   "lowBandwidthMode": "Экономичный режим",
   "twoWayTalk": {
     "enable": "Включить двустороннюю связь",
@@ -174,7 +174,7 @@
   },
   "noCameras": {
     "title": "Камеры не настроены",
-    "description": "Начните с подключения камеры к Frigate.",
+    "description": "Начните с подключения камеры к CameraAI.",
     "buttonText": "Добавить камеру",
     "restricted": {
       "title": "Нет доступных камер",
@@ -182,7 +182,7 @@
     },
     "default": {
       "title": "Камеры не настроены",
-      "description": "Начните с подключения камеры к Frigate.",
+      "description": "Начните с подключения камеры к CameraAI.",
       "buttonText": "Добавить камеру"
     },
     "group": {

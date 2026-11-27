@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Editor Konfiguracije - Frigate",
+  "documentTitle": "Editor Konfiguracije - CameraAI",
   "configEditor": "Editor konfiguracije",
   "copyConfig": "Kopiraj konfiguraciju",
   "saveAndRestart": "Sačuvaj & Ponovo pokreni",
@@ -14,5 +14,5 @@
     }
   },
   "safeConfigEditor": "Уређивач конфигурације (безбедан режим)",
-  "safeModeDescription": "Фригејт је у безбедном режиму због грешке при провери исправности конфигурације."
+  "safeModeDescription": "CameraAI је у безбедном режиму због грешке при провери исправности конфигурације."
 }

@@ -1,9 +1,9 @@
 {
   "restart": {
-    "title": "Da li želite da restartujete Frigate?",
+    "title": "Da li želite da restartujete CameraAI?",
     "button": "Ponovo pokreni",
     "restarting": {
-      "title": "Frigate se ponovo pokreće",
+      "title": "CameraAI se ponovo pokreće",
       "content": "Ova stranica će se ponovo učitati za {{countdown}} sekundi.",
       "button": "Prisilno ponovno učitavanje"
     }
@@ -11,13 +11,13 @@
   "explore": {
     "plus": {
       "submitToPlus": {
-        "label": "Pošalji na Frigate+",
+        "label": "Pošalji na Plus",
         "desc": "Objekti na lokacijama koje želite da izbegnete nisu lažno pozitivni. Slanje lažno pozitivnih rezultata će zbuniti model."
       },
       "review": {
         "question": {
           "ask_a": "Da li je ovaj objekat <code>{{label}}</code>?",
-          "label": "Потврдите ову ознаку за Фригејт+",
+          "label": "Потврдите ову ознаку за Plus",
           "ask_an": "Да ли је овај објекат <code>{{label}}</code>?",
           "ask_full": "Да ли је овај објекат <code>{{untranslatedLabel}}</code> ({{translatedLabel}})?"
         },

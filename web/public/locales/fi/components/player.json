@@ -3,7 +3,7 @@
   "noPreviewFoundFor": "Ei esikatselua {{cameraName}}lle",
   "noRecordingsFoundForThisTime": "Ei tallenteita valitulta ajalta",
   "submitFrigatePlus": {
-    "title": "Lähetä tämä kuva Frigate+:aan?",
+    "title": "Lähetä tämä kuva Plus:aan?",
     "submit": "Lähetä",
     "previewError": "Pysäytyskuvan esikatselua ei voi ladata. Tallenne ei ole ehkä saatavissa tällä hetkellä."
   },
@@ -34,10 +34,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Onnistuneesti lähetetty Frigate+:aan"
+      "submittedFrigatePlus": "Onnistuneesti lähetetty Plus:aan"
     },
     "error": {
-      "submitFrigatePlusFailed": "Frigate+:aan lähetys epäonnistui"
+      "submitFrigatePlusFailed": "Plus:aan lähetys epäonnistui"
     }
   }
 }

@@ -46,8 +46,8 @@
   },
   "features": {
     "submittedToFrigatePlus": {
-      "tips": "Vous devez d'abord filtrer les objets suivis qui ont un instantané.<br /><br />Les objets suivis sans instantané ne peuvent pas être soumis à Frigate+.",
-      "label": "Soumis à Frigate+"
+      "tips": "Vous devez d'abord filtrer les objets suivis qui ont un instantané.<br /><br />Les objets suivis sans instantané ne peuvent pas être soumis à Plus.",
+      "label": "Soumis à Plus"
     },
     "hasVideoClip": "Avec une séquence vidéo",
     "hasSnapshot": "Avec un instantané",

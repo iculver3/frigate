@@ -1,13 +1,13 @@
 {
   "documentTitle": {
-    "default": "الإعدادات - فرايجيت",
-    "authentication": "إعدادات المصادقة - فرايجيت",
+    "default": "الإعدادات - CameraAI",
+    "authentication": "إعدادات المصادقة - CameraAI",
     "enrichments": "إحصاء الاعدادات",
-    "masksAndZones": "القناع ومحرر المنطقة - Frigate",
+    "masksAndZones": "القناع ومحرر المنطقة - CameraAI",
     "motionTuner": "مضبط الحركة - Firgate",
-    "object": "تصحيح الأخطاء - Frigate",
-    "general": "الإعدادات العامة - Frigate",
-    "notifications": "إعدادات الإشعارات - Frigate"
+    "object": "تصحيح الأخطاء - CameraAI",
+    "general": "الإعدادات العامة - CameraAI",
+    "notifications": "إعدادات الإشعارات - CameraAI"
   },
   "menu": {
     "ui": "واجهة المستخدم",

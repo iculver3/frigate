@@ -1,8 +1,8 @@
 {
   "documentTitle": {
-    "default": "Transmisja - Frigate"
+    "default": "Transmisja - CameraAI"
   },
-  "documentTitle.withCamera": "{{camera}}- Na żywo - Frigate",
+  "documentTitle.withCamera": "{{camera}}- Na żywo - CameraAI",
   "lowBandwidthMode": "Tryb niskiej przepustowości",
   "twoWayTalk": {
     "enable": "Włącz komunikację dwukierunkową",
@@ -174,7 +174,7 @@
   },
   "noCameras": {
     "buttonText": "Dodaj kamerę",
-    "description": "Zacznij od podłączenia kamery do Frigate.",
+    "description": "Zacznij od podłączenia kamery do CameraAI.",
     "title": "Nie skonfigurowano żadnej kamery",
     "restricted": {
       "title": "Brak dostępnych kamer",
@@ -183,7 +183,7 @@
     "default": {
       "title": "Nie skonfigurowano żadnej kamery",
       "buttonText": "Dodaj kamerę",
-      "description": "Zacznij od podłączenia kamery do Frigate."
+      "description": "Zacznij od podłączenia kamery do CameraAI."
     },
     "group": {
       "title": "Brak kamer w grupie",

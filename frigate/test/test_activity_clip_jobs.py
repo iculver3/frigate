@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import av
 import httpx
@@ -25,7 +25,9 @@ from frigate.data_processing.common.fall_detection.contracts import (
     ActivityIncident,
     Assessment,
     ObservationResult,
+    PoseSample,
 )
+from frigate.data_processing.common.fall_detection.temporal import MODEL_VERSION
 from frigate.jobs.activity_analysis import ClipJobs
 from frigate.jobs.activity_clip import (
     MAX_OBJECT_LABELS,
@@ -34,6 +36,8 @@ from frigate.jobs.activity_clip import (
     FileDetections,
     FrigateFileTracker,
 )
+from frigate.jobs.activity_runtime import create_clip_analyzer
+from frigate.jobs.activity_upload_v3 import ExperimentalClassifier
 
 BASE = "/activity-analysis/jobs"
 ADMIN = {"remote-role": "admin", "remote-user": "test-admin"}
@@ -179,6 +183,172 @@ class ClipHttpTest(unittest.TestCase):
             [a["verdict"] for a in result["classifiers"]], ["unavailable"] * 2
         )
         self.assertEqual(result["coverage"], {"seen": 0, "analyzed": 0, "dropped": 0})
+
+    def stub_gpu_runtime(self):
+        """Use the upload provider factory without loading any GPU models."""
+        current = Mock()
+        current.devices_for_model.return_value = [
+            SimpleNamespace(detector="onnx", device="CUDA")
+        ]
+        current.fall_detection = SimpleNamespace(
+            pose_model_path="pose.onnx",
+            min_confidence=0.3,
+            slip_manifest_path=None,
+            max_gap_s=0.75,
+            history_s=4,
+            cooldown_s=3,
+        )
+        for target, value in (
+            ("onnxruntime.get_available_providers", ["CUDAExecutionProvider"]),
+            ("frigate.detectors.device.build_detector_config", Mock()),
+            (
+                "frigate.detectors.detection_runners.snapshot_loaded_devices",
+                {current.primary_model.path: ("detector", "CUDA")},
+            ),
+        ):
+            self.enterContext(patch(target, return_value=value))
+        self.enterContext(
+            patch.object(
+                FrigateFileTracker, "from_local_model", return_value=self.tracker
+            )
+        )
+        pose = Mock()
+        pose.runner.device_name = "CUDA"
+        self.enterContext(
+            patch(
+                "frigate.data_processing.common.fall_detection.model.load_pose_estimator",
+                return_value=pose,
+            )
+        )
+        self.jobs.analyzer = create_clip_analyzer(lambda: current, lambda: False)
+        return pose
+
+    def test_runtime_reports_no_person_missing_pose_and_missing_slip_separately(self):
+        pose = self.stub_gpu_runtime()
+        pose.estimate.return_value = None
+        for device, tracks, expected in (
+            ("CUDA", {}, ("insufficient_evidence", MODEL_VERSION)),
+            ("CUDA", {"p": (2, 2, 50, 50)}, ("insufficient_evidence", MODEL_VERSION)),
+            ("CPU", {"p": (2, 2, 50, 50)}, ("unavailable", None)),
+        ):
+            with self.subTest(device=device, tracks=tracks):
+                pose.runner.device_name = device
+                self.tracker.update.side_effect = None
+                self.tracker.update.return_value = FileDetections(tracks, ())
+                result = self.finish(self.submit(video()).json()["id"])
+                self.assertEqual(result["status"], "success")
+                self.assertEqual(result["coverage"]["analyzed"], 3 if tracks else 0)
+                fall, slip = result["classifiers"]
+                self.assertEqual((fall["verdict"], fall["model_version"]), expected)
+                self.assertEqual(
+                    (slip["verdict"], slip["model_version"]), ("unavailable", None)
+                )
+                self.assertIsNone(fall["onset_s"])
+                self.assertEqual(result["incidents"], [])
+
+    @patch.dict("os.environ", FRIGATE_EXPERIMENTAL_UPLOAD_V3="1")
+    def test_v3_upload_keeps_no_person_distinct_from_classifier_load_failure(self):
+        self.stub_gpu_runtime()
+        self.tracker.update.side_effect = lambda *args: FileDetections({}, ())
+        classifiers = tuple(
+            ExperimentalClassifier(action, f"experimental/{action}", Mock())
+            for action in ("possible_fall", "possible_slip")
+        )
+        with patch(
+            "frigate.jobs.activity_upload_v3.load_upload_classifiers",
+            return_value=classifiers,
+        ) as load:
+            result = self.finish(self.submit(video()).json()["id"])
+            load.assert_called_once_with("CUDA")
+            self.assertEqual(result["status"], "success")
+            self.assertEqual(result["incidents"], [])
+            self.assertEqual(
+                [(a["verdict"], a["model_version"]) for a in result["classifiers"]],
+                [("insufficient_evidence", c.version) for c in classifiers],
+            )
+            for c in classifiers:
+                c.evaluate.assert_not_called()
+        with patch(
+            "frigate.jobs.activity_upload_v3.load_upload_classifiers",
+            side_effect=ValueError("wrong digest"),
+        ):
+            result = self.finish(self.submit(video()).json()["id"])
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(result["error_code"], "classifier_unavailable")
+            self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_experimental_adapter_does_not_score_live_or_join_tracks(self):
+        verdict = Assessment(
+            action="possible_slip",
+            verdict="positive",
+            model_version="research",
+            onset_s=0.4,
+            evidence_score=0.83,
+        )
+        evaluate = Mock(return_value=verdict)
+        classifier = ExperimentalClassifier(
+            "possible_slip", "experimental/v3", evaluate
+        )
+        for window in (
+            [SimpleNamespace(source_kind="live", key=1)],
+            [SimpleNamespace(source_kind="upload", key=i) for i in (1, 2)],
+        ):
+            self.assertEqual(classifier.score(window).verdict, "insufficient_evidence")
+        evaluate.assert_not_called()
+        observed = classifier.score([SimpleNamespace(source_kind="upload", key=1)])
+        self.assertEqual(
+            (observed.verdict, observed.onset_s, observed.evidence_score),
+            ("positive", 0.4, 0.83),
+        )
+        self.assertEqual(observed.model_version, "experimental/v3")
+
+    def test_short_window_then_observed_shadow_verdict_with_unapproved_slip(self):
+        pose = self.stub_gpu_runtime()
+        self.tracker.update.side_effect = lambda rgb, pts: {"p": (2, 2, 50, 50)}
+
+        def standing(sample):
+            if sample.source_time_s > 0.4:
+                return None
+            return PoseSample(
+                source_kind="upload",
+                source_id=sample.source_id,
+                track_id="p",
+                source_time_s=sample.source_time_s,
+                joints_xy_px=((20, 10),) * 11
+                + ((20, 20),) * 2
+                + ((20, 30),) * 2
+                + ((20, 40),) * 2,
+                confidences=(1.0,) * 17,
+                valid_mask=(True,) * 17,
+            )
+
+        pose.estimate.side_effect = standing
+        gated = Assessment(
+            action="possible_slip", verdict="unvalidated", model_version="candidate"
+        )
+        self.enterContext(
+            patch(
+                "frigate.data_processing.common.fall_detection.slip.SlipClassifier.load",
+                return_value=Mock(score=Mock(return_value=gated)),
+            )
+        )
+        for ticks, expected in (
+            ((10, 14), "insufficient_evidence"),
+            ((10, 14, 18, 22), "unvalidated"),
+        ):
+            with self.subTest(ticks=ticks):
+                result = self.finish(self.submit(video(ticks)).json()["id"])
+                self.assertEqual(result["status"], "success")
+                fall, slip = result["classifiers"]
+                self.assertEqual(
+                    (fall["verdict"], fall["model_version"]), (expected, MODEL_VERSION)
+                )
+                self.assertIsNone(fall["onset_s"])
+                self.assertEqual(
+                    (slip["verdict"], slip["model_version"]),
+                    ("unvalidated", "candidate"),
+                )
+                self.assertEqual(result["incidents"], [])
 
     def test_reject_playlist_wrong_codec_or_overspeed(self):
         for data in (
@@ -413,7 +583,9 @@ class ClipHttpTest(unittest.TestCase):
     def test_strongest_experimental_candidate_survives_abstentions_eof_and_tracks(self):
         engine = Mock()
         fall = Assessment(
-            action="possible_fall", verdict="unvalidated", model_version="pilot"
+            action="possible_fall",
+            verdict="insufficient_evidence",
+            model_version="pilot",
         )
         slip = Assessment(
             action="possible_slip", verdict="unavailable", model_version=None
@@ -467,7 +639,10 @@ class ClipHttpTest(unittest.TestCase):
         engine.observe.side_effect = None
         engine.observe.return_value = invalid
         floors = self.finish(self.submit(video()).json()["id"])["classifiers"]
-        self.assertEqual([a["verdict"] for a in floors], ["unvalidated", "unavailable"])
+        self.assertEqual(
+            [(a["verdict"], a["model_version"]) for a in floors],
+            [("insufficient_evidence", "pilot"), ("unavailable", None)],
+        )
         self.assertTrue(all(a["evidence_score"] is None for a in floors))
 
     def test_startup_denial_prevents_model_loading_and_remains_cancellable(self):

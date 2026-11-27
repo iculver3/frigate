@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Класификациони модели - Фригејт",
+  "documentTitle": "Класификациони модели - CameraAI",
   "details": {
     "scoreInfo": "Резултат представља просечно поверење у класификацију код свих откривања овог објекта.",
     "none": "Ниједан",
@@ -43,7 +43,7 @@
       "deleteCategoryFailed": "Неуспешно брисање класе: {{errorMessage}}",
       "deleteModelFailed": "Неуспешно брисање модела: {{errorMessage}}",
       "categorizeFailed": "Неуспешна категоризација слике: {{errorMessage}}",
-      "trainingFailed": "Неуспешно тренирање модела. Проверите Фригејт логове за детаље.",
+      "trainingFailed": "Неуспешно тренирање модела. Проверите CameraAI логове за детаље.",
       "trainingFailedToStart": "Неуспешан почетак тренирања модела: {{errorMessage}}",
       "updateModelFailed": "Неуспешно ажурирање модела: {{errorMessage}}",
       "renameCategoryFailed": "Неуспешно преименовање класе: {{errorMessage}}"

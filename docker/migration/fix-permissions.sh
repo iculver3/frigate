@@ -52,4 +52,4 @@ docker run --rm \
     -v "${media_dir}:/media/frigate" \
     --entrypoint bash \
     "${IMAGE}" \
-    -c "command -v fix-ownership >/dev/null || { echo '[ERROR] this Frigate image predates non-root support; set FRIGATE_IMAGE to a release that includes it' >&2; exit 1; }; exec fix-ownership ${dry_run_flag} ${puid} ${pgid} /config /media/frigate"
+    -c "command -v fix-ownership >/dev/null || { echo '[ERROR] this CameraAI image predates non-root support; set FRIGATE_IMAGE to a release that includes it' >&2; exit 1; }; exec fix-ownership ${dry_run_flag} ${puid} ${pgid} /config /media/frigate"

@@ -109,7 +109,7 @@ _PROBE_OUTER_TIMEOUT_SECONDS = 15
     "/", response_class=PlainTextResponse, dependencies=[Depends(allow_public())]
 )
 def is_healthy():
-    return "Frigate is running. Alive and healthy!"
+    return "CameraAI is running. Alive and healthy!"
 
 
 @router.get("/config/schema.json", dependencies=[Depends(allow_public())])
@@ -698,7 +698,7 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
             content=(
                 {
                     "success": False,
-                    "message": "Your configuration is invalid.\nSee the official documentation at docs.frigate.video.\n\n"
+                    "message": "Your configuration is invalid.\nSee the configuration guide under Help > Documentation.\n\n"
                     + "\n".join(error_message),
                 }
             ),
@@ -710,7 +710,7 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
             content=(
                 {
                     "success": False,
-                    "message": f"\nYour configuration is invalid.\nSee the official documentation at docs.frigate.video.\n\n{escape(str(traceback.format_exc()))}",
+                    "message": f"\nYour configuration is invalid.\nSee the configuration guide under Help > Documentation.\n\n{escape(str(traceback.format_exc()))}",
                 }
             ),
             status_code=400,
@@ -738,7 +738,7 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
             content=(
                 {
                     "success": False,
-                    "message": "Could not write config file, be sure that Frigate has write permission on the config file.",
+                    "message": "Could not write config file, be sure that CameraAI has write permission on the config file.",
                 }
             ),
             status_code=400,
@@ -748,12 +748,12 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
         try:
             restart_frigate()
         except Exception as e:
-            logging.error(f"Error restarting Frigate: {e}")
+            logging.error(f"Error restarting CameraAI: {e}")
             return JSONResponse(
                 content=(
                     {
                         "success": True,
-                        "message": "Config successfully saved, unable to restart Frigate",
+                        "message": "Config successfully saved, unable to restart CameraAI",
                     }
                 ),
                 status_code=200,
@@ -1410,12 +1410,12 @@ def restart():
     try:
         restart_frigate()
     except Exception as e:
-        logging.error(f"Error restarting Frigate: {e}")
+        logging.error(f"Error restarting CameraAI: {e}")
         return JSONResponse(
             content=(
                 {
                     "success": False,
-                    "message": "Unable to restart Frigate.",
+                    "message": "Unable to restart CameraAI.",
                 }
             ),
             status_code=500,
@@ -1640,7 +1640,7 @@ def get_audio_labels(request: Request):
 def plusModels(request: Request, filterByCurrentModelDetector: bool = False):
     if not request.app.frigate_config.plus_api.is_active():
         return JSONResponse(
-            content=({"success": False, "message": "Frigate+ is not enabled"}),
+            content=({"success": False, "message": "Plus is not enabled"}),
             status_code=400,
         )
 
@@ -1683,7 +1683,7 @@ def plusModels(request: Request, filterByCurrentModelDetector: bool = False):
 
 @router.post("/plus/validate", dependencies=[Depends(require_role(["admin"]))])
 async def validate_plus_key(request: Request):
-    """Validate the configured Frigate+ API key with the Frigate+ server."""
+    """Validate the configured Plus API key with the Plus server."""
     status = await request.app.frigate_config.plus_api.validate_key()
 
     return JSONResponse(

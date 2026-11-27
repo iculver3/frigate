@@ -370,6 +370,16 @@ RUN npm run build \
     && mv dist/BASE_PATH/monacoeditorwork/* dist/assets/ \
     && rm -rf dist/BASE_PATH
 
+# Build the documentation separately so no Node runtime ships in the NVR.
+FROM --platform=$BUILDPLATFORM node:22 AS docs-build
+WORKDIR /work/docs
+COPY docs/package.json docs/package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY docs/ ./
+COPY labelmap.txt /work/labelmap.txt
+ARG DOCS_ORIGIN=http://localhost
+RUN DOCUSAURUS_TELEMETRY_DISABLED=true npm run build
+
 # Collect final files in a single layer
 FROM scratch AS rootfs
 
@@ -377,6 +387,7 @@ WORKDIR /opt/frigate/
 COPY frigate frigate/
 COPY migrations migrations/
 COPY --from=web-build /work/dist/ web/
+COPY --from=docs-build /work/docs/build/ web/docs/
 
 # Frigate final container
 FROM deps AS frigate

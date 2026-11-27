@@ -64,7 +64,7 @@
         },
         "model": {
             "label": "Model de transcriere audio sau nume furnizor GenAI",
-            "description": "Sistemul de transcriere: 'whisper' pentru modelele locale integrate ale Frigate, sau numele unui furnizor GenAI cu rolul transcribe."
+            "description": "Sistemul de transcriere: 'whisper' pentru modelele locale integrate ale CameraAI, sau numele unui furnizor GenAI cu rolul transcribe."
         }
     },
     "birdseye": {
@@ -993,7 +993,7 @@
         },
         "topic_prefix": {
             "label": "Prefix topic",
-            "description": "Prefixul topicului MQTT pentru toate subiectele Frigate; trebuie să fie unic dacă rulezi mai multe instanțe."
+            "description": "Prefixul topicului MQTT pentru toate subiectele CameraAI; trebuie să fie unic dacă rulezi mai multe instanțe."
         },
         "client_id": {
             "label": "ID client",
@@ -1088,7 +1088,7 @@
             },
             "calibrate_on_startup": {
                 "label": "Calibrare la pornire",
-                "description": "Măsoară vitezele motorului PTZ la pornire pentru a îmbunătăți precizia urmăririi. Frigate va actualiza config-ul cu movement_weights după calibrare."
+                "description": "Măsoară vitezele motorului PTZ la pornire pentru a îmbunătăți precizia urmăririi. CameraAI va actualiza config-ul cu movement_weights după calibrare."
             },
             "zooming": {
                 "label": "Mod zoom",
@@ -1125,7 +1125,7 @@
         },
         "ignore_time_mismatch": {
             "label": "Ignoră decalaj timp",
-            "description": "Ignoră diferențele de sincronizare a timpului între cameră și serverul Frigate pentru comunicarea ONVIF."
+            "description": "Ignoră diferențele de sincronizare a timpului între cameră și serverul CameraAI pentru comunicarea ONVIF."
         },
         "profile": {
             "label": "Profil ONVIF",
@@ -1138,11 +1138,11 @@
     },
     "safe_mode": {
         "label": "Mod de siguranță",
-        "description": "Când este activat, pornește Frigate în mod de siguranță, cu funcții reduse, pentru depanare."
+        "description": "Când este activat, pornește CameraAI în mod de siguranță, cu funcții reduse, pentru depanare."
     },
     "environment_vars": {
         "label": "Variabile de mediu",
-        "description": "Perechi cheie/valoare ale variabilelor de mediu de setat pentru procesul Frigate în Home Assistant OS. Utilizatorii care nu folosesc HAOS trebuie să folosească configurarea variabilelor de mediu din Docker."
+        "description": "Perechi cheie/valoare ale variabilelor de mediu de setat pentru procesul CameraAI în Home Assistant OS. Utilizatorii care nu folosesc HAOS trebuie să folosească configurarea variabilelor de mediu din Docker."
     },
     "logger": {
         "label": "Jurnalizare",
@@ -1161,7 +1161,7 @@
         "description": "Setări de autentificare și sesiune, inclusiv opțiuni pentru cookie-uri și limite de viteză.",
         "enabled": {
             "label": "Activează autentificarea",
-            "description": "Activează autentificarea nativă pentru interfața Frigate."
+            "description": "Activează autentificarea nativă pentru interfața CameraAI."
         },
         "reset_admin_password": {
             "label": "Resetează parola de admin",
@@ -1173,7 +1173,7 @@
         },
         "cookie_secure": {
             "label": "Flag de cookie securizat",
-            "description": "Setează întotdeauna flag-ul secure pe cookie-ul de autentificare. Frigate îl setează automat când servește TLS; activează această opțiune când un reverse proxy termină conexiunea TLS în fața Frigate. Un proxy care se conectează la portul TLS trebuie să servească Frigate către browsere prin HTTPS."
+            "description": "Setează întotdeauna flag-ul secure pe cookie-ul de autentificare. CameraAI îl setează automat când servește TLS; activează această opțiune când un reverse proxy termină conexiunea TLS în fața CameraAI. Un proxy care se conectează la portul TLS trebuie să servească CameraAI către browsere prin HTTPS."
         },
         "session_length": {
             "label": "Durata sesiunii",
@@ -1206,7 +1206,7 @@
     },
     "database": {
         "label": "Bază de date",
-        "description": "Setări pentru baza de date SQLite folosită de Frigate pentru a stoca obiectele urmărite și metadatele înregistrărilor.",
+        "description": "Setări pentru baza de date SQLite folosită de CameraAI pentru a stoca obiectele urmărite și metadatele înregistrărilor.",
         "path": {
             "label": "Cale bază de date",
             "description": "Calea în sistemul de fișiere unde va fi stocat fișierul bazei de date SQLite."
@@ -1218,13 +1218,13 @@
     },
     "networking": {
         "label": "Rețea",
-        "description": "Setări legate de rețea, cum ar fi activarea IPv6 pentru endpoint-urile Frigate.",
+        "description": "Setări legate de rețea, cum ar fi activarea IPv6 pentru endpoint-urile CameraAI.",
         "ipv6": {
             "label": "Configurare IPv6",
-            "description": "Setări specifice IPv6 pentru serviciile de rețea Frigate.",
+            "description": "Setări specifice IPv6 pentru serviciile de rețea CameraAI.",
             "enabled": {
                 "label": "Activează IPv6",
-                "description": "Activează suportul IPv6 pentru serviciile Frigate (API și interfață) acolo unde este cazul."
+                "description": "Activează suportul IPv6 pentru serviciile CameraAI (API și interfață) acolo unde este cazul."
             }
         },
         "listen": {
@@ -1232,20 +1232,20 @@
             "description": "Configurare pentru porturile de ascultare interne și externe. Aceasta este pentru utilizatori avansați. Pentru majoritatea cazurilor, se recomandă schimbarea secțiunii de porturi din fișierul Docker compose.",
             "internal": {
                 "label": "Port intern",
-                "description": "Portul de ascultare intern pentru Frigate (implicit 5000)."
+                "description": "Portul de ascultare intern pentru CameraAI (implicit 5000)."
             },
             "external": {
                 "label": "Port extern",
-                "description": "Portul de ascultare extern pentru Frigate (implicit 8971)."
+                "description": "Portul de ascultare extern pentru CameraAI (implicit 8971)."
             }
         }
     },
     "proxy": {
         "label": "Proxy",
-        "description": "Setări pentru integrarea Frigate în spatele unui reverse proxy care transmite headere de utilizator autentificat.",
+        "description": "Setări pentru integrarea CameraAI în spatele unui reverse proxy care transmite headere de utilizator autentificat.",
         "header_map": {
             "label": "Mapare headere",
-            "description": "Mapează headerele proxy primite către câmpurile de utilizator și rol din Frigate pentru autentificarea bazată pe proxy.",
+            "description": "Mapează headerele proxy primite către câmpurile de utilizator și rol din CameraAI pentru autentificarea bazată pe proxy.",
             "user": {
                 "label": "Header utilizator",
                 "description": "Header care conține numele de utilizator autentificat furnizat de proxy-ul amonte."
@@ -1256,7 +1256,7 @@
             },
             "role_map": {
                 "label": "Mapare roluri",
-                "description": "Mapează valorile grupurilor din amonte la rolurile Frigate (de exemplu, mapează grupurile de admin la rolul de admin)."
+                "description": "Mapează valorile grupurilor din amonte la rolurile CameraAI (de exemplu, mapează grupurile de admin la rolul de admin)."
             }
         },
         "logout_url": {
@@ -1305,19 +1305,19 @@
         },
         "version_check": {
             "label": "Verificare versiune",
-            "description": "Activează o verificare externă pentru a detecta dacă este disponibilă o versiune Frigate mai nouă."
+            "description": "Activează o verificare externă pentru a afla dacă există o versiune mai nouă a proiectului original."
         },
         "analytics": {
             "label": "Partajează date analitice anonime",
-            "description": "Trimite un raport anonim de utilizare pe zi pentru a ajuta dezvoltatorii Frigate să decidă ce să susțină. Nu se trimite nimic până când aceasta nu este activată."
+            "description": "Trimite un raport anonim de utilizare pe zi pentru a ajuta dezvoltatorii proiectului original să decidă ce funcții să susțină. Nu se trimite nimic până la activarea opțiunii."
         }
     },
     "tls": {
         "label": "TLS",
-        "description": "Setări TLS pentru endpoint-urile web Frigate (port 8971).",
+        "description": "Setări TLS pentru endpoint-urile web CameraAI (port 8971).",
         "enabled": {
             "label": "Activează TLS",
-            "description": "Activează TLS pentru interfața web și API-ul Frigate pe portul TLS configurat."
+            "description": "Activează TLS pentru interfața web și API-ul CameraAI pe portul TLS configurat."
         }
     },
     "ui": {
@@ -1521,7 +1521,7 @@
         },
         "path": {
             "label": "Calea către modelul personalizat al detectorului de obiecte",
-            "description": "Calea către un fișier de model de detecție personalizat (sau plus://<model_id> pentru modele Frigate+)."
+            "description": "Calea către un fișier de model de detecție personalizat (sau plus://<model_id> pentru modele Plus)."
         },
         "labelmap_path": {
             "label": "Mapare de etichete pentru detectorul de obiecte personalizat",

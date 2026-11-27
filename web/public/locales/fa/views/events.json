@@ -27,7 +27,7 @@
     "label": "رویدادها"
   },
   "recordings": {
-    "documentTitle": "ضبط‌ها - فریگیت",
+    "documentTitle": "ضبط‌ها - CameraAI",
     "invalidSharedLink": "باز کردن لینک ضبط با مهر زمانی به‌دلیل خطای تجزیه ممکن نیست.",
     "invalidSharedCamera": "باز کردن لینک ضبط با مهر زمانی به‌دلیل دوربین ناشناخته یا غیرمجاز ممکن نیست."
   },
@@ -57,7 +57,7 @@
     "trackedPoint": "نقطهٔ ردیابی‌شده",
     "clickToSeek": "برای رفتن به این زمان کلیک کنید"
   },
-  "documentTitle": "بازبینی - Frigate",
+  "documentTitle": "بازبینی - CameraAI",
   "selected_one": "{{count}} انتخاب شد",
   "selected_other": "{{count}} انتخاب شد",
   "select_all": "همه",

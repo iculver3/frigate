@@ -1,7 +1,7 @@
 {
   "time": {
     "untilForTime": "{{time}} تک",
-    "untilForRestart": "فریگیٹ کے دوبارہ شروع ہونے تک۔",
+    "untilForRestart": "CameraAI کے دوبارہ شروع ہونے تک۔",
     "untilRestart": "دوبارہ شروع ہونے تک",
     "ago": "{{timeAgo}} پہلے",
     "justNow": "ابھی ابھی",

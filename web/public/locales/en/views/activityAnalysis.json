@@ -1,6 +1,6 @@
 {
   "title": "Analyze a video clip",
-  "scope": "Review detected objects and check a local clip for possible falls and slips. These advisory results are not a safety guarantee.",
+  "scope": "Review detected objects, possible falls, and possible slips. Models marked experimental can miss events or flag ordinary activity. Check the video at the reported times.",
   "privacy": "The clip is analyzed locally, never sent to live alerts or used for training. The upload is removed when analysis ends. Results expire after 24 hours or a server restart.",
   "choose": "Choose a local video",
   "limits": "MP4 with H.264 video, up to 250 MiB, 10 minutes, 1080p and 60 FPS. The default analysis samples up to 5 frames per second.",
@@ -39,8 +39,8 @@
     "failed": "Analysis failed"
   },
   "verdict": {
-    "positive": "Incident detected",
-    "negative": "No incident detected",
+    "positive": "Flagged for review",
+    "negative": "Not flagged in the observed footage",
     "insufficient_evidence": "Insufficient evidence",
     "unavailable": "Classifier unavailable",
     "unvalidated": "Classifier not validated"
@@ -58,10 +58,11 @@
     "upload_timeout": "The upload took too long. Try a smaller clip.",
     "job_limit": "Analysis is busy or the result limit was reached. Delete an old job or try again later.",
     "job_not_found": "The job expired, was deleted, or is no longer available.",
-    "protected_admin_required": "Use a signed-in administrator account on the authenticated Frigate port.",
+    "protected_admin_required": "Use a signed-in administrator account on the authenticated CameraAI port.",
     "storage_unavailable": "Private clip storage is unavailable.",
     "decoder_unavailable": "The clip decoder is unavailable.",
     "detector_unavailable": "The local object detection model is unavailable.",
+    "classifier_unavailable": "The experimental upload classifiers could not run on the configured GPU.",
     "analysis_timeout": "Analysis reached its time limit.",
     "analysis_failed": "Analysis did not finish.",
     "track_limit": "Too many people to analyze this clip.",

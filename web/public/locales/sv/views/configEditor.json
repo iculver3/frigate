@@ -10,9 +10,9 @@
       "savingError": "Det gick inte att spara konfigurationen"
     }
   },
-  "documentTitle": "Redigera konfiguration – Frigate",
+  "documentTitle": "Redigera konfiguration – CameraAI",
   "configEditor": "Redigera konfiguration",
   "confirm": "Avsluta utan att spara?",
   "safeConfigEditor": "Konfigurationsredigerare (felsäkert läge)",
-  "safeModeDescription": "Frigate är i felsäkert läge på grund av ett konfigurationsvalideringsfel."
+  "safeModeDescription": "CameraAI är i felsäkert läge på grund av ett konfigurationsvalideringsfel."
 }

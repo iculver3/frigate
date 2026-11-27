@@ -658,7 +658,7 @@ class FrigateApp:
                 ).execute()
 
     def start(self) -> None:
-        logger.info(f"Starting Frigate ({VERSION})")
+        logger.info(f"Starting CameraAI ({VERSION})")
 
         # Ensure global state.
         self.ensure_dirs()

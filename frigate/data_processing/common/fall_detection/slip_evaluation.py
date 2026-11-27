@@ -14,7 +14,7 @@ import json
 import math
 import sys
 from collections import Counter, defaultdict, deque
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path
@@ -36,7 +36,13 @@ Label = Literal[
     "ambiguous",
 ]
 POSITIVES = {"slip_recovery", "slip_with_fall", "slip_other"}
-REQUIRED_LABELS = {"slip_recovery", "trip", "fall_without_slip", "hard_negative"}
+REQUIRED_LABELS = {
+    "slip_recovery",
+    "slip_with_fall",
+    "trip",
+    "fall_without_slip",
+    "hard_negative",
+}
 Seconds = Annotated[float, Field(ge=0)]
 Rate = Annotated[float, Field(ge=0, le=1)]
 
@@ -184,6 +190,76 @@ class PoseTrace(_Schema):
     tracks: list[Track]
 
 
+def load_trace(root: Path, clip: Clip) -> PoseTrace:
+    """Read the exact local trace registered for this clip."""
+    path = (root / clip.trace_file).resolve()
+    if not path.is_relative_to(root.resolve()):
+        raise ValueError("Trace must be local to the dataset directory")
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != clip.trace_sha256:
+        raise ValueError("Trace checksum mismatch")
+    trace = PoseTrace.model_validate_json(raw)
+    if trace.clip_sha256 != clip.clip_sha256 or len(
+        {t.id for t in trace.tracks}
+    ) != len(trace.tracks):
+        raise ValueError("Trace clip or track identity mismatch")
+    return trace
+
+
+def track_windows(
+    manifest: SplitManifest, clip: Clip, track: Track
+) -> Iterator[tuple[float, tuple[PoseSample, ...]]]:
+    """Yield the observed history at each timestamp, empty for a missing pose."""
+    if track.person_id is not None and track.person_id not in clip.people:
+        raise ValueError("Unknown trace subject")
+    yield from observed_windows(
+        track,
+        clip.id,
+        clip.duration_s,
+        manifest.max_gap_s,
+        manifest.history_s,
+        manifest.max_history_samples,
+    )
+
+
+def observed_windows(
+    track: Track,
+    clip_id: str,
+    duration_s: float,
+    max_gap_s: float,
+    history_s: float,
+    max_samples: int,
+) -> Iterator[tuple[float, tuple[PoseSample, ...]]]:
+    """Replay one observed fragment without needing an annotated identity."""
+    if any(a.time_s >= b.time_s for a, b in pairwise(track.frames)):
+        raise ValueError("Out-of-order frames")
+    history: deque[PoseSample] = deque(maxlen=max_samples)
+    for frame in track.frames:
+        t = frame.time_s
+        if t > duration_s:
+            raise ValueError("Frame outside clip")
+        if frame.pose is None:
+            history.clear()
+            yield t, ()
+            continue
+        if history and t - history[-1].source_time_s > max_gap_s:
+            history.clear()
+        while history and t - history[0].source_time_s > history_s + 1e-8:
+            history.popleft()
+        history.append(
+            PoseSample(
+                source_kind="upload",
+                source_id=clip_id,
+                track_id=track.id,
+                source_time_s=t,
+                joints_xy_px=tuple(frame.pose.joints_xy_px),
+                confidences=tuple(frame.pose.confidences),
+                valid_mask=tuple(frame.pose.valid_mask),
+            )
+        )
+        yield t, tuple(history)
+
+
 @dataclass(frozen=True)
 class _Alert:
     person: str | None
@@ -193,50 +269,30 @@ class _Alert:
 def _replay(
     model: CandidateSlipModel, manifest: SplitManifest, clip: Clip, trace: PoseTrace
 ) -> tuple[list[_Alert], Counter[str]]:
-    if trace.clip_sha256 != clip.clip_sha256 or len(
-        {t.id for t in trace.tracks}
-    ) != len(trace.tracks):
-        raise ValueError("Trace clip or track identity mismatch")
     alerts: list[_Alert] = []
     coverage: Counter[str] = Counter()
     for track in trace.tracks:
-        if (track.person_id is not None and track.person_id not in clip.people) or any(
-            a.time_s >= b.time_s for a, b in pairwise(track.frames)
-        ):
-            raise ValueError("Unknown trace subject or out-of-order frames")
-        # Evaluate each track independently. An abstention, gap or low score
-        # does not infer recovery. Expiry ends the track without a new alert.
-        active, next_alert_s = False, 0.0
-        history: deque[PoseSample] = deque(maxlen=manifest.max_history_samples)
-        for frame in track.frames:
-            t = frame.time_s
-            if t > clip.duration_s:
-                raise ValueError("Frame outside clip")
-            if frame.pose is None:
-                history.clear()
+        # Missing observations end an active incident without inferring recovery.
+        active, next_alert_s, last_time = False, -math.inf, -math.inf
+        for t, history in track_windows(manifest, clip, track):
+            if active and t - last_time > manifest.max_gap_s:
+                active, next_alert_s = False, last_time + manifest.cooldown_s
+            last_time = t
+            if not history:
+                if active:
+                    active, next_alert_s = False, t + manifest.cooldown_s
                 coverage["missing_pose"] += 1
                 continue
-            if history and t - history[-1].source_time_s > manifest.max_gap_s:
-                history.clear()
-            while history and t - history[0].source_time_s > manifest.history_s + 1e-8:
-                history.popleft()
-            history.append(
-                PoseSample(
-                    source_kind="upload",
-                    source_id=clip.id,
-                    track_id=track.id,
-                    source_time_s=t,
-                    joints_xy_px=tuple(frame.pose.joints_xy_px),
-                    confidences=tuple(frame.pose.confidences),
-                    valid_mask=tuple(frame.pose.valid_mask),
-                )
-            )
-            assessment = model.evaluate_window(tuple(history))
+            assessment = model.evaluate_window(history)
             coverage[assessment.verdict] += 1
-            if assessment.verdict == "positive" and not active and t >= next_alert_s:
+            if assessment.verdict == "positive" and not active and t > next_alert_s:
                 alerts.append(_Alert(track.person_id, t))
                 active = True
-            if active and assessment.recovery_s is not None:
+            if (
+                active
+                and assessment.verdict in ("positive", "negative")
+                and assessment.recovery_s is not None
+            ):
                 active = False
                 next_alert_s = t + manifest.cooldown_s
     return sorted(alerts, key=lambda a: a.decision), coverage
@@ -359,14 +415,8 @@ def evaluate(split_path: Path, model: CandidateSlipModel) -> dict[str, Any]:
     for clip in manifest.clips:
         if clip.split != "heldout":
             continue
-        path = (split_path.parent / clip.trace_file).resolve()
-        if not path.is_relative_to(split_path.parent.resolve()):
-            raise ValueError("Trace must be local to the dataset directory")
-        raw = path.read_bytes()
-        if hashlib.sha256(raw).hexdigest() != clip.trace_sha256:
-            raise ValueError("Trace checksum mismatch")
         alerts, coverage = _replay(
-            model, manifest, clip, PoseTrace.model_validate_json(raw)
+            model, manifest, clip, load_trace(split_path.parent, clip)
         )
         counts.add(clip, alerts, coverage, manifest.decision_grace_s)
         for key, buckets in strata.items():

@@ -32,7 +32,9 @@ test.describe("Navigation — primary links @critical", () => {
   test("logo links home on desktop", async ({ frigateApp }) => {
     test.skip(frigateApp.isMobile, "Sidebar logo is desktop-only");
     await frigateApp.goto("/review");
-    await frigateApp.page.locator("aside a[href='/']").first().click();
+    await frigateApp.page
+      .getByRole("link", { name: "CameraAI", exact: true })
+      .click();
     await expect(frigateApp.page).toHaveURL(/\/$/);
   });
 
@@ -127,6 +129,35 @@ test.describe("Navigation — settings menu (desktop) @critical", () => {
     ({ frigateApp }) => frigateApp.isMobile,
     "Sidebar settings menu is desktop-only",
   );
+
+  test("shows CameraAI install metadata and Documentation without a GitHub menu choice", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    await frigateApp.goto("/");
+    await expect(page).toHaveTitle("Live - CameraAI");
+    const manifestUrl = await page
+      .locator('link[rel="manifest"]')
+      .getAttribute("href");
+    expect(manifestUrl).toBeTruthy();
+    const manifest = await page.request.get(manifestUrl!);
+    expect(await manifest.json()).toMatchObject({
+      name: "CameraAI",
+      short_name: "CameraAI",
+    });
+    await page
+      .locator("aside .mb-8 div[class*='cursor-pointer']")
+      .first()
+      .click();
+    const menu = page.getByRole("menu");
+    await expect(
+      menu.getByText("Documentation", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      menu.getByRole("link", { name: /documentation/i }),
+    ).toHaveAttribute("href", new URL("/docs/", page.url()).href);
+    await expect(menu.getByText(/GitHub/i)).toHaveCount(0);
+  });
 
   const TARGETS = [
     { label: "Settings", url: /\/settings/ },

@@ -34,7 +34,7 @@ def main() -> None:
 
     # Parse the cli arguments.
     parser = argparse.ArgumentParser(
-        prog="Frigate",
+        prog="CameraAI",
         description="An NVR with realtime local object detection for IP cameras.",
     )
     parser.add_argument("--validate-config", action="store_true")
@@ -47,8 +47,10 @@ def main() -> None:
         print("*************************************************************")
         print("*************************************************************")
         print("***    Your config file is not valid!                     ***")
-        print("***    Please check the docs at                           ***")
-        print("***    https://docs.frigate.video/configuration/          ***")
+        print("***    See the configuration guide on GitHub:             ***")
+        print(
+            "https://github.com/blakeblackshear/frigate/tree/dev/docs/docs/configuration"
+        )
         print("*************************************************************")
         print("*************************************************************")
         print("***    Config Validation Errors                           ***")
@@ -108,9 +110,9 @@ def main() -> None:
         # attempt to start Frigate in recovery mode
         try:
             config = FrigateConfig.load(install=True, safe_load=True)
-            print("Starting Frigate in safe mode.")
+            print("Starting CameraAI in safe mode.")
         except ValidationError:
-            print("Unable to start Frigate in safe mode.")
+            print("Unable to start CameraAI in safe mode.")
             sys.exit(1)
     if args.validate_config:
         print("*************************************************************")

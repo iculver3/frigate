@@ -4,7 +4,7 @@ import frigateHttpApiSidebar from "./docs/integrations/api/sidebar";
 
 const sidebars: SidebarsConfig = {
   docs: {
-    Frigate: [
+    "CameraAI+": [
       "frigate/index",
       "frigate/hardware",
       "frigate/planning_setup",
@@ -149,7 +149,7 @@ const sidebars: SidebarsConfig = {
         label: "HTTP API",
         link: {
           type: "generated-index",
-          title: "Frigate HTTP API",
+          title: "CameraAI+ HTTP API",
           description: "HTTP API",
           slug: "/integrations/api/frigate-http-api",
         },
@@ -160,7 +160,7 @@ const sidebars: SidebarsConfig = {
       "configuration/metrics",
       "integrations/third_party_extensions",
     ],
-    "Frigate+": [
+    "Plus model service": [
       "plus/index",
       "plus/annotating",
       "plus/first_model",

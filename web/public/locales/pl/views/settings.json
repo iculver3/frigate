@@ -4,7 +4,7 @@
     "notifications": "Powiadomienia",
     "ui": "Interfejs Użytkownika",
     "cameras": "Ustawienia Kamery",
-    "frigateplus": "Frigate+",
+    "frigateplus": "Plus",
     "masksAndZones": "Maski / Strefy",
     "motionTuner": "Konfigurator ruchu",
     "debug": "Debugowanie",
@@ -141,21 +141,21 @@
     }
   },
   "documentTitle": {
-    "default": "Ustawienia - Frigate",
-    "masksAndZones": "Edytor Masek i Stref - Frigate",
-    "frigatePlus": "Ustawienia Frigate+ - Frigate",
-    "general": "Ustawienia Interfejsu - Frigate",
-    "authentication": "Ustawienia Uwierzytelniania - Frigate",
-    "motionTuner": "Konfigurator Ruchu - Frigate",
-    "object": "Debug - Frigate",
-    "notifications": "Ustawienia powiadomień - Frigate",
-    "enrichments": "Ustawienia wzbogacania - Frigate",
-    "cameraManagement": "Zarządzanie kamerami – Frigate",
-    "cameraReview": "Ustawienia przeglądu kamer - Frigate",
-    "globalConfig": "Konfiguracja globalna - Frigate",
-    "cameraConfig": "Konfiguracja kamery - Frigate",
-    "maintenance": "Konserwacja – Frigate",
-    "profiles": "Profile - Frigate",
+    "default": "Ustawienia - CameraAI",
+    "masksAndZones": "Edytor Masek i Stref - CameraAI",
+    "frigatePlus": "Ustawienia Plus - CameraAI",
+    "general": "Ustawienia Interfejsu - CameraAI",
+    "authentication": "Ustawienia Uwierzytelniania - CameraAI",
+    "motionTuner": "Konfigurator Ruchu - CameraAI",
+    "object": "Debug - CameraAI",
+    "notifications": "Ustawienia powiadomień - CameraAI",
+    "enrichments": "Ustawienia wzbogacania - CameraAI",
+    "cameraManagement": "Zarządzanie kamerami – CameraAI",
+    "cameraReview": "Ustawienia przeglądu kamer - CameraAI",
+    "globalConfig": "Konfiguracja globalna - CameraAI",
+    "cameraConfig": "Konfiguracja kamery - CameraAI",
+    "maintenance": "Konserwacja – CameraAI",
+    "profiles": "Profile - CameraAI",
     "detectorsAndModel": "Detektory i model"
   },
   "masksAndZones": {
@@ -235,7 +235,7 @@
     },
     "zones": {
       "label": "Strefy",
-      "documentTitle": "Edytuj Strefę - Frigate",
+      "documentTitle": "Edytuj Strefę - CameraAI",
       "desc": {
         "title": "Strefy pozwalają na zdefiniowanie konkretnych obszarów kadru, dzięki czemu można sprawdzić, czy obiekt znajduje się w danym obszarze.",
         "documentation": "Dokumentacja"
@@ -299,7 +299,7 @@
       "point_few": "{{count}} punkty",
       "point_many": "{{count}} punktów",
       "clickDrawPolygon": "Kliknij aby narysować wielokąt na obrazie.",
-      "documentTitle": "Edytuj maskę ruchu - Frigate",
+      "documentTitle": "Edytuj maskę ruchu - CameraAI",
       "add": "Nowa Maska Ruchu",
       "polygonAreaTooLarge": {
         "tips": "Maski ruchu nie zapobiegają wykrywaniu obiektów. Powinieneś użyć wymaganej strefy zamiast tego.",
@@ -339,7 +339,7 @@
       "point_few": "{{count}} punkty",
       "point_many": "{{count}} punktów",
       "label": "Maski Obiektów",
-      "documentTitle": "Edytuj Maskę Obiektu - Frigate",
+      "documentTitle": "Edytuj Maskę Obiektu - CameraAI",
       "desc": {
         "title": "Maski filtrujące obiekty są używane do filtrowania fałszywych detekcji dla danego typu obiektu na podstawie lokalizacji.",
         "documentation": "Dokumentacja"
@@ -380,7 +380,7 @@
     "objectList": "Lista Obiektów",
     "debugging": "Debugowanie",
     "title": "Debugowanie",
-    "detectorDesc": "Frigate używa twoich detektorów ({{detectors}}) do wykrywania obiektów w strumieniu wideo kamery.",
+    "detectorDesc": "CameraAI używa twoich detektorów ({{detectors}}) do wykrywania obiektów w strumieniu wideo kamery.",
     "boundingBoxes": {
       "desc": "Pokaż ramki ograniczające wokół śledzonych obiektów",
       "colors": {
@@ -438,7 +438,7 @@
   "motionDetectionTuner": {
     "title": "Tuner Wykrywania Ruchu",
     "desc": {
-      "title": "Frigate używa wykrywania ruchu jako pierwszej linii sprawdzenia, czy w kadrze dzieje się coś wartego sprawdzenia przez detekcję obiektów.",
+      "title": "CameraAI używa wykrywania ruchu jako pierwszej linii sprawdzenia, czy w kadrze dzieje się coś wartego sprawdzenia przez detekcję obiektów.",
       "documentation": "Przeczytaj Przewodnik Dostrajania Ruchu"
     },
     "Threshold": {
@@ -536,7 +536,7 @@
       },
       "createUser": {
         "title": "Utwórz nowego użytkownika",
-        "desc": "Dodaj nowe konto użytkownika i określ rolę dla dostępu do obszarów interfejsu Frigate.",
+        "desc": "Dodaj nowe konto użytkownika i określ rolę dla dostępu do obszarów interfejsu CameraAI.",
         "usernameOnlyInclude": "Nazwa użytkownika może zawierać tylko litery, cyfry lub znak _",
         "confirmPassword": "Proszę potwierdź swoje hasło"
       },
@@ -560,7 +560,7 @@
     },
     "management": {
       "title": "Zarządzanie Użytkownikami",
-      "desc": "Zarządzaj kontami użytkowników tej instancji Frigate."
+      "desc": "Zarządzaj kontami użytkowników tej instancji CameraAI."
     },
     "title": "Użytkownicy"
   },
@@ -568,11 +568,11 @@
     "title": "Powiadomienia",
     "notificationSettings": {
       "title": "Ustawienia powiadomień",
-      "desc": "Frigate może wysyłać natywne powiadomienia push na twoje urządzenie, gdy działa w przeglądarce lub jest zainstalowany jako PWA."
+      "desc": "CameraAI może wysyłać natywne powiadomienia push na twoje urządzenie, gdy działa w przeglądarce lub jest zainstalowany jako PWA."
     },
     "notificationUnavailable": {
-      "desc": "Powiadomienia push w przeglądarce wymagają bezpiecznego kontekstu (<code>https://…</code>). To jest ograniczenie przeglądarki. Uzyskaj dostęp do Frigate przez bezpieczne połączenie, aby korzystać z powiadomień.",
-      "descPwa": "W systemie iOS powiadomienia web push są dostępne tylko wtedy, gdy Frigate jest zainstalowane na ekranie głównym. Otwórz menu <strong>Udostępnij</strong>, wybierz <strong>Do ekranu początkowego</strong>, a następnie otwórz Frigate z nowej ikony, aby zarejestrować to urządzenie do powiadomień."
+      "desc": "Powiadomienia push w przeglądarce wymagają bezpiecznego kontekstu (<code>https://…</code>). To jest ograniczenie przeglądarki. Uzyskaj dostęp do CameraAI przez bezpieczne połączenie, aby korzystać z powiadomień.",
+      "descPwa": "W systemie iOS powiadomienia web push są dostępne tylko wtedy, gdy CameraAI jest zainstalowane na ekranie głównym. Otwórz menu <strong>Udostępnij</strong>, wybierz <strong>Do ekranu początkowego</strong>, a następnie otwórz CameraAI z nowej ikony, aby zarejestrować to urządzenie do powiadomień."
     },
     "globalSettings": {
       "title": "Ustawienia globalne",
@@ -595,7 +595,7 @@
       },
       "success": {
         "settingSaved": "Ustawienia powiadomień zostały zapisane.",
-        "registered": "Rejestracja powiadomień zakończona powodzeniem. Przed wysłaniem jakichkolwiek powiadomień (włącznie z testowym) wymagane jest ponowne uruchomienie Frigate."
+        "registered": "Rejestracja powiadomień zakończona powodzeniem. Przed wysłaniem jakichkolwiek powiadomień (włącznie z testowym) wymagane jest ponowne uruchomienie CameraAI."
       }
     },
     "email": {
@@ -618,17 +618,17 @@
     "unsavedChanges": "Niezapisane zmiany ustawień powiadomień"
   },
   "frigatePlus": {
-    "title": "Ustawienia Frigate+",
+    "title": "Ustawienia Plus",
     "apiKey": {
-      "title": "Klucz API Frigate+",
-      "validated": "Klucz API Frigate+ został wykryty i zweryfikowany",
-      "plusLink": "Dowiedz się więcej o Frigate+",
-      "notValidated": "Klucz API Frigate+ nie został wykryty lub nie został zweryfikowany",
-      "desc": "Klucz API Frigate+ umożliwia integrację z usługą Frigate+."
+      "title": "Klucz API Plus",
+      "validated": "Klucz API Plus został wykryty i zweryfikowany",
+      "plusLink": "Dowiedz się więcej o Plus",
+      "notValidated": "Klucz API Plus nie został wykryty lub nie został zweryfikowany",
+      "desc": "Klucz API Plus umożliwia integrację z usługą Plus."
     },
     "snapshotConfig": {
       "title": "Konfiguracja zrzutów ekranu",
-      "desc": "Aby wysyłać dane do Frigate+, w konfiguracji muszą być włączone zarówno zwykłe zrzuty ekranu, jak i zrzuty typu <code>clean_copy</code>.",
+      "desc": "Aby wysyłać dane do Plus, w konfiguracji muszą być włączone zarówno zwykłe zrzuty ekranu, jak i zrzuty typu <code>clean_copy</code>.",
       "table": {
         "snapshots": "Zrzuty ekranu",
         "camera": "Kamera"
@@ -646,12 +646,12 @@
       "availableModels": "Dostępne modele",
       "loadingAvailableModels": "Ładowanie dostępnych modeli…",
       "baseModel": "Model bazowy",
-      "modelSelect": "Tutaj możesz wybrać swoje dostępne modele w Frigate+. Pamiętaj, że można wybrać tylko modele kompatybilne z Twoją aktualną konfiguracją detektora.",
+      "modelSelect": "Tutaj możesz wybrać swoje dostępne modele w Plus. Pamiętaj, że można wybrać tylko modele kompatybilne z Twoją aktualną konfiguracją detektora.",
       "plusModelType": {
         "baseModel": "Model bazowy",
         "userModel": "Dostrojony"
       },
-      "noModelLoaded": "Żaden model Frigate+ nie jest obecnie załadowany.",
+      "noModelLoaded": "Żaden model Plus nie jest obecnie załadowany.",
       "selectModel": "Wybierz model",
       "noModelsAvailable": "Brak dostępnych modeli",
       "filter": {
@@ -661,12 +661,12 @@
       }
     },
     "toast": {
-      "success": "Ustawienia Frigate+ zostały zapisane. Uruchom ponownie Frigate, aby zastosować zmiany.",
+      "success": "Ustawienia Plus zostały zapisane. Uruchom ponownie CameraAI, aby zastosować zmiany.",
       "error": "Nie udało się zapisać zmian konfiguracji: {{errorMessage}}"
     },
-    "restart_required": "Wymagane ponowne uruchomienie (Zmieniony model Frigate+)",
-    "unsavedChanges": "Niezapisane zmiany ustawień Frigate+",
-    "description": "Frigate+ to usługa subskrypcyjna dająca dostęp do dodatkowych funkcji Frigate, w tym możliwość używania niestandardowych modeli detekcji obiektów wytrenowanych na Twoich danych. Tutaj możesz zarządzać ustawieniami modelu Frigate+.",
+    "restart_required": "Wymagane ponowne uruchomienie (Zmieniony model Plus)",
+    "unsavedChanges": "Niezapisane zmiany ustawień Plus",
+    "description": "Plus to usługa subskrypcyjna dająca dostęp do dodatkowych funkcji CameraAI, w tym możliwość używania niestandardowych modeli detekcji obiektów wytrenowanych na Twoich danych. Tutaj możesz zarządzać ustawieniami modelu Plus.",
     "cardTitles": {
       "api": "API",
       "currentModel": "Bieżący model",
@@ -678,7 +678,7 @@
   "enrichments": {
     "faceRecognition": {
       "title": "Rozpoznawanie twarzy",
-      "desc": "Rozpoznawanie twarzy pozwala na przypisywanie imion osobom, a gdy ich twarz zostanie rozpoznana, Frigate przypisze imię osoby jako sub label. Ta informacja jest wyświetlana w interfejsie, filtrach oraz powiadomieniach.",
+      "desc": "Rozpoznawanie twarzy pozwala na przypisywanie imion osobom, a gdy ich twarz zostanie rozpoznana, CameraAI przypisze imię osoby jako sub label. Ta informacja jest wyświetlana w interfejsie, filtrach oraz powiadomieniach.",
       "modelSize": {
         "label": "Rozmiar modelu",
         "desc": "Rozmiar modelu używanego do rozpoznawania twarzy.",
@@ -700,7 +700,7 @@
     },
     "semanticSearch": {
       "title": "Wyszukiwanie semantyczne",
-      "desc": "Wyszukiwanie semantyczne w Frigate pozwala na znajdowanie śledzonych obiektów w elementach przeglądowych za pomocą samego obrazu, opisu tekstowego zdefiniowanego przez użytkownika lub automatycznie wygenerowanego.",
+      "desc": "Wyszukiwanie semantyczne w CameraAI pozwala na znajdowanie śledzonych obiektów w elementach przeglądowych za pomocą samego obrazu, opisu tekstowego zdefiniowanego przez użytkownika lub automatycznie wygenerowanego.",
       "reindexNow": {
         "label": "Reindeksuj teraz",
         "desc": "Reindeksowanie zregeneruje osadzenia dla wszystkich śledzonych obiektów. Ten proces działa w tle i może maksymalnie obciążyć procesor oraz zająć sporo czasu w zależności od liczby śledzonych obiektów.",
@@ -726,18 +726,18 @@
     },
     "licensePlateRecognition": {
       "title": "Rozpoznawanie tablic rejestracyjnych",
-      "desc": "Frigate może rozpoznawać tablice rejestracyjne na pojazdach i automatycznie dodawać wykryte znaki do pola recognized_license_plate lub znaną nazwę jako sub_label do obiektów typu samochód. Typowy przypadek użycia to odczytywanie tablic rejestracyjnych samochodów wjeżdżających na podjazd lub przejeżdżających ulicą."
+      "desc": "CameraAI może rozpoznawać tablice rejestracyjne na pojazdach i automatycznie dodawać wykryte znaki do pola recognized_license_plate lub znaną nazwę jako sub_label do obiektów typu samochód. Typowy przypadek użycia to odczytywanie tablic rejestracyjnych samochodów wjeżdżających na podjazd lub przejeżdżających ulicą."
     },
     "restart_required": "Wymagany restart (zmieniono ustawienia wzbogacania)",
     "toast": {
-      "success": "Ustawienia wzbogacania zostały zapisane. Uruchom ponownie Frigate, aby zastosować zmiany.",
+      "success": "Ustawienia wzbogacania zostały zapisane. Uruchom ponownie CameraAI, aby zastosować zmiany.",
       "error": "Nie udało się zapisać zmian konfiguracji: {{errorMessage}}"
     }
   },
   "roles": {
     "management": {
       "title": "Zarządzanie rolami podglądu",
-      "desc": "Zarządzaj własnymi rolami podglądu i ich dostępem do kamer dla tej instancji Frigate."
+      "desc": "Zarządzaj własnymi rolami podglądu i ich dostępem do kamer dla tej instancji CameraAI."
     },
     "addRole": "Dodaj rolę",
     "table": {
@@ -876,7 +876,7 @@
         },
         "actions": {
           "title": "Akcje",
-          "desc": "Domyślnie Frigate wysyła komunikat MQTT dla wszystkich wyzwalaczy. Podetykiety dodają nazwę wyzwalacza do etykiety obiektu. Atrybuty to metadane, które można przeszukiwać, przechowywane oddzielnie w metadanych śledzonego obiektu.",
+          "desc": "Domyślnie CameraAI wysyła komunikat MQTT dla wszystkich wyzwalaczy. Podetykiety dodają nazwę wyzwalacza do etykiety obiektu. Atrybuty to metadane, które można przeszukiwać, przechowywane oddzielnie w metadanych śledzonego obiektu.",
           "error": {
             "min": "Musisz wybrać co najmniej jedną akcję."
           }
@@ -1067,7 +1067,7 @@
       "disconnectStream": "Rozłącz",
       "estimatedBandwidth": "Przewidywana przepustowość",
       "roles": "Role",
-      "ffmpegModuleDescription": "Jeżeli po kilku próbach strumień nadal nie ładuje się, uruchom ten tryb. Gdy włączony jest ten tryb Frigate będzie używać modułu ffmpeg z go2rtc. Może to zapewnić lepszą kompatybilność z niektórymi typami strumieniów.",
+      "ffmpegModuleDescription": "Jeżeli po kilku próbach strumień nadal nie ładuje się, uruchom ten tryb. Gdy włączony jest ten tryb CameraAI będzie używać modułu ffmpeg z go2rtc. Może to zapewnić lepszą kompatybilność z niektórymi typami strumieniów.",
       "none": "Brak",
       "error": "Błąd",
       "streamValidated": "Strumień numer: {{number}} przeszedł test pozytywnie",
@@ -1104,7 +1104,7 @@
       "connectStream": "Połącz",
       "ffmpegModule": "Użyj trybu zgodności strumienia"
     },
-    "description": "Wykonaj poniższe kroki aby dodać nową kamerę do Frigate."
+    "description": "Wykonaj poniższe kroki aby dodać nową kamerę do CameraAI."
   },
   "cameraManagement": {
     "title": "Zarządzaj kamerami",
@@ -1115,14 +1115,14 @@
     "streams": {
       "title": "Włącz / Wyłącz kamery",
       "label": "Stan kamery",
-      "description": "Ustaw stan pracy dla każdej kamery.<br /><br /><strong>Włączona</strong>: strumienie są przetwarzane normalnie.<br /><strong>Wyłączona</strong>: tymczasowo wstrzymuje przetwarzanie. Stan nie jest zachowywany po restarcie Frigate.<br /><strong>Zdezaktywowana</strong>: zatrzymuje przetwarzanie i zapisuje zmianę w konfiguracji. Wymagany jest restart, aby ponownie włączyć kamerę.<br /><br /><em>Uwaga: Zdezaktywowanie nie wpływa na retransmisje go2rtc.</em><br /><br />Przeciągnij uchwyt, aby zmienić kolejność aktywnych kamer w całym interfejsie, w tym na pulpicie Na żywo oraz w listach wyboru kamer.",
+      "description": "Ustaw stan pracy dla każdej kamery.<br /><br /><strong>Włączona</strong>: strumienie są przetwarzane normalnie.<br /><strong>Wyłączona</strong>: tymczasowo wstrzymuje przetwarzanie. Stan nie jest zachowywany po restarcie CameraAI.<br /><strong>Zdezaktywowana</strong>: zatrzymuje przetwarzanie i zapisuje zmianę w konfiguracji. Wymagany jest restart, aby ponownie włączyć kamerę.<br /><br /><em>Uwaga: Zdezaktywowanie nie wpływa na retransmisje go2rtc.</em><br /><br />Przeciągnij uchwyt, aby zmienić kolejność aktywnych kamer w całym interfejsie, w tym na pulpicie Na żywo oraz w listach wyboru kamer.",
       "disabledSubheading": "Zdezaktywowane w konfiguracji",
       "status": {
         "on": "Włączona",
         "off": "Wyłączona",
         "disabled": "Zdezaktywowana"
       },
-      "enableSuccess": "Włączono {{cameraName}}. Zrestartuj Frigate, aby zastosować.",
+      "enableSuccess": "Włączono {{cameraName}}. Zrestartuj CameraAI, aby zastosować.",
       "disableSuccess": "Zdezaktywowano {{cameraName}} i zapisano w konfiguracji.",
       "reorderHandle": "Przeciągnij, aby zmienić kolejność",
       "saving": "Zapisywanie…",
@@ -1130,9 +1130,9 @@
       "details": {
         "edit": "Edytuj szczegóły kamery",
         "title": "Edytuj szczegóły kamery",
-        "description": "Zaktualizuj nazwę wyświetlaną, zewnętrzny adres URL oraz widoczność tej kamery w interfejsie Frigate.",
+        "description": "Zaktualizuj nazwę wyświetlaną, zewnętrzny adres URL oraz widoczność tej kamery w interfejsie CameraAI.",
         "friendlyNameLabel": "Nazwa wyświetlana",
-        "friendlyNameHelp": "Przyjazna nazwa wyświetlana dla tej kamery w interfejsie Frigate. Pozostaw puste, aby używać ID kamery.",
+        "friendlyNameHelp": "Przyjazna nazwa wyświetlana dla tej kamery w interfejsie CameraAI. Pozostaw puste, aby używać ID kamery.",
         "webuiUrlLabel": "Adres URL panelu WWW kamery",
         "webuiUrlHelp": "Adres URL umożliwiający bezpośrednie przejście do panelu WWW kamery z widoku Debugowania. Pozostaw puste, aby wyłączyć łącze.",
         "webuiUrlInvalid": "Musi być prawidłowym adresem URL (np. https://example.com).",
@@ -1198,7 +1198,7 @@
       "description": "Ustaw typ dla każdej kamery. Dedykowane kamery LPR to kamery jednozadaniowe z silnym zoomem optycznym do rejestrowania tablic na odległych pojazdach. Większość kamer powinna używać typu zwykłego, chyba że kamera jest dedykowana wyłącznie do LPR i jest precyzyjnie wykadrowana na tablice.",
       "normal": "Zwykła",
       "dedicatedLpr": "Dedykowana LPR",
-      "saveSuccess": "Zaktualizowano typ kamery dla {{cameraName}}. Zrestartuj Frigate, aby zastosować zmiany."
+      "saveSuccess": "Zaktualizowano typ kamery dla {{cameraName}}. Zrestartuj CameraAI, aby zastosować zmiany."
     },
     "clone": {
       "sectionTitle": "Klonowanie ustawień",
@@ -1267,20 +1267,20 @@
         "changeCount_one": "Zostanie zastosowana {{count}} zmiana",
         "changeCount_few": "Zostaną zastosowane {{count}} zmiany",
         "changeCount_many": "Zostanie zastosowanych {{count}} zmian",
-        "restartNeeded": "Niektóre zmiany będą wymagały restartu Frigate.",
+        "restartNeeded": "Niektóre zmiany będą wymagały restartu CameraAI.",
         "liveOnly": "Wszystkie zmiany zostaną zastosowane natychmiast bez konieczności restartu.",
         "submit": "Klonuj",
         "submitting": "Klonowanie…"
       },
       "toast": {
         "success": "Skopiowano ustawienia do {{cameraName}}",
-        "successWithRestart": "Skopiowano ustawienia do {{cameraName}}. Zrestartuj Frigate, aby zastosować wszystkie zmiany.",
+        "successWithRestart": "Skopiowano ustawienia do {{cameraName}}. Zrestartuj CameraAI, aby zastosować wszystkie zmiany.",
         "successMulti_one": "Skopiowano ustawienia do {{count}} kamery",
         "successMulti_few": "Skopiowano ustawienia do {{count}} kamer",
         "successMulti_many": "Skopiowano ustawienia do {{count}} kamer",
-        "successMultiWithRestart_one": "Skopiowano ustawienia do {{count}} kamery. Zrestartuj Frigate, aby zastosować wszystkie zmiany.",
-        "successMultiWithRestart_few": "Skopiowano ustawienia do {{count}} kamer. Zrestartuj Frigate, aby zastosować wszystkie zmiany.",
-        "successMultiWithRestart_many": "Skopiowano ustawienia do {{count}} kamer. Zrestartuj Frigate, aby zastosować wszystkie zmiany.",
+        "successMultiWithRestart_one": "Skopiowano ustawienia do {{count}} kamery. Zrestartuj CameraAI, aby zastosować wszystkie zmiany.",
+        "successMultiWithRestart_few": "Skopiowano ustawienia do {{count}} kamer. Zrestartuj CameraAI, aby zastosować wszystkie zmiany.",
+        "successMultiWithRestart_many": "Skopiowano ustawienia do {{count}} kamer. Zrestartuj CameraAI, aby zastosować wszystkie zmiany.",
         "partialFailure": "Zastosowano {{successCount}} sekcji; błąd w {{failedSection}}: {{errorMessage}}",
         "partialFailureMulti": "Skopiowano do {{successCount}} kamer; błąd dla {{failed}}: {{errorMessage}}",
         "newCameraPartialFailure": "Kamera {{cameraName}} została utworzona, ale nie udało się skopiować niektórych ustawień: {{errorMessage}}",
@@ -1294,7 +1294,7 @@
       "alerts": "Alerty ",
       "detections": "Wykrycia ",
       "title": "Recenzja",
-      "desc": "Tymczasowo włącz/wyłącz alerty i wykrywania dla tej kamery do momentu ponownego uruchomienia programu Frigate. Po wyłączeniu nie będą generowane żadne nowe elementy do przeglądu. "
+      "desc": "Tymczasowo włącz/wyłącz alerty i wykrywania dla tej kamery do momentu ponownego uruchomienia programu CameraAI. Po wyłączeniu nie będą generowane żadne nowe elementy do przeglądu. "
     },
     "reviewClassification": {
       "title": "Przegląd klasyfikacji",
@@ -1309,11 +1309,11 @@
       "selectAlertsZones": "Wybierz strefę dla Alertów",
       "selectDetectionsZones": "Wybierz strefę dla Wykryć",
       "limitDetections": "Ogranicz detekcje do konkretnych stref",
-      "desc": "Frigate dzieli elementy do przeglądu na alarmy i detekcje. Domyślnie wszystkie obiekty typu <em>osoba</em> i <em>samochód</em> są traktowane jako alerty. Możesz doprecyzować kategoryzację elementów do przeglądu, konfigurując dla nich wymagane strefy.",
+      "desc": "CameraAI dzieli elementy do przeglądu na alarmy i detekcje. Domyślnie wszystkie obiekty typu <em>osoba</em> i <em>samochód</em> są traktowane jako alerty. Możesz doprecyzować kategoryzację elementów do przeglądu, konfigurując dla nich wymagane strefy.",
       "objectAlertsTips": "Wszystkie obiekty {{alertsLabels}} w {{cameraName}} będą wyświetlane jako alarmy.",
       "zoneObjectAlertsTips": "Wszystkie obiekty {{alertsLabels}} wykryte w {{zone}} na {{cameraName}} zostaną wyświetlone jako alarmy.",
       "toast": {
-        "success": "Konfiguracja klasyfikacji została zapisana. Uruchom ponownie program Frigate, aby zastosować zmiany."
+        "success": "Konfiguracja klasyfikacji została zapisana. Uruchom ponownie program CameraAI, aby zastosować zmiany."
       }
     },
     "title": "Ustawienia przeglądu kamery",
@@ -1390,7 +1390,7 @@
     "title": "Konserwacja",
     "sync": {
       "title": "Synchronizacja multimediów",
-      "desc": "Frigate okresowo czyści multimedia zgodnie z harmonogramem retencji. Obecność pojedynczych osieroconych plików podczas działania jest normalna. Użyj tej funkcji, aby usunąć z dysku osierocone pliki multimedialne, do których nie ma już odwołań w bazie danych.",
+      "desc": "CameraAI okresowo czyści multimedia zgodnie z harmonogramem retencji. Obecność pojedynczych osieroconych plików podczas działania jest normalna. Użyj tej funkcji, aby usunąć z dysku osierocone pliki multimedialne, do których nie ma już odwołań w bazie danych.",
       "started": "Rozpoczęto synchronizację multimediów.",
       "alreadyRunning": "Zadanie synchronizacji jest już uruchomione",
       "error": "Nie udało się rozpocząć synchronizacji",
@@ -1437,10 +1437,10 @@
     },
     "regionGrid": {
       "title": "Siatka regionów (Region Grid)",
-      "desc": "Siatka regionów to optymalizacja ucząca się, gdzie w polu widzenia kamery zazwyczaj pojawiają się obiekty o różnych rozmiarach. Frigate używa tych danych do efektywnego dobierania rozmiarów regionów detekcji. Siatka buduje się automatycznie na podstawie śledzonych obiektów.",
+      "desc": "Siatka regionów to optymalizacja ucząca się, gdzie w polu widzenia kamery zazwyczaj pojawiają się obiekty o różnych rozmiarach. CameraAI używa tych danych do efektywnego dobierania rozmiarów regionów detekcji. Siatka buduje się automatycznie na podstawie śledzonych obiektów.",
       "clear": "Wyczyść siatkę regionów",
       "clearConfirmTitle": "Wyczyścić siatkę regionów?",
-      "clearConfirmDesc": "Czyszczenie siatki regionów nie jest zalecane, chyba że niedawno zmieniono rozmiar modelu detektora lub zmieniono fizyczne położenie kamery i występują problemy ze śledzeniem obiektów. Siatka zostanie automatycznie odbudowana z czasem. Wymagany jest restart Frigate.",
+      "clearConfirmDesc": "Czyszczenie siatki regionów nie jest zalecane, chyba że niedawno zmieniono rozmiar modelu detektora lub zmieniono fizyczne położenie kamery i występują problemy ze śledzeniem obiektów. Siatka zostanie automatycznie odbudowana z czasem. Wymagany jest restart CameraAI.",
       "clearSuccess": "Pomyślnie wyczyszczono siatkę regionów",
       "clearError": "Nie udało się wyczyścić siatki regionów",
       "restartRequired": "Wymagany restart, aby zmiany w siatce regionów zaczęły obowiązywać"
@@ -1474,7 +1474,7 @@
       "variableNameLabel": "Nazwa zmiennej",
       "variableNamePlaceholder": "np. MOJA_ZMIENNA",
       "loggerNameLabel": "Nazwa rejestratora",
-      "loggerNamePlaceholder": "np. frigate.record",
+      "loggerNamePlaceholder": "np. peewee",
       "keyPatternError": "Używaj tylko liter, cyfr, myślników i podkreśleń (bez spacji)"
     },
     "knownPlates": {
@@ -1699,7 +1699,7 @@
   "toast": {
     "success": "Ustawienia zapisane pomyślnie",
     "applied": "Ustawienia zastosowane pomyślnie",
-    "successRestartRequired": "Ustawienia zapisane pomyślnie. Zrestartuj Frigate, aby zastosować zmiany.",
+    "successRestartRequired": "Ustawienia zapisane pomyślnie. Zrestartuj CameraAI, aby zastosować zmiany.",
     "error": "Nie udało się zapisać ustawień",
     "validationError": "Błąd walidacji: {{message}}",
     "resetSuccess": "Przywrócono domyślne ustawienia globalne",
@@ -1707,9 +1707,9 @@
     "saveAllSuccess_one": "Pomyślnie zapisano {{count}} sekcję.",
     "saveAllSuccess_few": "Pomyślnie zapisano {{count}} sekcje.",
     "saveAllSuccess_many": "Pomyślnie zapisano {{count}} sekcji.",
-    "saveAllSuccessRestartRequired_one": "Pomyślnie zapisano {{count}} sekcję. Zrestartuj Frigate, aby zastosować zmiany.",
-    "saveAllSuccessRestartRequired_few": "Pomyślnie zapisano {{count}} sekcje. Zrestartuj Frigate, aby zastosować zmiany.",
-    "saveAllSuccessRestartRequired_many": "Pomyślnie zapisano {{count}} sekcji. Zrestartuj Frigate, aby zastosować zmiany.",
+    "saveAllSuccessRestartRequired_one": "Pomyślnie zapisano {{count}} sekcję. Zrestartuj CameraAI, aby zastosować zmiany.",
+    "saveAllSuccessRestartRequired_few": "Pomyślnie zapisano {{count}} sekcje. Zrestartuj CameraAI, aby zastosować zmiany.",
+    "saveAllSuccessRestartRequired_many": "Pomyślnie zapisano {{count}} sekcji. Zrestartuj CameraAI, aby zastosować zmiany.",
     "saveAllPartial_one": "Zapisano {{successCount}} z {{totalCount}} sekcji. Niepowodzenie: {{failCount}}.",
     "saveAllPartial_few": "Zapisano {{successCount}} z {{totalCount}} sekcji. Niepowodzenie: {{failCount}}.",
     "saveAllPartial_many": "Zapisano {{successCount}} z {{totalCount}} sekcji. Niepowodzenie: {{failCount}}.",
@@ -1880,7 +1880,7 @@
       "recordDisabled": "Nagrywanie jest wyłączone, elementy przeglądu nie będą generowane.",
       "detectDisabled": "Detekcja obiektów jest wyłączona. Elementy przeglądu wymagają wykrytych obiektów do kategoryzowania alertów i detekcji.",
       "allNonAlertDetections": "Wszystkie aktywności niebędące alertami zostaną uwzględnione jako detekcje.",
-      "genaiImageSourceRecordingsRecordDisabled": "Źródło obrazu jest ustawione na recordings, ale nagrywanie jest wyłączone. Frigate użyje obrazów podglądu."
+      "genaiImageSourceRecordingsRecordDisabled": "Źródło obrazu jest ustawione na recordings, ale nagrywanie jest wyłączone. CameraAI użyje obrazów podglądu."
     },
     "audio": {
       "noAudioRole": "Żaden strumień nie ma zdefiniowanej roli audio. Musisz włączyć rolę audio, aby wykrywanie dźwięku działało."
@@ -1899,7 +1899,7 @@
       "globalResolutionMultipleCameras": "Ustawiono globalną rozdzielczość detekcji przy wielu skonfigurowanych kamerach. Jeśli kamery nie mają identycznej rozdzielczości i proporcji, szerokość i wysokość detekcji należy zdefiniować dla każdej kamery osobno, dopasowując do jej natywnych proporcji."
     },
     "model": {
-      "optimizedFor320": "Frigate jest zoptymalizowany pod kątem modelu 320x320, który jest najlepszym wyborem dla większości instalacji. Model 640x640 jest wolniejszy i pomaga tylko w szczególnych scenariuszach.",
+      "optimizedFor320": "CameraAI jest zoptymalizowany pod kątem modelu 320x320, który jest najlepszym wyborem dla większości instalacji. Model 640x640 jest wolniejszy i pomaga tylko w szczególnych scenariuszach.",
       "inputDimensionsNotDetectResolution": "Szerokość i wysokość wejściowa modelu to wymiary wejściowe modelu detekcji obiektów, a nie rozdzielczość detekcji kamery. Powinny one odpowiadać wymiarom używanego modelu — zwykle kwadratowym, jak 320x320 lub 640x640."
     },
     "ffmpeg": {

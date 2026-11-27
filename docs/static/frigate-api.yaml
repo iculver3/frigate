@@ -144,7 +144,7 @@ paths:
       description: |-
         **Access:** Admin role required.
 
-        Get the analytics report Frigate would send next, without sending it.
+        Get the analytics report CameraAI would send next, without sending it.
       operationId: get_analytics_preview_analytics_preview_get
       responses:
         '200':
@@ -1102,7 +1102,7 @@ paths:
       description: |-
         **Access:** Admin role required.
 
-        Send a chat message to the configured GenAI provider with tool calling support. The LLM can call Frigate tools to answer questions about your cameras and events.
+        Send a chat message to the configured GenAI provider with tool calling support. The LLM can call CameraAI tools to answer questions about your cameras and events.
       operationId: chat_completion_chat_completion_post
       requestBody:
         required: true
@@ -3282,7 +3282,7 @@ paths:
       description: |-
         **Access:** Admin role required.
 
-        Validate the configured Frigate+ API key with the Frigate+ server.
+        Validate the configured Plus API key with the Plus server.
       operationId: validate_plus_key_plus_validate_post
       responses:
         '200':
@@ -5345,11 +5345,11 @@ paths:
     post:
       tags:
         - Events
-      summary: Send event to Frigate+
+      summary: Send event to Plus
       description: |-
         **Access:** Admin role required.
 
-        Sends an event to Frigate+.
+        Sends an event to Plus.
             Returns a success message or an error if the event is not found.
       operationId: send_to_plus_events__event_id__plus_post
       parameters:
@@ -5384,12 +5384,12 @@ paths:
     put:
       tags:
         - Events
-      summary: Submit false positive to Frigate+
+      summary: Submit false positive to Plus
       description: |-
         **Access:** Admin role required.
 
-        Submit an event as a false positive to Frigate+.
-            This endpoint is the same as the standard Frigate+ submission endpoint,
+        Submit an event as a false positive to Plus.
+            This endpoint is the same as the standard Plus submission endpoint,
             but is specifically for marking an event as a false positive.
       operationId: false_positive_events__event_id__false_positive_put
       parameters:
@@ -10070,7 +10070,7 @@ components:
       name: frigate_token
       description: Authenticated session whose resolved role is 'admin'. The 
         session is established via the JWT cookie issued by POST /login, or via 
-        proxy auth headers (remote-user / remote-role) when Frigate runs behind 
+        proxy auth headers (remote-user / remote-role) when CameraAI runs behind
         an authenticating reverse proxy.
     frigateUserAuth:
       type: apiKey
@@ -10078,4 +10078,4 @@ components:
       name: frigate_token
       description: Any authenticated session (role 'viewer' or higher), 
         established via the JWT cookie issued by POST /login, or via proxy auth 
-        headers when Frigate runs behind an authenticating reverse proxy.
+        headers when CameraAI runs behind an authenticating reverse proxy.

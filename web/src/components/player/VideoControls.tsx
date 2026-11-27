@@ -361,6 +361,7 @@ function FrigatePlusUploadButton({
     >
       <AlertDialogTrigger asChild>
         <FrigatePlusIcon
+          aria-label={t("submitFrigatePlus.title")}
           className="size-5 cursor-pointer"
           onClick={() => {
             onOpen();

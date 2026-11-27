@@ -107,6 +107,7 @@ import { useDocDomain } from "@/hooks/use-doc-domain";
 import { detectCameraAudioFeatures } from "@/utils/cameraUtil";
 import { isRestreamedStream } from "@/utils/liveTranscode";
 import PtzControlPanel from "@/components/overlay/PtzControlPanel";
+import AmcrestPtzToolbar from "@/components/overlay/AmcrestPtzToolbar";
 import ObjectSettingsView from "../settings/ObjectSettingsView";
 import { useSearchEffect } from "@/hooks/use-overlay-state";
 import {
@@ -744,6 +745,14 @@ export default function LiveCameraView({
                   </div>
                 )}
               </Button>
+            )}
+            {camera.onvif.host && cameraEnabled && !debug && (
+              <AmcrestPtzToolbar
+                key={camera.name}
+                camera={camera.name}
+                compact={windowWidth < 1024}
+                send={sendPtz}
+              />
             )}
             {supportsFullscreen && (
               <CameraFeatureToggle

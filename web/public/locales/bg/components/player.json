@@ -25,7 +25,7 @@
     "title": "Потокът е офлайн"
   },
   "submitFrigatePlus": {
-    "title": "Да се изпрати ли този кадър към Frigate+?",
+    "title": "Да се изпрати ли този кадър към Plus?",
     "submit": "Изпрати",
     "previewError": "Не можe да се зареди предварителен преглед на моментната снимка. Записът може да не е наличен в момента."
   },
@@ -34,10 +34,10 @@
   "livePlayerRequiredIOSVersion": "За този тип поток на живо се изисква iOS 17.1 или по-нова версия.",
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Успешно изпратен кадър към Frigate+"
+      "submittedFrigatePlus": "Успешно изпратен кадър към Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Неуспешно изпратен кадър към Frigate+"
+      "submitFrigatePlusFailed": "Неуспешно изпратен кадър към Plus"
     }
   },
   "cameraOff": "Камерата е изключена"

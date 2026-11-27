@@ -169,7 +169,7 @@ test.describe("UI settings import/export @medium", () => {
     const download = await downloadPromise;
 
     expect(download.suggestedFilename()).toMatch(
-      /^frigate-ui-settings-\d{4}-\d{2}-\d{2}\.json$/,
+      /^CameraAI-ui-settings-\d{4}-\d{2}-\d{2}\.json$/,
     );
 
     const path = await download.path();
@@ -456,7 +456,7 @@ test.describe("UI settings import/export @medium", () => {
     );
   });
 
-  test("rejects a file that is not a Frigate settings export", async ({
+  test("rejects a file that is not a CameraAI settings export", async ({
     frigateApp,
   }) => {
     await frigateApp.goto("/settings?page=uiSettings");
@@ -465,7 +465,7 @@ test.describe("UI settings import/export @medium", () => {
 
     await expect(
       frigateApp.page.getByText(
-        "Failed to import settings: file is not a Frigate settings export",
+        "Failed to import settings: file is not a CameraAI settings export",
       ),
     ).toBeVisible();
     expect(await readIdb(frigateApp.page, OUTDOOR_LAYOUT_KEY)).toBeNull();
@@ -682,7 +682,7 @@ test.describe("UI settings import/export @medium", () => {
     expect(await readIdb(frigateApp.page, OUTDOOR_LAYOUT_KEY)).toBeNull();
   });
 
-  test("rejects a file from a newer version of Frigate", async ({
+  test("rejects a file from a newer version of CameraAI", async ({
     frigateApp,
   }) => {
     await frigateApp.goto("/settings?page=uiSettings");
@@ -691,7 +691,7 @@ test.describe("UI settings import/export @medium", () => {
 
     await expect(
       frigateApp.page.getByText(
-        "Failed to import settings: file requires a newer version of Frigate",
+        "Failed to import settings: file requires a newer version of CameraAI",
       ),
     ).toBeVisible();
     expect(await readIdb(frigateApp.page, OUTDOOR_LAYOUT_KEY)).toBeNull();

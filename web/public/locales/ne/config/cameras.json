@@ -6,7 +6,7 @@
     },
     "friendly_name": {
         "label": "मैत्रीपूर्ण नाम",
-        "description": "फ्रिगेट UI मा प्रयोग गरिएको क्यामेरा मैत्री नाम"
+        "description": "CameraAI UI मा प्रयोग गरिएको क्यामेरा मैत्री नाम"
     },
     "enabled": {
         "label": "सक्षम पारिएको",

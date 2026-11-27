@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Моделі класифікації - Frigate",
+  "documentTitle": "Моделі класифікації - CameraAI",
   "button": {
     "deleteClassificationAttempts": "Видалити зображення класифікації",
     "renameCategory": "Перейменувати клас",
@@ -31,7 +31,7 @@
       "deleteImageFailed": "Не вдалося видалити: {{errorMessage}}",
       "deleteCategoryFailed": "Не вдалося видалити клас: {{errorMessage}}",
       "categorizeFailed": "Не вдалося класифікувати зображення: {{errorMessage}}",
-      "trainingFailed": "Навчання моделі не вдалося. Перегляньте журнали Frigate для отримання детальної інформації.",
+      "trainingFailed": "Навчання моделі не вдалося. Перегляньте журнали CameraAI для отримання детальної інформації.",
       "deleteModelFailed": "Не вдалося видалити модель: {{errorMessage}}",
       "updateModelFailed": "Не вдалося оновити модель: {{errorMessage}}",
       "renameCategoryFailed": "Не вдалося перейменувати клас: {{errorMessage}}",
@@ -137,7 +137,7 @@
       "selectImagesDescription": "Натисніть на зображення, щоб вибрати їх. Натисніть «Продовжити», коли закінчите з цим уроком.",
       "generating": {
         "title": "Створення зразків зображень",
-        "description": "Фрегат отримує типові зображення з ваших записів. Це може зайняти деякий час..."
+        "description": "CameraAI отримує типові зображення з ваших записів. Це може зайняти деякий час..."
       },
       "training": {
         "title": "Модель навчання",

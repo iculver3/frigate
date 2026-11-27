@@ -276,7 +276,7 @@ export function exportFileName(now: Date): string {
   const month = `${now.getMonth() + 1}`.padStart(2, "0");
   const day = `${now.getDate()}`.padStart(2, "0");
 
-  return `frigate-ui-settings-${now.getFullYear()}-${month}-${day}.json`;
+  return `CameraAI-ui-settings-${now.getFullYear()}-${month}-${day}.json`;
 }
 
 export function downloadJson(payload: unknown, fileName: string): void {

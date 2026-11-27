@@ -1,3 +1,4 @@
+import { getDocUrl } from "@/hooks/use-doc-domain";
 import { baseUrl } from "@/api/baseUrl";
 import {
   LiveHealthSample,
@@ -69,7 +70,7 @@ export default function WebRtcPlayer({
     (error: LivePlayerError, description: string = "Unknown error") => {
       // eslint-disable-next-line no-console
       console.error(
-        `${camera} - WebRTC error '${error}': ${description} See the documentation: https://docs.frigate.video/configuration/live/#live-player-error-messages`,
+        `${camera} - WebRTC error '${error}': ${description} See the documentation: ${getDocUrl("configuration/live/#live-player-error-messages")}`,
       );
       onError?.(error);
     },
@@ -278,7 +279,7 @@ export default function WebRtcPlayer({
         }
         // eslint-disable-next-line no-console
         console.error(
-          `${camera} - Two-way talk error: ${msg.value} See the documentation: https://docs.frigate.video/configuration/live/#two-way-talk`,
+          `${camera} - Two-way talk error: ${msg.value} See the documentation: ${getDocUrl("configuration/live/#two-way-talk")}`,
         );
         onMicrophoneError?.("refused");
       });

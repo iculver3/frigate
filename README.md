@@ -222,6 +222,47 @@ The verified UI run checked **15 frames**, returned **15 person detections** (pe
 - **Slips:** No separately validated slip model is installed. **Classifier unavailable** does not mean “no slip,” and a possible fall does not establish its cause.
 - **Privacy and retention:** Analysis stays local. Uploaded clips do not create live events or alerts and are not used for training. Raw files are removed after completion, failure, or cancellation. Results can be deleted immediately and otherwise expire after 24 hours or on service restart.
 
+### Train and evaluate upload classifiers offline
+
+Use a separate research directory, not the upload or recording volumes. Manually annotate event intervals and people in footage licensed for training and the intended use of the weights. Include slips with recovery, slips ending in falls, trips, non-slip falls, and ordinary activity. Split by person, camera, and session, not by frame. Freeze the split and acceptance targets before fitting. Clip-level descriptions and person boxes alone do not identify when a slip occurred.
+
+From the repository root, use these commands to get the input formats:
+
+```bash
+MOD=frigate.data_processing.common.fall_detection
+python3 -m "$MOD.trace_extraction" --schema
+python3 -m "$MOD.slip_evaluation" --schema split
+python3 -m "$MOD.slip_training" --schema
+python3 -m "$MOD.fall_evaluation" --schema manifest
+```
+
+In the Frigate environment, extract traces for each research MP4 using its digest and the pinned models from the deployment instructions. Review the track fragments against annotations before assigning `person_id`; unmatched tracks are not training examples. Supply the reviewed associations in the entry and re-run into a new directory. Record the emitted trace hashes in the split inventory.
+
+```bash
+python3 -m "$MOD.trace_extraction" --entry "$ENTRY" --models "$MODEL_DIR" --device 0 --output "$NEW_TRACE_DIR"
+```
+
+The offline trainer requires Python 3.13, NumPy, Pydantic 2, scikit-learn 1.7 or newer, ONNX, and ONNX Runtime. It uses the training traces to fit a temporal network and the tuning traces to select its checkpoint and thresholds. The recipe pins the split file's SHA-256 and records source rights, attribution, and the weights license. The output directory must not already exist.
+
+```bash
+python3 -m "$MOD.slip_training" --split "$SPLIT" --recipe "$RECIPE" --output "$CANDIDATE"
+python3 -m "$MOD.slip_evaluation" --split "$SPLIT" --model "$CANDIDATE/model.json" --device 0
+python3 -m "$MOD.fall_evaluation" --manifest "$FALL_SPLIT" --manifest-sha256 "$FROZEN_FALL_SPLIT_SHA256"
+```
+
+The trainer writes `slip-coco17-v1.onnx`, `checkpoint.npz`, `model.json`, `recipe.json`, and `training.json`. Export checks compare tuning-window scores against the checkpoint. This is not an accuracy test: review the held-out reports and GPU behavior independently. Training and evaluation never approve a model or turn on live alerts.
+
+When a licensed source provides only **clip-level labels**, use the separate development trainers. They fit from the observed windows of each clip without assigning a label or a ground-truth onset to each frame. Register trace hashes, actual usage rights, and source groups before fitting. For slip training, identify camera, projected motion-capture, and simulated inputs separately. The latter two are fit-only and never establish camera performance.
+
+```bash
+python3 -m "$MOD.slip_candidate" --schema
+python3 -m "$MOD.slip_candidate" --inventory "$DEV_INVENTORY" --sha256 "$DEV_SHA256" --frames 3 --output "$NEW_SLIP_DIR"
+python3 -m "$MOD.fall_candidate" --schema
+python3 -m "$MOD.fall_candidate" --fit "$FALL_RECIPE" --sha256 "$RECIPE_SHA256" --output "$NEW_FALL_WEIGHTS"
+```
+
+The slip bundle includes `slip-motion-bag-v1.onnx`, its runtime manifest, a NumPy checkpoint, the development inventory with attribution, and per-clip coverage and scores. The fall checkpoint is JSON with learned coefficients and digests for its feature implementation and recipe. Neither development artifact is automatically loaded into the upload worker. Before approval, evaluate the frozen artifacts on unseen, representative camera footage with independently timed events and continuous background exposure. A development clip flag, an unobserved person, or a simulated recovery is not an event-level validation result.
+
 ## Donations
 
 If you would like to make a donation to support development, please use [Github Sponsors](https://github.com/sponsors/blakeblackshear).

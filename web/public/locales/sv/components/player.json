@@ -3,7 +3,7 @@
   "noRecordingsFoundForThisTime": "Inga inspelningar hittades vid den här tidpunkten",
   "noPreviewFoundFor": "Ingen förhandsvisning hittad för {{cameraName}}",
   "submitFrigatePlus": {
-    "title": "Skicka denna bild till Frigate+?",
+    "title": "Skicka denna bild till Plus?",
     "submit": "Skicka",
     "previewError": "Det gick inte att ladda förhandsgranskningen av ögonblicksbilden. Inspelningen är kanske inte tillgänglig just nu."
   },
@@ -34,10 +34,10 @@
   },
   "toast": {
     "error": {
-      "submitFrigatePlusFailed": "Det gick inte att skicka bildrutan till Frigate+"
+      "submitFrigatePlusFailed": "Det gick inte att skicka bildrutan till Plus"
     },
     "success": {
-      "submittedFrigatePlus": "Bildrutan har skickats till Frigate+"
+      "submittedFrigatePlus": "Bildrutan har skickats till Plus"
     }
   },
   "cameraOff": "Kameran är avstängd"

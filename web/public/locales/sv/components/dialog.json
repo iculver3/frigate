@@ -2,17 +2,17 @@
   "restart": {
     "button": "Starta om",
     "restarting": {
-      "title": "Frigate startar om",
+      "title": "CameraAI startar om",
       "content": "Sidan uppdateras om {{countdown}} sekunder.",
       "button": "Tvinga omladdning nu"
     },
-    "title": "Är du säker på att du vill starta om Frigate?",
-    "description": "Frigate stoppas tillfälligt under omstarten."
+    "title": "Är du säker på att du vill starta om CameraAI?",
+    "description": "CameraAI stoppas tillfälligt under omstarten."
   },
   "explore": {
     "plus": {
       "submitToPlus": {
-        "label": "Skicka till Frigate+",
+        "label": "Skicka till Plus",
         "desc": "Objekt på platser du vill undvika är inte falska positiva resultat. Att skicka in dem som falska positiva resultat kommer att förvirra modellen."
       },
       "review": {
@@ -20,13 +20,13 @@
           "ask_a": "Är detta objekt en/ett <code>{{label}}</code>?",
           "ask_an": "Är detta objekt en/ett <code>{{label}}</code>?",
           "ask_full": "Är detta objekt en/ett <code>{{untranslatedLabel}}</code> ({{translatedLabel}})?",
-          "label": "Bekräfta etiketten för Frigate+"
+          "label": "Bekräfta etiketten för Plus"
         },
         "state": {
           "submitted": "Inskickad"
         },
         "toast": {
-          "error": "Misslyckades att skicka till Frigate+. Kontrollera din nätverksanslutning och prova igen."
+          "error": "Misslyckades att skicka till Plus. Kontrollera din nätverksanslutning och prova igen."
         }
       }
     },
@@ -178,10 +178,10 @@
     "shareTimestamp": {
       "label": "Dela tidsstämpel",
       "title": "Dela tidsstämpel",
-      "description": "Dela en tidsstämplad URL för spelarens nuvarande position eller välj en anpassad tidsstämpel. Observera att detta inte är en offentlig delnings-URL och endast är tillgänglig för användare med åtkomst till Frigate och den här kameran.",
+      "description": "Dela en tidsstämplad URL för spelarens nuvarande position eller välj en anpassad tidsstämpel. Observera att detta inte är en offentlig delnings-URL och endast är tillgänglig för användare med åtkomst till CameraAI och den här kameran.",
       "custom": "Anpassad tidsstämpel",
       "button": "Dela URL med tidsstämpel",
-      "shareTitle": "Tidsstämpel för Frigate-granskning: {{camera}}"
+      "shareTitle": "Tidsstämpel för CameraAI-granskning: {{camera}}"
     }
   },
   "imagePicker": {

@@ -40,9 +40,9 @@
     "trackedPoint": "Праћена тачка",
     "clickToSeek": "Кликните да претражите у ово време"
   },
-  "documentTitle": "Преглед - Фригејт",
+  "documentTitle": "Преглед - CameraAI",
   "recordings": {
-    "documentTitle": "Снимци - Фригејт"
+    "documentTitle": "Снимци - CameraAI"
   },
   "calendarFilter": {
     "last24Hours": "Последња 24 часа"

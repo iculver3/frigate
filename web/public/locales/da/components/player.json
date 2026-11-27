@@ -3,7 +3,7 @@
   "noPreviewFound": "Ingen forhåndsvisning fundet",
   "noPreviewFoundFor": "Ingen forhåndsvisning fundet for {{cameraName}}",
   "submitFrigatePlus": {
-    "title": "Indsend dette billede til Frigate+?",
+    "title": "Indsend dette billede til Plus?",
     "submit": "Indsend"
   },
   "livePlayerRequiredIOSVersion": "iOS 17.1 eller nyere kræves for denne type livestream.",
@@ -33,10 +33,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Billede sendt til Frigate+"
+      "submittedFrigatePlus": "Billede sendt til Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Kunne ikke sende billede til Frigate+"
+      "submitFrigatePlusFailed": "Kunne ikke sende billede til Plus"
     }
   }
 }

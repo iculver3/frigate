@@ -78,7 +78,7 @@
     "inProgress": "Izpilda",
     "invalidStartTime": "Nederīgs sākuma laiks",
     "invalidEndTime": "Nederīgs beigu laiks",
-    "untilForRestart": "Līdz Frigate pārstartējas.",
+    "untilForRestart": "Līdz CameraAI pārstartējas.",
     "untilRestart": "Līdz pārstartēšanai",
     "ago": "{{timeAgo}} pirms",
     "justNow": "Nupat",
@@ -118,7 +118,7 @@
   },
   "field": {
     "optional": "Pēc izvēles",
-    "internalID": "Iekšējais frigates identifikators, ko izmanto konfigurācijā un datubāzē"
+    "internalID": "Iekšējais CameraAIs identifikators, ko izmanto konfigurācijā un datubāzē"
   },
   "button": {
     "apply": "Apstiprināt",
@@ -241,9 +241,9 @@
     "help": "Palīdzība",
     "documentation": {
       "title": "Dokumentācija",
-      "label": "Frigates dokumentācija"
+      "label": "CameraAIs dokumentācija"
     },
-    "restart": "Restartēt Frigate",
+    "restart": "Restartēt CameraAI",
     "live": {
       "title": "Tiešraide",
       "allCameras": "Visas kameras",
@@ -284,7 +284,7 @@
     "title": "Loma",
     "admin": "Administrators",
     "viewer": "Skatītājs",
-    "desc": "Administratoriem ir pilna piekļuve visām Frigate funkcijām. Skatītāji var skatīt tikai kameras, skatāmos elementus un arhivētos ierakstus."
+    "desc": "Administratoriem ir pilna piekļuve visām CameraAI funkcijām. Skatītāji var skatīt tikai kameras, skatāmos elementus un arhivētos ierakstus."
   },
   "pagination": {
     "label": "lappuse",
@@ -299,12 +299,12 @@
     "more": "Vairāk lapas"
   },
   "accessDenied": {
-    "documentTitle": "Piekļuve liegta - Frigate",
+    "documentTitle": "Piekļuve liegta - CameraAI",
     "title": "Piekļuve liegta",
     "desc": "Jums nav atļaujas skatīt šo lapu."
   },
   "notFound": {
-    "documentTitle": "Nav atrasts - Frigate",
+    "documentTitle": "Nav atrasts - CameraAI",
     "title": "404",
     "desc": "Lapa nav atrasta"
   },

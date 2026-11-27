@@ -59,16 +59,16 @@
     }
   },
   "documentTitle": {
-    "cameras": "Kamerastatistiken – Frigate",
-    "storage": "Speicherstatistiken - Frigate",
-    "general": "Allgemeine Statistiken - Frigate",
+    "cameras": "Kamerastatistiken – CameraAI",
+    "storage": "Speicherstatistiken - CameraAI",
+    "general": "Allgemeine Statistiken - CameraAI",
     "logs": {
-      "frigate": "Frigate Protokolle – Frigate",
-      "go2rtc": "Go2RTC Protokolle - Frigate",
-      "nginx": "Nginx Protokolle - Frigate",
-      "websocket": "Nachrichten Protokolle - Frigate"
+      "frigate": "CameraAI Protokolle – CameraAI",
+      "go2rtc": "Go2RTC Protokolle - CameraAI",
+      "nginx": "Nginx Protokolle - CameraAI",
+      "websocket": "Nachrichten Protokolle - CameraAI"
     },
-    "enrichments": "Erweiterte Statistiken - Frigate"
+    "enrichments": "Erweiterte Statistiken - CameraAI"
   },
   "title": "System",
   "logs": {
@@ -126,14 +126,14 @@
     "recordings": {
       "earliestRecording": "Älteste verfügbare Aufzeichnung:",
       "title": "Aufnahmen",
-      "tips": "Dieser Wert gibt den Gesamtspeicherplatz an, den die Aufzeichnungen in der Datenbank von Frigate belegen. Frigate erfasst nicht die Speichernutzung für alle Dateien auf Ihrer Festplatte."
+      "tips": "Dieser Wert gibt den Gesamtspeicherplatz an, den die Aufzeichnungen in der Datenbank von CameraAI belegen. CameraAI erfasst nicht die Speichernutzung für alle Dateien auf Ihrer Festplatte."
     },
     "cameraStorage": {
       "camera": "Kamera",
       "title": "Kamera Speicher",
       "unused": {
         "title": "Ungenutzt",
-        "tips": "Dieser Wert gibt möglicherweise nicht genau den freien Speicherplatz an, der Frigate zur Verfügung steht, wenn neben den Aufzeichnungen von Frigate noch andere Dateien auf der Festplatte gespeichert sind. Frigate verfolgt die Speichernutzung außerhalb der Aufzeichnungen nicht."
+        "tips": "Dieser Wert gibt möglicherweise nicht genau den freien Speicherplatz an, der CameraAI zur Verfügung steht, wenn neben den Aufzeichnungen von CameraAI noch andere Dateien auf der Festplatte gespeichert sind. CameraAI verfolgt die Speichernutzung außerhalb der Aufzeichnungen nicht."
       },
       "unusedStorageInformation": "Info zum ungenutzten Speicher",
       "storageUsed": "Speicher",

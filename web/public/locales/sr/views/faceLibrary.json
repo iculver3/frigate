@@ -9,7 +9,7 @@
     "timestamp": "Временски тренутак",
     "unknown": "Непознато"
   },
-  "documentTitle": "Библиотека лица - Фригејт",
+  "documentTitle": "Библиотека лица - CameraAI",
   "uploadFaceImage": {
     "title": "Отпремање слике лица",
     "desc": "Орпремање слике за скенирање за лица и укључивање у {{pageToggle}}"

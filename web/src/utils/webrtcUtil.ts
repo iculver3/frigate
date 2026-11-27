@@ -1,3 +1,4 @@
+import { getDocUrl } from "@/hooks/use-doc-domain";
 import { FrigateConfig } from "@/types/frigateConfig";
 import { WebRTCUnavailableReason } from "@/types/live";
 
@@ -71,8 +72,9 @@ export function browserSupportsWebRTCVideoCodec(codec: string): boolean {
   return browserWebRTCVideoCodecs().includes(normalizeCodec(codec));
 }
 
-const DOCS_URL =
-  "https://docs.frigate.video/configuration/live/#selecting-a-streaming-technology";
+const DOCS_URL = getDocUrl(
+  "configuration/live/#selecting-a-streaming-technology",
+);
 
 // Availability is consumed by several components at once, so without this the
 // same fact prints once per consumer.

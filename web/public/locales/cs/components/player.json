@@ -3,7 +3,7 @@
   "noPreviewFound": "Náhled nenalezen",
   "noPreviewFoundFor": "Náhled nenalezen pro {{cameraName}}",
   "submitFrigatePlus": {
-    "title": "Odeslat tento snímek do služby Frigate+?",
+    "title": "Odeslat tento snímek do služby Plus?",
     "submit": "Odeslat",
     "previewError": "Nepodařilo se načíst náhled snímku. Záznam nemusí být v tuto chvíli dostupný."
   },
@@ -36,10 +36,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Snímek byl úspěšně odeslán do Frigate+"
+      "submittedFrigatePlus": "Snímek byl úspěšně odeslán do Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Nepodařilo se odeslat snímek službě Frigate+",
+      "submitFrigatePlusFailed": "Nepodařilo se odeslat snímek službě Plus",
       "playRecordingsFailed": "Nepodařilo se přehrát záznamy (chyba {{code}}): {{message}}"
     }
   },

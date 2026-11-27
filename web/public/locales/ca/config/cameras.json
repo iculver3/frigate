@@ -6,7 +6,7 @@
     },
     "friendly_name": {
         "label": "Nom amistós",
-        "description": "Nom amigable de la càmera utilitzat a la interfície d'usuari de la Frigate"
+        "description": "Nom amigable de la càmera utilitzat a la interfície d'usuari de la CameraAI"
     },
     "enabled": {
         "label": "Habilitat",
@@ -899,7 +899,7 @@
             },
             "calibrate_on_startup": {
                 "label": "Calibra a l'inici",
-                "description": "Mesura les velocitats del motor PTZ a l'inici per millorar la precisió del seguiment. Frigate actualitzarà la configuració amb «movtion.weights» després del calibratge."
+                "description": "Mesura les velocitats del motor PTZ a l'inici per millorar la precisió del seguiment. CameraAI actualitzarà la configuració amb «movtion.weights» després del calibratge."
             },
             "zooming": {
                 "label": "Mode de zoom",
@@ -936,7 +936,7 @@
         },
         "ignore_time_mismatch": {
             "label": "Ignora el desajust de temps",
-            "description": "Ignora les diferències de sincronització de temps entre càmera i servidor Frigate per a la comunicació ONVIF."
+            "description": "Ignora les diferències de sincronització de temps entre càmera i servidor CameraAI per a la comunicació ONVIF."
         },
         "profile": {
             "label": "Perfil ONVIF",
@@ -972,7 +972,7 @@
         "description": "Les zones permeten definir una àrea específica del marc perquè pugueu determinar si un objecte es troba dins d'una àrea determinada.",
         "friendly_name": {
             "label": "Nom de la zona",
-            "description": "Un nom fàcil d'utilitzar per a la zona, que es mostra a la interfície d'usuari de Friagte. Si no s'estableix, s'utilitzarà una versió amb format del nom de la zona."
+            "description": "Un nom fàcil d'utilitzar per a la zona, que es mostra a la interfície d'usuari de CameraAI. Si no s'estableix, s'utilitzarà una versió amb format del nom de la zona."
         },
         "enabled": {
             "label": "Habilitat",

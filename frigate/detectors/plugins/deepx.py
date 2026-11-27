@@ -930,7 +930,7 @@ class DeepxDetector(DetectionApi):
             from dx_engine import Configuration, InferenceEngine, InferenceOption
         except ModuleNotFoundError:
             raise ImportError(
-                "The DX-RT python bindings are not installed. Frigate installs "
+                "The DX-RT python bindings are not installed. CameraAI installs "
                 "them at startup when a DEEPX detector is configured; check the "
                 "startup log for errors."
             ) from None
@@ -986,7 +986,7 @@ class DeepxDetector(DetectionApi):
 
         if layout.anchor_based is None:
             raise ValueError(
-                f"The PPU head in {model_path} names no kind Frigate can decode "
+                f"The PPU head in {model_path} names no kind CameraAI can decode "
                 "(anchor-based or anchor-free YOLO); face and pose PPU models are "
                 "not supported, and PPU models must be compiled with DX-COM 2.4.0 "
                 "or later."
@@ -1002,7 +1002,7 @@ class DeepxDetector(DetectionApi):
                 f"Could not tell from {model_path} whether its PPU head writes "
                 "boxes as a centre and size or as two corners. The compiled "
                 "graph that says so is missing from the file or builds its "
-                "boxes in a way Frigate does not recognise. Compile PPU models "
+                "boxes in a way CameraAI does not recognise. Compile PPU models "
                 "with DX-COM 2.4.0 or later."
             )
 
@@ -1107,7 +1107,7 @@ class DeepxDetector(DetectionApi):
             self.ppu_unsupported_scale_reported = True
             logger.error(
                 "This PPU model's anchor-based head reports %d detection "
-                "scales, which Frigate has no anchor table for (supported: "
+                "scales, which CameraAI has no anchor table for (supported: "
                 "%s); its detections cannot be decoded",
                 layout.scale_count,
                 ", ".join(str(n) for n in sorted(PPU_ANCHORS_BY_SCALES)),

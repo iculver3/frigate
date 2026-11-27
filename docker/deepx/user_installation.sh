@@ -128,4 +128,4 @@ echo "Device node(s):   $(echo /dev/dxrt*)"
 echo
 echo "This driver expects NPU firmware ${firmware_version}. Check it with:"
 echo "  dxrt-cli --status"
-echo "Update the module if it does not match before starting Frigate."
+echo "Update the module if it does not match before starting CameraAI."

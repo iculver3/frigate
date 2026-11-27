@@ -81,7 +81,7 @@
     }
   },
   "nofaces": "Nincs elérhető arc",
-  "documentTitle": "Arc könyvtár - Frigate",
+  "documentTitle": "Arc könyvtár - CameraAI",
   "train": {
     "title": "Friss felismerések",
     "empty": "Nincs friss arcfelismerés",

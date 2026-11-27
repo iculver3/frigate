@@ -32,7 +32,7 @@ class TelemetryConfig(FrigateBaseModel):
     analytics: bool = Field(
         default=False,
         title="Share anonymous analytics",
-        description="Send one anonymous usage report a day to help the Frigate maintainers decide what to support. Nothing is sent until this is on.",
+        description="Send one anonymous usage report a day to help the upstream maintainers decide what to support. Nothing is sent until this is on.",
     )
     network_interfaces: list[str] = Field(
         default=[],
@@ -47,5 +47,5 @@ class TelemetryConfig(FrigateBaseModel):
     version_check: bool = Field(
         default=True,
         title="Version check",
-        description="Enable an outbound check to detect if a newer Frigate version is available.",
+        description="Enable an outbound check to detect if a newer upstream version is available.",
     )

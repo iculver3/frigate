@@ -1634,7 +1634,7 @@ class TestConfig(unittest.TestCase):
             },
         }
 
-        with self.assertRaisesRegex(ValidationError, "Unable to connect to Frigate+"):
+        with self.assertRaisesRegex(ValidationError, "Unable to connect to Plus"):
             FrigateConfig(**config)
 
     def test_fails_on_invalid_role(self):

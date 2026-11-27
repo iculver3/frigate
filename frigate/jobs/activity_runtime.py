@@ -1,6 +1,7 @@
 """Connect isolated upload workers to Frigate's configured NVIDIA detector."""
 
 import logging
+import os
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
@@ -87,6 +88,31 @@ def create_clip_analyzer(
                 logger.warning(
                     "Unable to load GPU clip pose model: %s", type(exc).__name__
                 )
+        if os.environ.get("FRIGATE_EXPERIMENTAL_UPLOAD_V3") == "1":
+            from frigate.jobs.activity_upload_v3 import load_upload_classifiers
+
+            if pose is None:
+                raise ClipError("classifier_unavailable", 503)
+            try:
+                fall_v3, slip_v3 = load_upload_classifiers(device.device or "AUTO")
+            except Exception as exc:
+                logger.warning(
+                    "Unable to load v3 upload classifiers: %s", type(exc).__name__
+                )
+                raise ClipError("classifier_unavailable", 503) from None
+            return ClipProviders(
+                tracker=tracker,
+                engine=PoseActivityEngine(
+                    pose,
+                    fall_classifier=fall_v3,
+                    slip_classifier=slip_v3,
+                    max_gap_s=settings.max_gap_s,
+                    history_s=settings.history_s,
+                    cooldown_s=settings.cooldown_s,
+                ),
+                slot=slot,
+                initial=(fall_v3.score(()), slip_v3.score(())),
+            )
         slip = SlipClassifier.load(
             settings.slip_manifest_path, device=device.device or "AUTO"
         )
@@ -104,7 +130,7 @@ def create_clip_analyzer(
             initial=(
                 Assessment(
                     action="possible_fall",
-                    verdict="unvalidated" if pose else "unavailable",
+                    verdict="insufficient_evidence" if pose else "unavailable",
                     model_version=MODEL_VERSION if pose else None,
                 ),
                 slip.score(())

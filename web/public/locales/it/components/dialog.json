@@ -1,18 +1,18 @@
 {
   "restart": {
-    "title": "Sei sicuro di voler riavviare Frigate?",
+    "title": "Sei sicuro di voler riavviare CameraAI?",
     "button": "Riavvia",
     "restarting": {
-      "title": "Frigate si sta riavviando",
+      "title": "CameraAI si sta riavviando",
       "content": "Questa pagina si ricaricherà in {{countdown}} secondi.",
       "button": "Forza ricarica ora"
     },
-    "description": "Questo fermerà brevemente Frigate mentre si riavvia."
+    "description": "Questo fermerà brevemente CameraAI mentre si riavvia."
   },
   "explore": {
     "plus": {
       "submitToPlus": {
-        "label": "Invia a Frigate+",
+        "label": "Invia a Plus",
         "desc": "Gli oggetti in posizioni che si desidera evitare non sono falsi positivi. Inviarli come falsi positivi confonderà il modello."
       },
       "review": {
@@ -20,13 +20,13 @@
           "submitted": "Inviato"
         },
         "question": {
-          "label": "Conferma questa etichetta per Frigate Plus",
+          "label": "Conferma questa etichetta per Plus",
           "ask_a": "Questo oggetto è un <code>{{label}}</code>?",
           "ask_an": "Questo oggetto è un <code>{{label}}</code>?",
           "ask_full": "Questo oggetto è un <code>{{untranslatedLabel}}</code> ({{translatedLabel}})?"
         },
         "toast": {
-          "error": "Invio a Frigate+ non riuscito. Verifica la connessione di rete e riprova."
+          "error": "Invio a Plus non riuscito. Verifica la connessione di rete e riprova."
         }
       }
     },
@@ -196,10 +196,10 @@
     "shareTimestamp": {
       "label": "Condividi orario",
       "title": "Condividi orario",
-      "description": "Condividi un URL con l'orario della posizione attuale del lettore oppure scegli un orario personalizzato. Tieni presente che questo URL non è pubblico ed è accessibile solo agli utenti che hanno accesso a Frigate e a questa telecamera.",
+      "description": "Condividi un URL con l'orario della posizione attuale del lettore oppure scegli un orario personalizzato. Tieni presente che questo URL non è pubblico ed è accessibile solo agli utenti che hanno accesso a CameraAI e a questa telecamera.",
       "custom": "Orario personalizzato",
       "button": "URL dell'orario di condivisione",
-      "shareTitle": "Orario revisione Frigate: {{camera}}"
+      "shareTitle": "Orario revisione CameraAI: {{camera}}"
     },
     "genaiDescription": {
       "toast": {

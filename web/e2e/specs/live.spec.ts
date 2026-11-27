@@ -7,9 +7,13 @@
  * now-deleted ptz-overlay.spec.ts.
  */
 
-import { test, expect } from "../fixtures/frigate-test";
+import { test, expect, type FrigateApp } from "../fixtures/frigate-test";
 import { LivePage } from "../pages/live.page";
-import { installWsFrameCapture, waitForWsFrame } from "../helpers/ws-frames";
+import {
+  installWsFrameCapture,
+  readWsFrames,
+  waitForWsFrame,
+} from "../helpers/ws-frames";
 import {
   expectBodyInteractive,
   waitForBodyInteractive,
@@ -163,6 +167,95 @@ test.describe("Live Context Menu (desktop) @critical", () => {
     await waitForBodyInteractive(frigateApp.page);
     await expectBodyInteractive(frigateApp.page);
   });
+});
+
+test.describe("Amcrest ONVIF toolbar", () => {
+  const name = "Pan, tilt, and zoom";
+
+  async function open(
+    app: FrigateApp,
+    manufacturer: string | null,
+    features: string[],
+  ) {
+    await app.api.install({
+      config: { cameras: { [PTZ_CAMERA]: { onvif: { host: "10.0.0.50" } } } },
+    });
+    await app.page.route(`**/api/${PTZ_CAMERA}/ptz/info`, (route) =>
+      route.fulfill({
+        json: {
+          name: PTZ_CAMERA,
+          manufacturer,
+          features,
+          presets: PRESET_NAMES,
+          profiles: [],
+        },
+      }),
+    );
+    await app.goto(`/#${PTZ_CAMERA}`);
+    // The unchanged overlay confirms the camera's capabilities have arrived.
+    await expect(
+      app.page.getByRole("button", { name: /PTZ camera presets/i }),
+    ).toBeVisible();
+  }
+
+  test("advertised controls send camera-specific movement followed by STOP", async ({
+    frigateApp: app,
+  }) => {
+    await installWsFrameCapture(app.page);
+    await open(app, " AMCREST Technologies ", ["pt", "zoom"]);
+    if (app.isMobile)
+      await app.page.getByRole("button", { name, exact: true }).click();
+    const group = app.page.getByRole(app.isMobile ? "dialog" : "group", {
+      name,
+      exact: true,
+    });
+    await expect(group.getByRole("button")).toHaveCount(6);
+    const expected: string[] = [];
+    for (const [label, command] of [
+      ["Move PTZ camera to the left", "MOVE_LEFT"],
+      ["Move PTZ camera to the right", "MOVE_RIGHT"],
+      ["Move PTZ camera up", "MOVE_UP"],
+      ["Move PTZ camera down", "MOVE_DOWN"],
+      ["Zoom PTZ camera in", "ZOOM_IN"],
+      ["Zoom PTZ camera out", "ZOOM_OUT"],
+    ]) {
+      await group.getByRole("button", { name: label, exact: true }).click();
+      expected.push(command, "STOP");
+      await expect
+        .poll(async () =>
+          (await readWsFrames(app.page))
+            .map((f) => JSON.parse(f))
+            .filter((f) => f.topic === `${PTZ_CAMERA}/ptz`)
+            .map((f) => f.payload),
+        )
+        .toEqual(expected);
+    }
+  });
+
+  test("motorized zoom alone does not expose pan or tilt", async ({
+    frigateApp: app,
+  }) => {
+    await open(app, "Amcrest", ["zoom"]);
+    if (app.isMobile)
+      await app.page.getByRole("button", { name, exact: true }).click();
+    const group = app.page.getByRole(app.isMobile ? "dialog" : "group", {
+      name,
+      exact: true,
+    });
+    await expect(group.getByRole("button")).toHaveCount(2);
+    await expect(
+      group.getByRole("button", { name: "Zoom PTZ camera in" }),
+    ).toBeVisible();
+  });
+
+  for (const manufacturer of ["Dahua", null]) {
+    test(`no new toolbar for ${manufacturer ?? "unknown manufacturer"}`, async ({
+      frigateApp: app,
+    }) => {
+      await open(app, manufacturer, ["pt", "zoom"]);
+      await expect(app.page.getByLabel(name, { exact: true })).toHaveCount(0);
+    });
+  }
 });
 
 test.describe("Live PTZ preset dropdown @critical", () => {

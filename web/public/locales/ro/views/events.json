@@ -23,9 +23,9 @@
     "noFoundForTimePeriod": "Niciun eveniment gasit pentru acest interval de timp.",
     "label": "Evenimente"
   },
-  "documentTitle": "Revizuieste - Frigate",
+  "documentTitle": "Revizuieste - CameraAI",
   "recordings": {
-    "documentTitle": "Inregistrari - frigate",
+    "documentTitle": "Inregistrari - CameraAI",
     "invalidSharedLink": "Nu s-a putut deschide linkul înregistrării cu timestamp din cauza unei erori de parsare.",
     "invalidSharedCamera": "Nu s-a putut deschide linkul înregistrării cu timestamp din cauza unei camere necunoscute sau neautorizate."
   },

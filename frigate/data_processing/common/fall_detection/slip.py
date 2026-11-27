@@ -22,7 +22,27 @@ Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Identifier = Annotated[str, Field(min_length=1, max_length=256)]
 
 
-class SlipModelSpec(BaseModel):
+class SlipWindowSpec(BaseModel):
+    """Preprocessing shared by the offline trainer and the runtime classifier."""
+
+    model_config = ConfigDict(
+        extra="forbid", frozen=True, strict=True, allow_inf_nan=False
+    )
+
+    frames: int = Field(ge=2, le=256)
+    sample_hz: float = Field(ge=1, le=120)
+    jitter_fraction: float = Field(ge=0, lt=0.5)
+    min_joint_confidence: float = Field(gt=0, le=1)
+    min_valid_joints: int = Field(ge=6, le=17)
+    min_torso_px: float = Field(gt=0)
+
+    @property
+    def history_s(self) -> float:
+        """History needed at this cadence, including first-frame tolerance."""
+        return (self.frames - 1 + self.jitter_fraction) / self.sample_hz
+
+
+class SlipModelSpec(SlipWindowSpec):
     """Local candidate manifest. Its digest pins thresholds and preprocessing too.
 
     Supply one self-contained ONNX with embedded weights, not external data
@@ -36,10 +56,6 @@ class SlipModelSpec(BaseModel):
     A positive applies at the last observed frame, not the window start.
     """
 
-    model_config = ConfigDict(
-        extra="forbid", frozen=True, strict=True, allow_inf_nan=False
-    )
-
     format: Literal["frigate-slip-coco17-xycm-v1"]
     model_version: Identifier
     source: Identifier
@@ -49,13 +65,6 @@ class SlipModelSpec(BaseModel):
     ]
     artifact_sha256: Digest
     split_manifest_sha256: Digest
-    frames: int = Field(ge=2, le=256)
-    sample_hz: float = Field(ge=1, le=120)
-    # Fraction of one model period. Strictly below half prevents frame reuse.
-    jitter_fraction: float = Field(ge=0, lt=0.5)
-    min_joint_confidence: float = Field(gt=0, le=1)
-    min_valid_joints: int = Field(ge=6, le=17)
-    min_torso_px: float = Field(gt=0)
     negative_max: float = Field(ge=0, lt=1)
     positive_min: float = Field(gt=0, le=1)
     recovery_min: float | None = Field(default=None, gt=0, le=1)
@@ -66,11 +75,6 @@ class SlipModelSpec(BaseModel):
         if self.negative_max >= self.positive_min:
             raise ValueError("negative_max must be below positive_min")
         return self
-
-    @property
-    def history_s(self) -> float:
-        """History needed at this cadence, including first-frame tolerance."""
-        return (self.frames - 1 + self.jitter_fraction) / self.sample_hz
 
 
 class SlipRunner(Protocol):
@@ -104,9 +108,10 @@ def _read_spec(path: Path) -> tuple[SlipModelSpec, str, Path]:
     return spec, hashlib.sha256(data).hexdigest(), artifact
 
 
-def _tensor(
-    window: Sequence[PoseSample], spec: SlipModelSpec
+def pose_tensor(
+    window: Sequence[PoseSample], spec: SlipWindowSpec
 ) -> NDArray[np.float32] | None:
+    """Encode one observed track at the model cadence without filling pose gaps."""
     if len(window) < spec.frames:
         return None
     times = [s.source_time_s for s in window]
@@ -168,7 +173,7 @@ class CandidateSlipModel:
             raise ValueError("Expected one slip input named pose")
         # Native runners do not all expose graph metadata. Verify the full
         # tensor interface at load, and validate every subsequent output.
-        self._infer(np.zeros((1, spec.frames, 17, 4), dtype=np.float32))
+        self.score_tensor(np.zeros((1, spec.frames, 17, 4), dtype=np.float32))
 
     @classmethod
     def load(
@@ -178,7 +183,8 @@ class CandidateSlipModel:
         spec, digest, artifact = _read_spec(path)
         return cls(spec, digest, runner_factory(str(artifact), device, "slip_temporal"))
 
-    def _infer(self, tensor: NDArray[np.float32]) -> tuple[float, float | None]:
+    def score_tensor(self, tensor: NDArray[np.float32]) -> tuple[float, float | None]:
+        """Score a preprocessed window and verify the model output contract."""
         outputs = self.runner.run({"pose": tensor})
         if not isinstance(outputs, (tuple, list)) or len(outputs) != 1:
             raise ValueError("Expected one slip output")
@@ -195,14 +201,14 @@ class CandidateSlipModel:
     def evaluate_window(self, window: Sequence[PoseSample]) -> Assessment:
         """Evaluate a candidate; only the release wrapper implements classifier.score."""
         version = self.spec.model_version
-        tensor = _tensor(window, self.spec)
+        tensor = pose_tensor(window, self.spec)
         if tensor is None:
             return Assessment(
                 action="possible_slip",
                 verdict="insufficient_evidence",
                 model_version=version,
             )
-        score, recovery = self._infer(tensor)
+        score, recovery = self.score_tensor(tensor)
         verdict: Verdict = "insufficient_evidence"
         if score >= self.spec.positive_min:
             verdict = "positive"

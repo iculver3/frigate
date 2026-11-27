@@ -335,7 +335,7 @@ class BirdsEyeFrameManager:
                 x_offset : x_offset + transparent_layer.shape[1],
             ] = transparent_layer
         else:
-            logger.warning("Unable to read Frigate logo")
+            logger.warning("Unable to read CameraAI logo")
 
         self.frame[:] = self.blank_frame
 

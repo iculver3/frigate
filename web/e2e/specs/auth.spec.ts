@@ -27,9 +27,9 @@ test.describe("Auth — admin access @high", () => {
     ).toBeVisible({ timeout: 15_000 });
   });
 
-  test("admin /logs renders frigate tab", async ({ frigateApp }) => {
+  test("admin /logs renders CameraAI tab", async ({ frigateApp }) => {
     await frigateApp.goto("/logs");
-    await expect(systemTab(frigateApp, "frigate")).toBeVisible({
+    await expect(systemTab(frigateApp, "CameraAI")).toBeVisible({
       timeout: 5_000,
     });
   });
@@ -158,6 +158,10 @@ test.describe("Auth: login redirect @high", () => {
     await requireLogin(frigateApp);
     await frigateApp.page.goto("/");
     await expect(frigateApp.page).toHaveURL("/login");
+    await expect(frigateApp.page).toHaveTitle("CameraAI");
+    await expect(
+      frigateApp.page.getByRole("img", { name: "CameraAI" }),
+    ).toBeVisible();
 
     await logIn(frigateApp);
     await expect(frigateApp.page).toHaveURL("/");

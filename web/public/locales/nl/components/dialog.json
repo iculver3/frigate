@@ -1,18 +1,18 @@
 {
   "restart": {
-    "title": "Weet je zeker dat je Frigate opnieuw wilt opstarten?",
+    "title": "Weet je zeker dat je CameraAI opnieuw wilt opstarten?",
     "button": "Herstart",
     "restarting": {
-      "title": "Frigate wordt opnieuw gestart",
+      "title": "CameraAI wordt opnieuw gestart",
       "button": "Forceer herladen nu",
       "content": "Deze pagina zal herladen in {{countdown}} seconden."
     },
-    "description": "Dit zal Frigate kort stoppen terwijl het opnieuw opstart."
+    "description": "Dit zal CameraAI kort stoppen terwijl het opnieuw opstart."
   },
   "explore": {
     "plus": {
       "submitToPlus": {
-        "label": "Verzenden naar Frigate+",
+        "label": "Verzenden naar Plus",
         "desc": "Objecten op locaties die je wilt vermijden, zijn geen vals-positieven. Als je ze als vals-positieven indient, brengt dit het model in verwarring."
       },
       "review": {
@@ -21,12 +21,12 @@
         },
         "question": {
           "ask_an": "Is dit object een <code>{{label}}</code>?",
-          "label": "Bevestig dit label voor Frigate Plus",
+          "label": "Bevestig dit label voor Plus",
           "ask_a": "Is dit object een <code>{{label}}</code>?",
           "ask_full": "Is dit object een <code>{{untranslatedLabel}}</code> ({{translatedLabel}})?"
         },
         "toast": {
-          "error": "Gefaald bij Frigate+ in te dienen. Controleer je netwerkverbinding en probeer opnieuw."
+          "error": "Gefaald bij Plus in te dienen. Controleer je netwerkverbinding en probeer opnieuw."
         }
       }
     },
@@ -188,10 +188,10 @@
     "shareTimestamp": {
       "label": "Tijdstempel delen",
       "title": "Tijdstempel delen",
-      "description": "Deel een URL met tijdstempel van de huidige positie in de afspeler of kies een aangepaste tijdstempel. Let op: dit is geen openbare deel-URL en is alleen toegankelijk voor gebruikers die toegang hebben tot Frigate en deze camera.",
+      "description": "Deel een URL met tijdstempel van de huidige positie in de afspeler of kies een aangepaste tijdstempel. Let op: dit is geen openbare deel-URL en is alleen toegankelijk voor gebruikers die toegang hebben tot CameraAI en deze camera.",
       "custom": "Aangepaste tijdstempel",
       "button": "Deel tijdstempel URL",
-      "shareTitle": "Frigate Beoordelingstijdstempel: {{camera}}"
+      "shareTitle": "CameraAI Beoordelingstijdstempel: {{camera}}"
     },
     "genaiDescription": {
       "toast": {

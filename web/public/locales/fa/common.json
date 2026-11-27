@@ -1,7 +1,7 @@
 {
   "time": {
     "untilForTime": "تا {{time}}",
-    "untilForRestart": "تا زمانی که فریگیت دوباره شروع به کار کند.",
+    "untilForRestart": "تا زمانی که CameraAI دوباره شروع به کار کند.",
     "untilRestart": "تا زمان ری‌استارت",
     "ago": "{{timeAgo}} قبل",
     "justNow": "هم اکنون",
@@ -111,7 +111,7 @@
     "separatorWithSpace": ", · "
   },
   "field": {
-    "internalID": "شناسهٔ داخلی‌ای که Frigate در پیکربندی و پایگاه‌داده استفاده می‌کند",
+    "internalID": "شناسهٔ داخلی‌ای که CameraAI در پیکربندی و پایگاه‌داده استفاده می‌کند",
     "optional": "اختیاری"
   },
   "button": {
@@ -241,9 +241,9 @@
     "help": "راهنما",
     "documentation": {
       "title": "مستندات",
-      "label": "مستندات Frigate"
+      "label": "مستندات CameraAI"
     },
-    "restart": "راه‌اندازی مجدد Frigate",
+    "restart": "راه‌اندازی مجدد CameraAI",
     "live": {
       "title": "زنده",
       "allCameras": "همهٔ دوربین‌ها",
@@ -287,7 +287,7 @@
     "title": "نقش",
     "admin": "مدیر",
     "viewer": "بیننده",
-    "desc": "مدیران به همهٔ ویژگی‌ها در رابط کاربری Frigate دسترسی کامل دارند. بیننده‌ها فقط می‌توانند دوربین‌ها، موارد بازبینی و ویدیوهای تاریخی را در رابط کاربری مشاهده کنند."
+    "desc": "مدیران به همهٔ ویژگی‌ها در رابط کاربری CameraAI دسترسی کامل دارند. بیننده‌ها فقط می‌توانند دوربین‌ها، موارد بازبینی و ویدیوهای تاریخی را در رابط کاربری مشاهده کنند."
   },
   "pagination": {
     "label": "صفحه‌بندی",
@@ -302,12 +302,12 @@
     "more": "صفحه‌های بیشتر"
   },
   "accessDenied": {
-    "documentTitle": "دسترسی ممنوع - Frigate",
+    "documentTitle": "دسترسی ممنوع - CameraAI",
     "title": "دسترسی ممنوع",
     "desc": "شما اجازهٔ مشاهدهٔ این صفحه را ندارید."
   },
   "notFound": {
-    "documentTitle": "یافت نشد - Frigate",
+    "documentTitle": "یافت نشد - CameraAI",
     "title": "۴۰۴",
     "desc": "صفحه پیدا نشد"
   },

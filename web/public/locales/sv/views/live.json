@@ -1,5 +1,5 @@
 {
-  "documentTitle.withCamera": "{{camera}} – livevy - Frigate",
+  "documentTitle.withCamera": "{{camera}} – livevy - CameraAI",
   "twoWayTalk": {
     "enable": "Aktivera tvåvägssamtal",
     "disable": "Inaktivera tvåvägssamtal"
@@ -164,7 +164,7 @@
   },
   "noCameras": {
     "title": "Inga kameror konfigurerade",
-    "description": "Börja med att ansluta en kamera till Frigate.",
+    "description": "Börja med att ansluta en kamera till CameraAI.",
     "buttonText": "Lägg till kamera",
     "restricted": {
       "title": "Inga kameror tillgängliga",
@@ -172,7 +172,7 @@
     },
     "default": {
       "title": "Ingen kamera konfigurerad",
-      "description": "Börja med att ansluta en kamera till Frigate.",
+      "description": "Börja med att ansluta en kamera till CameraAI.",
       "buttonText": "Lägg till kamera"
     },
     "group": {

@@ -1,17 +1,17 @@
 {
   "documentTitle": {
-    "default": "Inställningar - Frigate",
-    "general": "Inställningar för användargränssnittet - Frigate",
-    "authentication": "Autentiseringsinställningar - Frigate",
-    "masksAndZones": "Maskerings- och zonverktyg - Frigate",
-    "enrichments": "Berikningsinställningar - Frigate",
-    "frigatePlus": "Frigate+-inställningar - Frigate",
-    "notifications": "Aviseringsinställningar - Frigate",
-    "motionTuner": "Rörelsejustering - Frigate",
-    "object": "Felsökning - Frigate",
-    "cameraManagement": "Hantera kameror - Frigate",
-    "cameraReview": "Kameragranskningsinställningar - Frigate",
-    "profiles": "Profiler - Frigate"
+    "default": "Inställningar - CameraAI",
+    "general": "Inställningar för användargränssnittet - CameraAI",
+    "authentication": "Autentiseringsinställningar - CameraAI",
+    "masksAndZones": "Maskerings- och zonverktyg - CameraAI",
+    "enrichments": "Berikningsinställningar - CameraAI",
+    "frigatePlus": "Plus-inställningar - CameraAI",
+    "notifications": "Aviseringsinställningar - CameraAI",
+    "motionTuner": "Rörelsejustering - CameraAI",
+    "object": "Felsökning - CameraAI",
+    "cameraManagement": "Hantera kameror - CameraAI",
+    "cameraReview": "Kameragranskningsinställningar - CameraAI",
+    "profiles": "Profiler - CameraAI"
   },
   "general": {
     "title": "Inställningar för användargränssnittet",
@@ -84,7 +84,7 @@
     "title": "Berikningsinställningar",
     "semanticSearch": {
       "title": "Semantisk sökning",
-      "desc": "Med semantisk sökning i Frigate kan du hitta spårade objekt i granskningsobjekt med hjälp av själva bilden, en egen textbeskrivning eller en automatiskt genererad beskrivning.",
+      "desc": "Med semantisk sökning i CameraAI kan du hitta spårade objekt i granskningsobjekt med hjälp av själva bilden, en egen textbeskrivning eller en automatiskt genererad beskrivning.",
       "reindexNow": {
         "label": "Omindexera nu",
         "desc": "Omindexeringen genererar inbäddningar för alla spårade objekt. Processen körs i bakgrunden och kan belasta processorn maximalt samt ta lång tid, beroende på antalet spårade objekt.",
@@ -109,7 +109,7 @@
       }
     },
     "faceRecognition": {
-      "desc": "Med ansiktsigenkänning kan personer tilldelas namn. När ett ansikte känns igen lägger Frigate till personens namn som en underetikett. Informationen visas i användargränssnittet, filter och aviseringar.",
+      "desc": "Med ansiktsigenkänning kan personer tilldelas namn. När ett ansikte känns igen lägger CameraAI till personens namn som en underetikett. Informationen visas i användargränssnittet, filter och aviseringar.",
       "modelSize": {
         "label": "Modellstorlek",
         "desc": "Storleken på modellen som används för ansiktsigenkänning.",
@@ -126,11 +126,11 @@
     },
     "licensePlateRecognition": {
       "title": "Igenkänning av registreringsskyltar",
-      "desc": "Frigate kan känna igen registreringsskyltar på fordon och automatiskt lägga till de detekterade tecknen i fältet <code>recognized_license_plate</code>, eller lägga till ett känt namn som underetikett för bilobjekt. Ett vanligt användningsfall är att läsa registreringsskyltar på bilar som kör in på en uppfart eller passerar på en gata."
+      "desc": "CameraAI kan känna igen registreringsskyltar på fordon och automatiskt lägga till de detekterade tecknen i fältet <code>recognized_license_plate</code>, eller lägga till ett känt namn som underetikett för bilobjekt. Ett vanligt användningsfall är att läsa registreringsskyltar på bilar som kör in på en uppfart eller passerar på en gata."
     },
     "restart_required": "Omstart krävs eftersom berikningsinställningarna har ändrats",
     "toast": {
-      "success": "Inställningarna för berikning har sparats. Starta om Frigate för att tillämpa dina ändringar.",
+      "success": "Inställningarna för berikning har sparats. Starta om CameraAI för att tillämpa dina ändringar.",
       "error": "Kunde inte spara konfigurationsändringarna: {{errorMessage}}"
     }
   },
@@ -140,7 +140,7 @@
     "masksAndZones": "Masker och zoner",
     "users": "Användare",
     "notifications": "Aviseringar",
-    "frigateplus": "Frigate+",
+    "frigateplus": "Plus",
     "enrichments": "Berikningar",
     "motionTuner": "Rörelsemottagare",
     "debug": "Felsökning",
@@ -242,7 +242,7 @@
     },
     "zones": {
       "label": "Zoner",
-      "documentTitle": "Redigera zon - Frigate",
+      "documentTitle": "Redigera zon - CameraAI",
       "desc": {
         "documentation": "Dokumentation",
         "title": "Zoner låter dig definiera ett specifikt område av bilden så att du kan avgöra om ett objekt befinner sig inom ett visst område eller inte."
@@ -294,7 +294,7 @@
     },
     "motionMasks": {
       "label": "Rörelsemask",
-      "documentTitle": "Redigera rörelsemask - Frigate",
+      "documentTitle": "Redigera rörelsemask - CameraAI",
       "desc": {
         "title": "Rörelsemasker används för att förhindra att oönskade typer av rörelser utlöser detektering. Övermaskering gör det svårare att spåra objekt.",
         "documentation": "Dokumentation"
@@ -320,7 +320,7 @@
     },
     "objectMasks": {
       "label": "Objektmasker",
-      "documentTitle": "Redigera objektmask - Frigate",
+      "documentTitle": "Redigera objektmask - CameraAI",
       "point_one": "{{count}} punkt",
       "point_other": "{{count}} punkter",
       "desc": {
@@ -348,7 +348,7 @@
     "title": "Rörelsejustering",
     "unsavedChanges": "Osparade ändringar i rörelsejusteringen ({{camera}})",
     "desc": {
-      "title": "Frigate använder rörelsedetektering som en första kontroll för att se om det händer något i bilden som är värt att kontrollera med objektdetektering.",
+      "title": "CameraAI använder rörelsedetektering som en första kontroll för att se om det händer något i bilden som är värt att kontrollera med objektdetektering.",
       "documentation": "Läs guiden för rörelsejustering"
     },
     "Threshold": {
@@ -369,7 +369,7 @@
   },
   "debug": {
     "title": "Felsökning",
-    "detectorDesc": "Frigate använder detektorerna ({{detectors}}) för att detektera objekt i kamerans videoström.",
+    "detectorDesc": "CameraAI använder detektorerna ({{detectors}}) för att detektera objekt i kamerans videoström.",
     "desc": "Felsökningsvyn visar spårade objekt och deras statistik i realtid. Objektlistan visar en tidsfördröjd sammanfattning av detekterade objekt.",
     "openCameraWebUI": "Öppna webbgränssnittet för {{camera}}",
     "debugging": "Felsökning",
@@ -430,7 +430,7 @@
     "title": "Användare",
     "management": {
       "title": "Användarhantering",
-      "desc": "Hantera användarkonton för denna Frigate-instans."
+      "desc": "Hantera användarkonton för denna CameraAI-instans."
     },
     "addUser": "Lägg till användare",
     "updatePassword": "Uppdatera lösenord",
@@ -496,7 +496,7 @@
       },
       "createUser": {
         "title": "Skapa ny användare",
-        "desc": "Lägg till ett nytt användarkonto och ange en roll för åtkomst till områden i Frigate-gränssnittet.",
+        "desc": "Lägg till ett nytt användarkonto och ange en roll för åtkomst till områden i CameraAI-gränssnittet.",
         "usernameOnlyInclude": "Användarnamnet får endast innehålla bokstäver, siffror, . eller _",
         "confirmPassword": "Bekräfta lösenordet"
       },
@@ -536,7 +536,7 @@
     "title": "Aviseringar",
     "notificationSettings": {
       "title": "Aviseringsinställningar",
-      "desc": "Frigate kan skicka pushaviseringar till enheten när Frigate körs i en webbläsare eller är installerat som en PWA."
+      "desc": "CameraAI kan skicka pushaviseringar till enheten när CameraAI körs i en webbläsare eller är installerat som en PWA."
     },
     "globalSettings": {
       "title": "Övergripande inställningar",
@@ -556,7 +556,7 @@
     "sendTestNotification": "Skicka testavisering",
     "active": "Aviseringar är aktiva",
     "notificationUnavailable": {
-      "desc": "Web Push-aviseringar kräver en säker anslutning (<code>https://…</code>). Det är en begränsning i webbläsaren. Använd en säker anslutning till Frigate för att aktivera aviseringar."
+      "desc": "Web Push-aviseringar kräver en säker anslutning (<code>https://…</code>). Det är en begränsning i webbläsaren. Använd en säker anslutning till CameraAI för att aktivera aviseringar."
     },
     "deviceSpecific": "Enhetsspecifika inställningar",
     "registerDevice": "Registrera den här enheten",
@@ -576,7 +576,7 @@
     "cancelSuspension": "Avsluta pausen",
     "toast": {
       "success": {
-        "registered": "Registreringen för aviseringar har lyckats. Omstart av Frigate krävs innan några aviseringar (inklusive en testavisering) kan skickas.",
+        "registered": "Registreringen för aviseringar har lyckats. Omstart av CameraAI krävs innan några aviseringar (inklusive en testavisering) kan skickas.",
         "settingSaved": "Aviseringsinställningarna har sparats."
       },
       "error": {
@@ -642,21 +642,21 @@
     },
     "management": {
       "title": "Hantering av visningsroller",
-      "desc": "Hantera anpassade visningsroller och deras behörigheter för kameraåtkomst i den här Frigate-instansen."
+      "desc": "Hantera anpassade visningsroller och deras behörigheter för kameraåtkomst i den här CameraAI-instansen."
     }
   },
   "frigatePlus": {
-    "title": "Frigate+-inställningar",
+    "title": "Plus-inställningar",
     "apiKey": {
-      "notValidated": "Frigate+-API-nyckeln kunde inte identifieras eller valideras",
-      "desc": "Frigate+ API-nyckeln möjliggör integration med Frigate+-tjänsten.",
-      "plusLink": "Läs mer om Frigate+",
-      "title": "Frigate+ API-nyckel",
-      "validated": "Frigate+-API-nyckeln har identifierats och validerats"
+      "notValidated": "Plus-API-nyckeln kunde inte identifieras eller valideras",
+      "desc": "Plus API-nyckeln möjliggör integration med Plus-tjänsten.",
+      "plusLink": "Läs mer om Plus",
+      "title": "Plus API-nyckel",
+      "validated": "Plus-API-nyckeln har identifierats och validerats"
     },
     "snapshotConfig": {
       "title": "Konfiguration av ögonblicksbilder",
-      "desc": "För att skicka till Frigate+ måste ögonblicksbilder vara aktiverade i konfigurationen.",
+      "desc": "För att skicka till Plus måste ögonblicksbilder vara aktiverade i konfigurationen.",
       "cleanCopyWarning": "Ögonblicksbilder är inaktiverade för vissa kameror",
       "table": {
         "camera": "Kamera",
@@ -678,12 +678,12 @@
       "error": "Misslyckades med att ladda modellinformationen",
       "availableModels": "Tillgängliga modeller",
       "loadingAvailableModels": "Laddar tillgängliga modeller…",
-      "modelSelect": "Dina tillgängliga modeller på Frigate+ kan väljas här. Observera att endast modeller som är kompatibla med din nuvarande detektorkonfiguration kan väljas."
+      "modelSelect": "Dina tillgängliga modeller på Plus kan väljas här. Observera att endast modeller som är kompatibla med din nuvarande detektorkonfiguration kan väljas."
     },
-    "unsavedChanges": "Osparade ändringar av inställningar för Frigate+",
-    "restart_required": "Omstart krävs eftersom Frigate+-modellen har ändrats",
+    "unsavedChanges": "Osparade ändringar av inställningar för Plus",
+    "restart_required": "Omstart krävs eftersom Plus-modellen har ändrats",
     "toast": {
-      "success": "Inställningarna för Frigate+ har sparats. Starta om Frigate för att tillämpa ändringarna.",
+      "success": "Inställningarna för Plus har sparats. Starta om CameraAI för att tillämpa ändringarna.",
       "error": "Kunde inte spara konfigurationsändringarna: {{errorMessage}}"
     }
   },
@@ -767,7 +767,7 @@
         },
         "actions": {
           "title": "Åtgärder",
-          "desc": "Som standard skickar Frigate ett MQTT-meddelande för alla utlösare. Underetiketter lägger till utlösarens namn i objektetiketten. Attribut är sökbara metadata som lagras separat i det spårade objektets metadata.",
+          "desc": "Som standard skickar CameraAI ett MQTT-meddelande för alla utlösare. Underetiketter lägger till utlösarens namn i objektetiketten. Attribut är sökbara metadata som lagras separat i det spårade objektets metadata.",
           "error": {
             "min": "Minst en åtgärd måste väljas."
           }
@@ -809,7 +809,7 @@
   },
   "cameraWizard": {
     "title": "Lägg till kamera",
-    "description": "Följ stegen nedan för att lägga till en ny kamera i din Frigate-installation.",
+    "description": "Följ stegen nedan för att lägga till en ny kamera i din CameraAI-installation.",
     "steps": {
       "nameAndConnection": "Namn och anslutning",
       "streamConfiguration": "Strömkonfiguration",
@@ -966,7 +966,7 @@
       "estimatedBandwidth": "Uppskattad bandbredd",
       "roles": "Roller",
       "ffmpegModule": "Använd strömkompatibilitetsläge",
-      "ffmpegModuleDescription": "Om strömmen inte laddas efter flera försök, försök att aktivera detta. När det är aktiverat kommer Frigate att använda ffmpeg-modulen med go2rtc. Detta kan ge bättre kompatibilitet med vissa kameraströmmar.",
+      "ffmpegModuleDescription": "Om strömmen inte laddas efter flera försök, försök att aktivera detta. När det är aktiverat kommer CameraAI att använda ffmpeg-modulen med go2rtc. Detta kan ge bättre kompatibilitet med vissa kameraströmmar.",
       "none": "Ingen",
       "error": "Fel",
       "streamValidated": "Ström {{number}} har validerats",
@@ -1039,21 +1039,21 @@
     "title": "Inställningar för kameragranskning",
     "object_descriptions": {
       "title": "Generativa AI-objektbeskrivningar",
-      "desc": "Aktivera eller inaktivera tillfälligt generativa AI-objektbeskrivningar för kameran tills Frigate startar om. När funktionen är inaktiverad begärs inga AI-genererade beskrivningar för spårade objekt från kameran."
+      "desc": "Aktivera eller inaktivera tillfälligt generativa AI-objektbeskrivningar för kameran tills CameraAI startar om. När funktionen är inaktiverad begärs inga AI-genererade beskrivningar för spårade objekt från kameran."
     },
     "review_descriptions": {
       "title": "Beskrivningar av generativa AI-granskningar",
-      "desc": "Aktivera eller inaktivera tillfälligt generativa AI-granskningsbeskrivningar för kameran tills Frigate startar om. När funktionen är inaktiverad begärs inga AI-genererade beskrivningar för granskningsobjekt från kameran."
+      "desc": "Aktivera eller inaktivera tillfälligt generativa AI-granskningsbeskrivningar för kameran tills CameraAI startar om. När funktionen är inaktiverad begärs inga AI-genererade beskrivningar för granskningsobjekt från kameran."
     },
     "review": {
       "title": "Granska",
-      "desc": "Aktivera eller inaktivera tillfälligt varningar och detekteringar för kameran tills Frigate startar om. När funktionen är inaktiverad skapas inga nya granskningsobjekt. ",
+      "desc": "Aktivera eller inaktivera tillfälligt varningar och detekteringar för kameran tills CameraAI startar om. När funktionen är inaktiverad skapas inga nya granskningsobjekt. ",
       "alerts": "Varningar ",
       "detections": "Detekteringar "
     },
     "reviewClassification": {
       "title": "Granskningsklassificering",
-      "desc": "Frigate klassificerar granskningsobjekt som varningar eller detekteringar. Som standard betraktas alla <em>person</em>- och <em>bil</em>-objekt som varningar. Du kan förfina klassificeringen genom att ange obligatoriska zoner.",
+      "desc": "CameraAI klassificerar granskningsobjekt som varningar eller detekteringar. Som standard betraktas alla <em>person</em>- och <em>bil</em>-objekt som varningar. Du kan förfina klassificeringen genom att ange obligatoriska zoner.",
       "noDefinedZones": "Inga zoner är definierade för den här kameran.",
       "objectAlertsTips": "Alla {{alertsLabels}}-objekt på {{cameraName}} visas som varningar.",
       "zoneObjectAlertsTips": "Alla {{alertsLabels}}-objekt som detekteras i {{zone}} på {{cameraName}} visas som varningar.",
@@ -1068,7 +1068,7 @@
       "selectDetectionsZones": "Välj zoner för detekteringar",
       "limitDetections": "Begränsa detekteringar till specifika zoner",
       "toast": {
-        "success": "Konfigurationen för granskning av klassificering har sparats. Starta om Frigate för att tillämpa ändringarna."
+        "success": "Konfigurationen för granskning av klassificering har sparats. Starta om CameraAI för att tillämpa ändringarna."
       }
     }
   },

@@ -507,6 +507,22 @@ class OnvifController:
                 ptz_config.Spaces.RelativePanTiltTranslationSpace[fov_space_id]
             )
 
+        # Identity is optional: cameras without DeviceInformation still support PTZ.
+        manufacturer = None
+        try:
+            async with asyncio.timeout(2):
+                device = await onvif.create_devicemgmt_service()
+                info = await device.GetDeviceInformation()
+            manufacturer = (
+                info.get("Manufacturer")
+                if isinstance(info, dict)
+                else getattr(info, "Manufacturer", None)
+            )
+        except Exception:
+            logger.debug("ONVIF manufacturer unavailable for %s", camera_name)
+        cam["manufacturer"] = (
+            manufacturer.strip() if isinstance(manufacturer, str) else None
+        )
         cam["features"] = supported_features
         cam["init"] = True
         return True
@@ -837,6 +853,7 @@ class OnvifController:
         cam = self.cams[camera_name]
         return {
             "name": camera_name,
+            "manufacturer": cam.get("manufacturer"),
             "features": cam["features"],
             "presets": list(cam["presets"]),
             "profiles": cam["profiles"],

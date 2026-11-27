@@ -3,8 +3,8 @@
     "healthy": "Системата е изправна"
   },
   "documentTitle": {
-    "cameras": "Статистики за Камери - Фригейт",
-    "storage": "Статистика за паметта - Фригейт",
-    "general": "Обща Статистика - Frigate"
+    "cameras": "Статистики за Камери - CameraAI",
+    "storage": "Статистика за паметта - CameraAI",
+    "general": "Обща Статистика - CameraAI"
   }
 }

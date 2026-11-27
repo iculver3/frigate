@@ -63,7 +63,7 @@
     },
     "recordDisabledTips": "Тъй като записът е изключен или ограничен в конфигурацията за тази камера, ще бъде запазена само моментна снимка."
   },
-  "documentTitle.withCamera": "{{camera}} - На живо - Фригейт",
+  "documentTitle.withCamera": "{{camera}} - На живо - CameraAI",
   "noCameras": {
     "default": {
       "buttonText": "Добави камера"

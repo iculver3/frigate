@@ -1,14 +1,14 @@
 {
   "documentTitle": {
-    "cameras": "カメラ統計情報 - Frigate",
-    "general": "一般統計 - Frigate",
-    "storage": "ストレージ統計 - Frigate",
-    "enrichments": "高度解析統計 - Frigate",
+    "cameras": "カメラ統計情報 - CameraAI",
+    "general": "一般統計 - CameraAI",
+    "storage": "ストレージ統計 - CameraAI",
+    "enrichments": "高度解析統計 - CameraAI",
     "logs": {
-      "frigate": "Frigate ログ - Frigate",
-      "go2rtc": "Go2RTC ログ - Frigate",
-      "nginx": "Nginx ログ - Frigate",
-      "websocket": "メッセージログ - Frigate"
+      "frigate": "CameraAI ログ - CameraAI",
+      "go2rtc": "Go2RTC ログ - CameraAI",
+      "nginx": "Nginx ログ - CameraAI",
+      "websocket": "メッセージログ - CameraAI"
     }
   },
   "title": "システム",
@@ -127,7 +127,7 @@
     "overview": "概要",
     "recordings": {
       "title": "録画",
-      "tips": "この値は Frigate のデータベースで録画が使用している総ストレージ量を表します。Frigate はディスク上のすべてのファイルの使用量を追跡しているわけではありません。",
+      "tips": "この値は CameraAI のデータベースで録画が使用している総ストレージ量を表します。CameraAI はディスク上のすべてのファイルの使用量を追跡しているわけではありません。",
       "earliestRecording": "利用可能な最古の録画:"
     },
     "shm": {
@@ -147,7 +147,7 @@
       "bandwidth": "帯域幅",
       "unused": {
         "title": "未使用",
-        "tips": "Frigate の録画以外にドライブへ保存しているファイルがある場合、この値は Frigate が利用できる空き容量を正確に表さないことがあります。Frigate は録画以外のストレージ使用量を追跡しません。"
+        "tips": "CameraAI の録画以外にドライブへ保存しているファイルがある場合、この値は CameraAI が利用できる空き容量を正確に表さないことがあります。CameraAI は録画以外のストレージ使用量を追跡しません。"
       }
     }
   },

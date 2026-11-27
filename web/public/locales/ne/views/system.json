@@ -1,14 +1,14 @@
 {
   "documentTitle": {
-    "cameras": "क्यामेरा तथ्याङ्क - फ्रिगेट",
-    "storage": "भण्डारण तथ्याङ्क - फ्रिगेट",
-    "general": "सामान्य तथ्याङ्क - फ्रिगेट",
-    "enrichments": "संवर्धन तथ्याङ्क - फ्रिगेट",
+    "cameras": "क्यामेरा तथ्याङ्क - CameraAI",
+    "storage": "भण्डारण तथ्याङ्क - CameraAI",
+    "general": "सामान्य तथ्याङ्क - CameraAI",
+    "enrichments": "संवर्धन तथ्याङ्क - CameraAI",
     "logs": {
-      "frigate": "फ्रिगेट लगहरू - फ्रिगेट",
-      "go2rtc": "Go2RTC लगहरू - फ्रिगेट",
-      "nginx": "Nginx लगहरू - फ्रिगेट",
-      "websocket": "सन्देश लगहरू - फ्रिगेट"
+      "frigate": "CameraAI लगहरू - CameraAI",
+      "go2rtc": "Go2RTC लगहरू - CameraAI",
+      "nginx": "Nginx लगहरू - CameraAI",
+      "websocket": "सन्देश लगहरू - CameraAI"
     }
   },
   "title": "प्रणाली",

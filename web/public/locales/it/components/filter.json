@@ -29,8 +29,8 @@
   },
   "features": {
     "submittedToFrigatePlus": {
-      "label": "Inviato a Frigate+",
-      "tips": "Devi prima filtrare gli oggetti tracciati che hanno un'istantanea.<br /><br />Gli oggetti tracciati senza istantanee non possono essere inviati a Frigate+."
+      "label": "Inviato a Plus",
+      "tips": "Devi prima filtrare gli oggetti tracciati che hanno un'istantanea.<br /><br />Gli oggetti tracciati senza istantanee non possono essere inviati a Plus."
     },
     "hasSnapshot": "Contiene una istantanea",
     "hasVideoClip": "Contiene un filmato video",

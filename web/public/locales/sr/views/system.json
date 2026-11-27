@@ -1,13 +1,13 @@
 {
   "documentTitle": {
-    "cameras": "Statusi kamera - Frigate",
-    "storage": "Statistika skladištenja - Frigate",
-    "general": "Општа статистика - Фригејт",
-    "enrichments": "Statistika obogaćivanja - Frigate",
+    "cameras": "Statusi kamera - CameraAI",
+    "storage": "Statistika skladištenja - CameraAI",
+    "general": "Општа статистика - CameraAI",
+    "enrichments": "Statistika obogaćivanja - CameraAI",
     "logs": {
-      "frigate": "Frigate logovi - Frigate",
-      "go2rtc": "Go2RTC dnevnici - Frigate",
-      "nginx": "Nginx logovi - Frigate"
+      "frigate": "CameraAI logovi - CameraAI",
+      "go2rtc": "Go2RTC dnevnici - CameraAI",
+      "nginx": "Nginx logovi - CameraAI"
     }
   },
   "title": "Sistem",

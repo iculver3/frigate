@@ -1,7 +1,8 @@
 {
+  "productName": "CameraAI",
   "time": {
     "untilForTime": "Until {{time}}",
-    "untilForRestart": "Until Frigate restarts.",
+    "untilForRestart": "Until CameraAI restarts.",
     "untilRestart": "Until restart",
     "never": "Never",
     "ago": "{{timeAgo}} ago",
@@ -113,7 +114,7 @@
   },
   "field": {
     "optional": "Optional",
-    "internalID": "The Internal ID Frigate uses in the configuration and database"
+    "internalID": "The Internal ID CameraAI uses in the configuration and database"
   },
   "button": {
     "add": "Add",
@@ -248,9 +249,9 @@
     "help": "Help",
     "documentation": {
       "title": "Documentation",
-      "label": "Frigate documentation"
+      "label": "CameraAI documentation"
     },
-    "restart": "Restart Frigate",
+    "restart": "Restart CameraAI",
     "live": {
       "title": "Live",
       "allCameras": "All Cameras",
@@ -293,7 +294,7 @@
     "title": "Role",
     "admin": "Admin",
     "viewer": "Viewer",
-    "desc": "Admins have full access to all features in the Frigate UI. Viewers are limited to viewing cameras, review items, and historical footage in the UI."
+    "desc": "Admins have full access to all features in the CameraAI UI. Viewers are limited to viewing cameras, review items, and historical footage in the UI."
   },
   "pagination": {
     "label": "pagination",
@@ -308,12 +309,12 @@
     "more": "More pages"
   },
   "accessDenied": {
-    "documentTitle": "Access Denied - Frigate",
+    "documentTitle": "Access Denied - CameraAI",
     "title": "Access Denied",
     "desc": "You don't have permission to view this page."
   },
   "notFound": {
-    "documentTitle": "Not Found - Frigate",
+    "documentTitle": "Not Found - CameraAI",
     "title": "404",
     "desc": "Page not found"
   },
@@ -321,7 +322,7 @@
     "title": "This page stopped working",
     "desc": "The page ran into an unexpected error. Reloading usually clears it. If it keeps happening, copy the details and attach them to a discussion on GitHub.",
     "staleTitle": "Reload required",
-    "staleDesc": "Part of the interface could not be loaded, which usually means Frigate was updated while this tab was open. Reload to pick up the new version.",
+    "staleDesc": "Part of the interface could not be loaded, which usually means CameraAI was updated while this tab was open. Reload to pick up the new version.",
     "partial": "Part of the interface stopped working.",
     "copyDetails": "Copy details",
     "copyFailed": "Could not copy details to clipboard"

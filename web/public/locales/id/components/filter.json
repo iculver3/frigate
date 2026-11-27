@@ -51,8 +51,8 @@
     "hasSnapshot": "Memiliki Cuplikan",
     "hasVideoClip": "Memiliki Klip Video",
     "submittedToFrigatePlus": {
-      "label": "Dikirim ke Frigate+",
-      "tips": "Anda harus menyaring objek terlacak yang memiliki cuplikan (snapshot) terlebih dahulu.<br /><br />Objek terlacak tanpa cuplikan tidak dapat dikirimkan ke Frigate+."
+      "label": "Dikirim ke Plus",
+      "tips": "Anda harus menyaring objek terlacak yang memiliki cuplikan (snapshot) terlebih dahulu.<br /><br />Objek terlacak tanpa cuplikan tidak dapat dikirimkan ke Plus."
     }
   },
   "cameras": {

@@ -1,10 +1,10 @@
 {
   "restart": {
-    "title": "Are you sure you want to restart Frigate?",
-    "description": "This will briefly stop Frigate while it restarts.",
+    "title": "Are you sure you want to restart CameraAI?",
+    "description": "This will briefly stop CameraAI while it restarts.",
     "button": "Restart",
     "restarting": {
-      "title": "Frigate is Restarting",
+      "title": "CameraAI is Restarting",
       "content": "This page will reload in {{countdown}} seconds.",
       "button": "Force Reload Now"
     }
@@ -12,12 +12,12 @@
   "explore": {
     "plus": {
       "submitToPlus": {
-        "label": "Submit To Frigate+",
+        "label": "Submit To Plus",
         "desc": "Objects in locations you want to avoid are not false positives. Submitting them as false positives will confuse the model."
       },
       "review": {
         "question": {
-          "label": "Confirm this label for Frigate Plus",
+          "label": "Confirm this label for Plus",
           "ask_a": "Is this object a <code>{{label}}</code>?",
           "ask_an": "Is this object an <code>{{label}}</code>?",
           "ask_full": "Is this object a <code>{{untranslatedLabel}}</code> ({{translatedLabel}})?"
@@ -26,7 +26,7 @@
           "submitted": "Submitted"
         },
         "toast": {
-          "error": "Failed to submit to Frigate+. Please check your network connection and try again."
+          "error": "Failed to submit to Plus. Please check your network connection and try again."
         }
       }
     },
@@ -174,10 +174,10 @@
     "shareTimestamp": {
       "label": "Share Timestamp",
       "title": "Share Timestamp",
-      "description": "Share a timestamped URL of current player position or choose a custom timestamp. Note that this is not a public share URL and is only accessible to users with access to Frigate and this camera.",
+      "description": "Share a timestamped URL of current player position or choose a custom timestamp. Note that this is not a public share URL and is only accessible to users with access to CameraAI and this camera.",
       "custom": "Custom Timestamp",
       "button": "Share Timestamp URL",
-      "shareTitle": "Frigate Review Timestamp: {{camera}}"
+      "shareTitle": "CameraAI Review Timestamp: {{camera}}"
     },
     "confirmDelete": {
       "title": "Confirm Delete",

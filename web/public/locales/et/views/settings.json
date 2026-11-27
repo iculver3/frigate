@@ -130,7 +130,7 @@
       "failure": "Viga kaamera '{{cameraName}}' salvestamisel."
     },
     "title": "Lisa kaamera",
-    "description": "Uue kaamera lisamiseks oma Frigate paigaldisesse järgige alltoodud samme."
+    "description": "Uue kaamera lisamiseks oma CameraAI paigaldisesse järgige alltoodud samme."
   },
   "users": {
     "updatePassword": "Lähtesta salasõna",
@@ -236,22 +236,22 @@
     }
   },
   "documentTitle": {
-    "default": "Seadistused - Frigate",
-    "authentication": "Autentimise seaded - Frigate",
-    "cameraReview": "Kaamerate kordusvaatuste seaded - Frigate",
-    "general": "Profiili seaded - Frigate",
-    "frigatePlus": "Frigate+ seaded - Frigate",
-    "notifications": "Teavituste seaded - Frigate",
-    "cameraManagement": "Kaamerate haldus - Frigate",
-    "masksAndZones": "Maskide ja tsoonide haldus - Frigate",
-    "object": "Silumine ja veaotsing - Frigate",
-    "enrichments": "Rikastamise seaded - Frigate",
-    "motionTuner": "Liikumise häälestaja – Frigate",
-    "globalConfig": "Globaalsed seaded – Frigate",
-    "cameraConfig": "Kaamera seaded - Frigate",
-    "detectorsAndModel": "Detektorid ja mudel – Frigate",
-    "maintenance": "Hooldus – Frigate",
-    "profiles": "Profiilid - Frigate"
+    "default": "Seadistused - CameraAI",
+    "authentication": "Autentimise seaded - CameraAI",
+    "cameraReview": "Kaamerate kordusvaatuste seaded - CameraAI",
+    "general": "Profiili seaded - CameraAI",
+    "frigatePlus": "Plus seaded - CameraAI",
+    "notifications": "Teavituste seaded - CameraAI",
+    "cameraManagement": "Kaamerate haldus - CameraAI",
+    "masksAndZones": "Maskide ja tsoonide haldus - CameraAI",
+    "object": "Silumine ja veaotsing - CameraAI",
+    "enrichments": "Rikastamise seaded - CameraAI",
+    "motionTuner": "Liikumise häälestaja – CameraAI",
+    "globalConfig": "Globaalsed seaded – CameraAI",
+    "cameraConfig": "Kaamera seaded - CameraAI",
+    "detectorsAndModel": "Detektorid ja mudel – CameraAI",
+    "maintenance": "Hooldus – CameraAI",
+    "profiles": "Profiilid - CameraAI"
   },
   "general": {
     "title": "Kasutajaliidese seadistused",
@@ -372,10 +372,10 @@
     }
   },
   "frigatePlus": {
-    "title": "Frigate+ seadistused",
-    "unsavedChanges": "Frigate+ seadistuste muudatused on salvestamata",
+    "title": "Plus seadistused",
+    "unsavedChanges": "Plus seadistuste muudatused on salvestamata",
     "toast": {
-      "success": "Frigate+ seadistuste muudatused on salvestatud. Muudatuste kasutuselevõtmiseks käivita Frigate uuesti."
+      "success": "Plus seadistuste muudatused on salvestatud. Muudatuste kasutuselevõtmiseks käivita CameraAI uuesti."
     },
     "snapshotConfig": {
       "title": "Hetkvõtte seadistused",
@@ -463,7 +463,7 @@
     "users": "Kasutajad",
     "roles": "Rollid",
     "notifications": "Teavitused",
-    "frigateplus": "Frigate+",
+    "frigateplus": "Plus",
     "cameraReview": "Ülevaatamine",
     "profiles": "Profiilid",
     "integrationLpr": "Sõidukite numbrimärkide tuvastus",
@@ -581,7 +581,7 @@
     "title": "Andmerikastuse seadistused",
     "restart_required": "Taaskäivitamine on vajalik (Andmerikastuse seadeid on muudetud)",
     "toast": {
-      "success": "Andmerikastamise seaded on salvestatud. Muudatuste rakendamiseks taaskäivitage Frigate.",
+      "success": "Andmerikastamise seaded on salvestatud. Muudatuste rakendamiseks taaskäivitage CameraAI.",
       "error": "Seadete muudatuste salvestamine ei õnnestunud: {{errorMessage}}"
     }
   },
@@ -593,7 +593,7 @@
     },
     "object_descriptions": {
       "title": "Generatiivse tehisaru objektikirjeldused",
-      "desc": "Luba/keela ajutiselt selle kaamera jaoks generatiivse tehisaru objektikirjeldused kuni Frigate'i taaskäivitamiseni. Kui see on keelatud, ei küsita selle kaamera jälgitavate objektide kohta tehisintellekti poolt loodud kirjeldusi."
+      "desc": "Luba/keela ajutiselt selle kaamera jaoks generatiivse tehisaru objektikirjeldused kuni CameraAI'i taaskäivitamiseni. Kui see on keelatud, ei küsita selle kaamera jälgitavate objektide kohta tehisintellekti poolt loodud kirjeldusi."
     },
     "review_descriptions": {
       "title": "Generatiivne tehisaru ülevaatamisele kuuluva sisu kirjedlused"

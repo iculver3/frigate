@@ -23,9 +23,9 @@ edgeTPU:
         | **Label map for custom object detector** | `/config/labels-coco17.txt`                                       |
         | **Object detection model input width**   | `320` (should match the imgsize of the model)                     |
         | **Object detection model input height**  | `320` (should match the imgsize of the model)                     |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                                   |
-        | **Model Input Tensor Shape**             | `nhwc` (Frigate's default value)                                  |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                                   |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                                   |
+        | **Model Input Tensor Shape**             | `nhwc` (CameraAI+'s default value)                                  |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)                                   |
         | **Object Detection Model Type**          | `yolo-generic`                                                    |
       yaml: |-
         models:
@@ -94,7 +94,7 @@ hailo:
         | **Object detection model input height** | `300`  |
         | **Model Input Pixel Color Format**      | `rgb`  |
         | **Model Input Tensor Shape**            | `nhwc` |
-        | **Model Input D Type**                  | `int` (Frigate's default value) |
+        | **Model Input D Type**                  | `int` (CameraAI+'s default value) |
         | **Object Detection Model Type**         | `ssd`  |
 
         Specify the local model path or URL for SSD MobileNet v1.
@@ -151,7 +151,7 @@ openvino:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                                  |
         | **Object detection model input width**   | `320` (should match the imgsize set during model export) |
         | **Object detection model input height**  | `320` (should match the imgsize set during model export) |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                          |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                          |
         | **Model Input Tensor Shape**             | `nchw`                                                   |
         | **Model Input D Type**                   | `float`                                                  |
         | **Object Detection Model Type**          | `yolo-generic`                                           |
@@ -181,8 +181,8 @@ openvino:
         | **Object detection model input height**  | `300`                                      |
         | **Model Input Pixel Color Format**       | `bgr`                                      |
         | **Model Input Tensor Shape**             | `nhwc`                                     |
-        | **Model Input D Type**                   | `int` (Frigate's default value)            |
-        | **Object Detection Model Type**          | `ssd` (Frigate's default value)            |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)            |
+        | **Object Detection Model Type**          | `ssd` (CameraAI+'s default value)            |
       yaml: |-
         models:
           - devices:
@@ -214,7 +214,7 @@ openvino:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                                  |
         | **Object detection model input width**   | `320` (should match the imgsize set during model export) |
         | **Object detection model input height**  | `320` (should match the imgsize set during model export) |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                          |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                          |
         | **Model Input Tensor Shape**             | `nchw`                                                   |
         | **Model Input D Type**                   | `float`                                                  |
         | **Object Detection Model Type**          | `yolo-generic`                                           |
@@ -241,7 +241,7 @@ openvino:
 
         :::
 
-        The input image size in this notebook is set to 320x320. This results in lower CPU usage and faster inference times without impacting performance in most cases due to the way Frigate crops video frames to areas of interest before running detection. The notebook and config can be updated to 640x640 if desired.
+        The input image size in this notebook is set to 320x320. This results in lower CPU usage and faster inference times without impacting performance in most cases due to the way CameraAI+ crops video frames to areas of interest before running detection. The notebook and config can be updated to 640x640 if desired.
       ui: |-
         Navigate to **Settings > System > Detection models** and select **Intel GPU** from the **Hardware** dropdown. Then, on the same model, open the **Custom Model** tab and configure:
 
@@ -253,7 +253,7 @@ openvino:
         | **Object detection model input height**  | `320` (should match whatever was set in notebook) |
         | **Model Input Pixel Color Format**       | `bgr`                                             |
         | **Model Input Tensor Shape**             | `nchw`                                            |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                   |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)                   |
         | **Object Detection Model Type**          | `yolonas`                                         |
       yaml: |-
         models:
@@ -276,9 +276,9 @@ openvino:
         | Field                                 | Value                            |
         | ------------------------------------- | -------------------------------- |
         | **Custom object detector model path** |  `/config/yolox.onnx` (use the filename you generated above)     |
-        | **Model Input Pixel Color Format**    | `rgb` (Frigate's default value)  |
-        | **Model Input Tensor Shape**          | `nhwc` (Frigate's default value) |
-        | **Model Input D Type**                | `int` (Frigate's default value)  |
+        | **Model Input Pixel Color Format**    | `rgb` (CameraAI+'s default value)  |
+        | **Model Input Tensor Shape**          | `nhwc` (CameraAI+'s default value) |
+        | **Model Input D Type**                | `int` (CameraAI+'s default value)  |
         | **Object Detection Model Type**       | `yolox`                          |
       yaml: |-
         models:
@@ -315,7 +315,7 @@ openvino:
         | **Custom object detector model path**   | `/config/model_cache/rfdetr.onnx` (use the filename you generated above) |
         | **Object detection model input width**  | `320`                             |
         | **Object detection model input height** | `320`                             |
-        | **Model Input Pixel Color Format**      | `rgb` (Frigate's default value)   |
+        | **Model Input Pixel Color Format**      | `rgb` (CameraAI+'s default value)   |
         | **Model Input Tensor Shape**            | `nchw`                            |
         | **Model Input D Type**                  | `float`                           |
         | **Object Detection Model Type**         | `rfdetr`                          |
@@ -410,7 +410,7 @@ openvino:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`            |
         | **Object detection model input width**   | `640`                              |
         | **Object detection model input height**  | `640`                              |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)    |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)    |
         | **Model Input Tensor Shape**             | `nchw`                             |
         | **Model Input D Type**                   | `float`                            |
         | **Object Detection Model Type**          | `dfine`                            |
@@ -463,7 +463,7 @@ appleSilicon:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                                  |
         | **Object detection model input width**   | `320` (should match the imgsize set during model export) |
         | **Object detection model input height**  | `320` (should match the imgsize set during model export) |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                          |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                          |
         | **Model Input Tensor Shape**             | `nchw`                                                   |
         | **Model Input D Type**                   | `float`                                                  |
         | **Object Detection Model Type**          | `yolo-generic`                                           |
@@ -499,7 +499,7 @@ appleSilicon:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                                  |
         | **Object detection model input width**   | `320` (should match the imgsize set during model export) |
         | **Object detection model input height**  | `320` (should match the imgsize set during model export) |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                          |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                          |
         | **Model Input Tensor Shape**             | `nchw`                                                   |
         | **Model Input D Type**                   | `float`                                                  |
         | **Object Detection Model Type**          | `yolo-generic`                                           |
@@ -552,7 +552,7 @@ onnx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                                  |
         | **Object detection model input width**   | `320` (should match the imgsize set during model export) |
         | **Object detection model input height**  | `320` (should match the imgsize set during model export) |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                          |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                          |
         | **Model Input Tensor Shape**             | `nchw`                                                   |
         | **Model Input D Type**                   | `float`                                                  |
         | **Object Detection Model Type**          | `yolo-generic`                                           |
@@ -595,7 +595,7 @@ onnx:
         | **Custom object detector model path**   | `/config/model_cache/rfdetr.onnx` (use the filename you generated above) |
         | **Object detection model input width**  | `320`                             |
         | **Object detection model input height** | `320`                             |
-        | **Model Input Pixel Color Format**      | `rgb` (Frigate's default value)   |
+        | **Model Input Pixel Color Format**      | `rgb` (CameraAI+'s default value)   |
         | **Model Input Tensor Shape**            | `nchw`                            |
         | **Model Input D Type**                  | `float`                           |
         | **Object Detection Model Type**         | `rfdetr`                          |
@@ -621,7 +621,7 @@ onnx:
 
         :::
 
-        The input image size in this notebook is set to 320x320. This results in lower CPU usage and faster inference times without impacting performance in most cases due to the way Frigate crops video frames to areas of interest before running detection. The notebook and config can be updated to 640x640 if desired.
+        The input image size in this notebook is set to 320x320. This results in lower CPU usage and faster inference times without impacting performance in most cases due to the way CameraAI+ crops video frames to areas of interest before running detection. The notebook and config can be updated to 640x640 if desired.
       ui: |-
         Navigate to **Settings > System > Detection models** and select your GPU from the **Hardware** dropdown. Then, on the same model, open the **Custom Model** tab and configure:
 
@@ -633,7 +633,7 @@ onnx:
         | **Object detection model input height**  | `320` (should match whatever was set in notebook) |
         | **Model Input Pixel Color Format**       | `bgr`                                             |
         | **Model Input Tensor Shape**             | `nchw`                                            |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                   |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)                   |
         | **Object Detection Model Type**          | `yolonas`                                         |
       yaml: |-
         models:
@@ -659,7 +659,7 @@ onnx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                                  |
         | **Object detection model input width**   | `416` (should match the imgsize set during model export) |
         | **Object detection model input height**  | `416` (should match the imgsize set during model export) |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                          |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                          |
         | **Model Input Tensor Shape**             | `nchw`                                                   |
         | **Model Input D Type**                   | `float_denorm`                                           |
         | **Object Detection Model Type**          | `yolox`                                                  |
@@ -755,7 +755,7 @@ onnx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                     |
         | **Object detection model input width**   | `640`                                       |
         | **Object detection model input height**  | `640`                                       |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)             |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)             |
         | **Model Input Tensor Shape**             | `nchw`                                      |
         | **Model Input D Type**                   | `float`                                     |
         | **Object Detection Model Type**          | `dfine`                                     |
@@ -791,7 +791,7 @@ onnx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                                  |
         | **Object detection model input width**   | `320` (should match the imgsize set during model export) |
         | **Object detection model input height**  | `320` (should match the imgsize set during model export) |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                          |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                          |
         | **Model Input Tensor Shape**             | `nchw`                                                   |
         | **Model Input D Type**                   | `float`                                                  |
         | **Object Detection Model Type**          | `yolo-generic`                                           |
@@ -831,7 +831,7 @@ xdna2:
       label: YOLOv9
       recommended: true
       download: |-
-        Prepare the model using the frigate-xdna setup instructions linked above. For local YOLO models, Frigate must have access to the same ONNX file bytes as the sidecar. The example below uses YOLOv9-C at 320x320. Frigate+ models may instead use the same `plus://MODEL_ID` in Frigate and the sidecar.
+        Prepare the model using the frigate-xdna setup instructions linked above. For local YOLO models, CameraAI+ must have access to the same ONNX file bytes as the sidecar. The example below uses YOLOv9-C at 320x320. Plus models may instead use the same `plus://MODEL_ID` in CameraAI+ and the sidecar.
       ui: |-
         Navigate to **Settings > System > Detection models** and add a model. The ZMQ endpoint is not reported by the hardware probe, so set `devices` to `zmq:tcp://xdna:5555` in YAML. Then, on the same model, open the **Custom Model** tab and configure:
 
@@ -841,7 +841,7 @@ xdna2:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                   |
         | **Object detection model input width**   | `320`                                    |
         | **Object detection model input height**  | `320`                                    |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)          |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)          |
         | **Model Input Tensor Shape**             | `nchw`                                   |
         | **Model Input D Type**                   | `float`                                  |
         | **Object Detection Model Type**          | `yolo-generic`                           |
@@ -880,7 +880,7 @@ memryx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                           |
         | **Object detection model input width**   | `320` (can be set to `640` for higher resolution) |
         | **Object detection model input height**  | `320` (can be set to `640` for higher resolution) |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                   |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                   |
         | **Model Input Tensor Shape**             | `nchw`                                            |
         | **Model Input D Type**                   | `float`                                           |
         | **Object Detection Model Type**          | `yolonas`                                         |
@@ -914,7 +914,7 @@ memryx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                           |
         | **Object detection model input width**   | `320` (can be set to `640` for higher resolution) |
         | **Object detection model input height**  | `320` (can be set to `640` for higher resolution) |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                   |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                   |
         | **Model Input Tensor Shape**             | `nchw`                                            |
         | **Model Input D Type**                   | `float`                                           |
         | **Object Detection Model Type**          | `yolo-generic`                                    |
@@ -947,7 +947,7 @@ memryx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt` |
         | **Object detection model input width**   | `640`                   |
         | **Object detection model input height**  | `640`                   |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value) |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value) |
         | **Model Input Tensor Shape**             | `nchw`                  |
         | **Model Input D Type**                   | `float_denorm`          |
         | **Object Detection Model Type**          | `yolox`                 |
@@ -980,7 +980,7 @@ memryx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt` |
         | **Object detection model input width**   | `320`                   |
         | **Object detection model input height**  | `320`                   |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value) |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value) |
         | **Model Input Tensor Shape**             | `nchw`                  |
         | **Model Input D Type**                   | `float`                 |
         | **Object Detection Model Type**          | `ssd`                   |
@@ -1005,7 +1005,7 @@ deepx:
     - key: yolo
       label: YOLO
       recommended: true
-      download: No model is bundled with Frigate. Download a pre-compiled YOLO `.dxnn` model from the [DEEPX ModelZoo](https://developer.deepx.ai/modelzoo) or compile your own with DX-COM, then bind-mount it into the container and point the model's `path` at it. The recommended model is `yolox-s_640x640_ppu.dxnn`. Its Post-Processing Unit (PPU) compile moves candidate selection onto the NPU, which makes it the fastest ModelZoo model measured through Frigate (about 13 ms on a DX-M1). The output layout is read from the compiled model, so anchor-based, anchor-free, NMS-in-head and PPU models (anchor-based or anchor-free) all need no extra configuration; prefer a `PPU` variant whenever the ModelZoo offers one. PPU models must be compiled with DX-COM 2.4.0 or later, which writes the head layout Frigate reads into the file.
+      download: No model is bundled with CameraAI+. Download a pre-compiled YOLO `.dxnn` model from the [DEEPX ModelZoo](https://developer.deepx.ai/modelzoo) or compile your own with DX-COM, then bind-mount it into the container and point the model's `path` at it. The recommended model is `yolox-s_640x640_ppu.dxnn`. Its Post-Processing Unit (PPU) compile moves candidate selection onto the NPU, which makes it the fastest ModelZoo model measured through CameraAI+ (about 13 ms on a DX-M1). The output layout is read from the compiled model, so anchor-based, anchor-free, NMS-in-head and PPU models (anchor-based or anchor-free) all need no extra configuration; prefer a `PPU` variant whenever the ModelZoo offers one. PPU models must be compiled with DX-COM 2.4.0 or later, which writes the head layout CameraAI+ reads into the file.
       ui: |-
         Navigate to **Settings > System > Detection models** and select **DEEPX NPU** from the **Hardware** dropdown. Then, on the same model, open the **Custom Model** tab and configure:
 
@@ -1015,9 +1015,9 @@ deepx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                              |
         | **Object detection model input width**   | `640`                                                |
         | **Object detection model input height**  | `640`                                                |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                      |
-        | **Model Input Tensor Shape**             | `nhwc` (Frigate's default value)                     |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                      |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                      |
+        | **Model Input Tensor Shape**             | `nhwc` (CameraAI+'s default value)                     |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)                      |
         | **Object Detection Model Type**          | `yolo-generic`                                       |
 
         Quantization is baked into the compiled model, so no normalization is applied on the host and the input defaults do not need to be overridden.
@@ -1033,7 +1033,7 @@ deepx:
     - key: yolox
       label: YOLOX
       recommended: false
-      download: No model is bundled with Frigate. Download a pre-compiled YOLOX `.dxnn` model from the [DEEPX ModelZoo](https://developer.deepx.ai/modelzoo), then bind-mount it into the container and point the model's `path` at it. The `_ppu` variant is faster and also works with the `yolo-generic` model type; the plain export needs `yolox` so its raw head is decoded.
+      download: No model is bundled with CameraAI+. Download a pre-compiled YOLOX `.dxnn` model from the [DEEPX ModelZoo](https://developer.deepx.ai/modelzoo), then bind-mount it into the container and point the model's `path` at it. The `_ppu` variant is faster and also works with the `yolo-generic` model type; the plain export needs `yolox` so its raw head is decoded.
       ui: |-
         Navigate to **Settings > System > Detection models** and select **DEEPX NPU** from the **Hardware** dropdown. Then, on the same model, open the **Custom Model** tab and configure:
 
@@ -1043,9 +1043,9 @@ deepx:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                  |
         | **Object detection model input width**   | `640`                                    |
         | **Object detection model input height**  | `640`                                    |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)          |
-        | **Model Input Tensor Shape**             | `nhwc` (Frigate's default value)         |
-        | **Model Input D Type**                   | `int` (Frigate's default value)          |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)          |
+        | **Model Input Tensor Shape**             | `nhwc` (CameraAI+'s default value)         |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)          |
         | **Object Detection Model Type**          | `yolox`                                  |
 
         The width and height must match the resolution the `.dxnn` file was compiled for.
@@ -1065,7 +1065,7 @@ tensorrt:
       label: YOLO (v3, v4, v7)
       recommended: true
       download: |-
-        The model used for TensorRT must be preprocessed on the same hardware platform that it will run on, so Frigate generates the `.trt` model file on-device at startup. Processed models are stored in the `/config/model_cache` folder.
+        The model used for TensorRT must be preprocessed on the same hardware platform that it will run on, so CameraAI+ generates the `.trt` model file on-device at startup. Processed models are stored in the `/config/model_cache` folder.
 
         By default no models are generated. Set the `YOLO_MODELS` environment variable in Docker to one or more comma-separated model names (from the available `yolov3`/`yolov4`/`yolov7` models) and each one will be generated on startup if the corresponding `{model}.trt` file is not already present in `model_cache` (delete it to force regeneration). On Jetson devices with DLAs (Xavier or Orin), append `-dla` to a model name to generate a DLA model. If your GPU does not support FP16 operations, pass `USE_FP16=False` to disable it.
 
@@ -1088,8 +1088,8 @@ tensorrt:
         | **Object detection model input height**  | `320` (MUST match the chosen model, e.g., yolov7-320 -> 320) |
         | **Model Input Pixel Color Format**       | `rgb`                                                        |
         | **Model Input Tensor Shape**             | `nchw`                                                       |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                              |
-        | **Object Detection Model Type**          | `ssd` (Frigate's default value)                              |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)                              |
+        | **Object Detection Model Type**          | `ssd` (CameraAI+'s default value)                              |
       yaml: |-
         models:
           - devices:
@@ -1116,10 +1116,10 @@ synaptics:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`      |
         | **Object detection model input width**   | `224`                        |
         | **Object detection model input height**  | `224`                        |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value) |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value) |
         | **Model Input Tensor Shape**             | `nhwc`                       |
-        | **Model Input D Type**                   | `int` (Frigate's default value) |
-        | **Object Detection Model Type**          | `ssd` (Frigate's default value) |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value) |
+        | **Object Detection Model Type**          | `ssd` (CameraAI+'s default value) |
       yaml: |-
         models:
           -    # required
@@ -1137,7 +1137,7 @@ rknn:
       label: YOLOv9
       recommended: true
       download: |-
-        If no custom model is provided, the RKNN detector downloads a default model from GitHub on first startup. Once cached, the model works fully offline. All models are automatically downloaded and stored in the folder `config/model_cache/rknn_cache`. After upgrading Frigate, you should remove older models to free up space.
+        If no custom model is provided, the RKNN detector downloads a default model from GitHub on first startup. Once cached, the model works fully offline. All models are automatically downloaded and stored in the folder `config/model_cache/rknn_cache`. After upgrading CameraAI+, you should remove older models to free up space.
 
         You can also provide your own `.rknn` model. You should not save your own models in the `rknn_cache` folder, store them directly in the `model_cache` folder or another subfolder. To convert a model to `.rknn` format see the `rknn-toolkit2` (requires a x86 machine). Note, that there is only post-processing for the supported models.
       ui: |-
@@ -1149,9 +1149,9 @@ rknn:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                            |
         | **Object detection model input width**   | `320`                                              |
         | **Object detection model input height**  | `320`                                              |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                    |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                    |
         | **Model Input Tensor Shape**             | `nhwc`                                             |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                    |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)                    |
         | **Object Detection Model Type**          | `yolo-generic`                                     |
       yaml: |-
         models:
@@ -1175,7 +1175,7 @@ rknn:
       label: YOLO-NAS
       recommended: false
       download: |-
-        If no custom model is provided, the RKNN detector downloads a default model from GitHub on first startup. Once cached, the model works fully offline. All models are automatically downloaded and stored in the folder `config/model_cache/rknn_cache`. After upgrading Frigate, you should remove older models to free up space.
+        If no custom model is provided, the RKNN detector downloads a default model from GitHub on first startup. Once cached, the model works fully offline. All models are automatically downloaded and stored in the folder `config/model_cache/rknn_cache`. After upgrading CameraAI+, you should remove older models to free up space.
 
         You can also provide your own `.rknn` model. You should not save your own models in the `rknn_cache` folder, store them directly in the `model_cache` folder or another subfolder. To convert a model to `.rknn` format see the `rknn-toolkit2` (requires a x86 machine). Note, that there is only post-processing for the supported models.
 
@@ -1191,7 +1191,7 @@ rknn:
         | **Object detection model input height**  | `320`                                                                   |
         | **Model Input Pixel Color Format**       | `bgr`                                                                   |
         | **Model Input Tensor Shape**             | `nhwc`                                                                  |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                                         |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)                                         |
         | **Object Detection Model Type**          | `yolonas`                                                               |
       yaml: |-
         models:
@@ -1214,7 +1214,7 @@ rknn:
       label: YOLOx
       recommended: false
       download: |-
-        If no custom model is provided, the RKNN detector downloads a default model from GitHub on first startup. Once cached, the model works fully offline. All models are automatically downloaded and stored in the folder `config/model_cache/rknn_cache`. After upgrading Frigate, you should remove older models to free up space.
+        If no custom model is provided, the RKNN detector downloads a default model from GitHub on first startup. Once cached, the model works fully offline. All models are automatically downloaded and stored in the folder `config/model_cache/rknn_cache`. After upgrading CameraAI+, you should remove older models to free up space.
 
         You can also provide your own `.rknn` model. You should not save your own models in the `rknn_cache` folder, store them directly in the `model_cache` folder or another subfolder. To convert a model to `.rknn` format see the `rknn-toolkit2` (requires a x86 machine). Note, that there is only post-processing for the supported models.
       ui: |-
@@ -1226,9 +1226,9 @@ rknn:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                        |
         | **Object detection model input width**   | `416`                                          |
         | **Object detection model input height**  | `416`                                          |
-        | **Model Input Pixel Color Format**       | `rgb` (Frigate's default value)                |
+        | **Model Input Pixel Color Format**       | `rgb` (CameraAI+'s default value)                |
         | **Model Input Tensor Shape**             | `nhwc`                                         |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)                |
         | **Object Detection Model Type**          | `yolox`                                        |
       yaml: |-
         models:
@@ -1264,7 +1264,7 @@ axengine:
         | **Object detection model input width**   | `320`                   |
         | **Object detection model input height**  | `320`                   |
         | **Model Input Pixel Color Format**       | `bgr`                   |
-        | **Model Input Tensor Shape**             | `nhwc` (Frigate's default value) |
+        | **Model Input Tensor Shape**             | `nhwc` (CameraAI+'s default value) |
         | **Model Input D Type**                   | `int`                   |
         | **Object Detection Model Type**          | `yolo-generic`          |
       yaml: |-
@@ -1285,7 +1285,7 @@ axelera:
       label: YOLOX
       recommended: true
       download: |-
-        Axelera models must be compiled for the Metis NPU with the Voyager SDK before Frigate can run them (compilation is not supported inside the container). Compile a model with the SDK, zip the compiled output, and point the model's `path` at the zip. The default recommendation is the Apache-2.0 licensed YOLOX (Megvii YOLOX, e.g. the `yolox-s-coco-onnx` model-zoo network).
+        Axelera models must be compiled for the Metis NPU with the Voyager SDK before CameraAI+ can run them (compilation is not supported inside the container). Compile a model with the SDK, zip the compiled output, and point the model's `path` at the zip. The default recommendation is the Apache-2.0 licensed YOLOX (Megvii YOLOX, e.g. the `yolox-s-coco-onnx` model-zoo network).
       ui: |-
         Navigate to **Settings > System > Detection models** and select **Axelera Metis** from the **Hardware** dropdown. Then, on the same model, open the **Custom Model** tab and configure:
 
@@ -1295,9 +1295,9 @@ axelera:
         | **Label map for custom object detector** | `/labelmap/coco-80.txt`                                      |
         | **Object detection model input width**   | `640` (must equal the compiled input size)                   |
         | **Object detection model input height**  | `640`                                                      |
-        | **Model Input Pixel Color Format**       | `bgr` (Frigate delivers BGR; the plugin hands RGB planes to the compiled input) |
-        | **Model Input Tensor Shape**             | `nhwc` (Frigate's default value)                             |
-        | **Model Input D Type**                   | `int` (Frigate's default value)                              |
+        | **Model Input Pixel Color Format**       | `bgr` (CameraAI+ delivers BGR; the plugin hands RGB planes to the compiled input) |
+        | **Model Input Tensor Shape**             | `nhwc` (CameraAI+'s default value)                             |
+        | **Model Input D Type**                   | `int` (CameraAI+'s default value)                              |
         | **Object Detection Model Type**          | `yolox`                                                      |
       yaml: |-
         models:

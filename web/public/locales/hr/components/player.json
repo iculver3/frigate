@@ -1,7 +1,7 @@
 {
   "noRecordingsFoundForThisTime": "Nisu pronađene snimke za ovo vrijeme",
   "submitFrigatePlus": {
-    "title": "Pošalji ovaj kadar u Frigate+?",
+    "title": "Pošalji ovaj kadar u Plus?",
     "submit": "Pošalji"
   },
   "stats": {
@@ -33,10 +33,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Kadar je uspješno poslan u Frigate+"
+      "submittedFrigatePlus": "Kadar je uspješno poslan u Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Neuspješno slanje kadra u Frigate+"
+      "submitFrigatePlusFailed": "Neuspješno slanje kadra u Plus"
     }
   }
 }

@@ -3,7 +3,7 @@
   "noPreviewFoundFor": "No se encontró vista previa para {{cameraName}}",
   "submitFrigatePlus": {
     "submit": "Enviar",
-    "title": "¿Enviar este fotograma a Frigate+?",
+    "title": "¿Enviar este fotograma a Plus?",
     "previewError": "No se pudo cargar la vista previa de la instantánea. Es posible que la grabación no esté disponible en este momento."
   },
   "streamOffline": {
@@ -32,10 +32,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Fotograma enviado correctamente a Frigate+"
+      "submittedFrigatePlus": "Fotograma enviado correctamente a Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Error al enviar el fotograma a Frigate+",
+      "submitFrigatePlusFailed": "Error al enviar el fotograma a Plus",
       "playRecordingsFailed": "Falló al reproducir grabaciones(error{{code}}:{{message}})"
     }
   },

@@ -1,16 +1,16 @@
 {
   "documentTitle": {
     "logs": {
-      "frigate": "Frigate Günlükleri - Frigate",
-      "go2rtc": "Go2RTC Günlükleri - Frigate",
-      "nginx": "Nginx Günlükleri - Frigate",
-      "websocket": "Mesaj Günlükleri - Frigate"
+      "frigate": "CameraAI Günlükleri - CameraAI",
+      "go2rtc": "Go2RTC Günlükleri - CameraAI",
+      "nginx": "Nginx Günlükleri - CameraAI",
+      "websocket": "Mesaj Günlükleri - CameraAI"
     },
-    "general": "Genel İstatistikler - Frigate",
-    "storage": "Depolama İstatistikleri - Frigate",
-    "cameras": "Kamera İstatistikleri - Frigate",
-    "enrichments": "Zenginleştirme İstatistikleri - Frigate",
-    "health": "Sağlık - Frigate"
+    "general": "Genel İstatistikler - CameraAI",
+    "storage": "Depolama İstatistikleri - CameraAI",
+    "cameras": "Kamera İstatistikleri - CameraAI",
+    "enrichments": "Zenginleştirme İstatistikleri - CameraAI",
+    "health": "Sağlık - CameraAI"
   },
   "metrics": "Sistem metrikleri",
   "general": {
@@ -78,13 +78,13 @@
     "recordings": {
       "title": "Kayıtlar",
       "earliestRecording": "Mevcut en erken kayıt:",
-      "tips": "Bu değer Frigate veritabanındaki kayıtların kullandığı toplam depolama alanını ifade eder. Frigate, diskinizdeki tüm dosyaların alan kullanımını takip etmez."
+      "tips": "Bu değer CameraAI veritabanındaki kayıtların kullandığı toplam depolama alanını ifade eder. CameraAI, diskinizdeki tüm dosyaların alan kullanımını takip etmez."
     },
     "cameraStorage": {
       "title": "Kamera Depolaması",
       "camera": "Kamera",
       "unused": {
-        "tips": "Eğer sürücünüzde Frigate'in kayıtları dışında dosyalar varsa bu değer boş alanı doğru olarak göstermeyebilir. Frigate kendi kayıtları dışındaki depolama kullanımını takip etmez.",
+        "tips": "Eğer sürücünüzde CameraAI'in kayıtları dışında dosyalar varsa bu değer boş alanı doğru olarak göstermeyebilir. CameraAI kendi kayıtları dışındaki depolama kullanımını takip etmez.",
         "title": "Kullanılmayan"
       },
       "percentageOfTotalUsed": "Yüzde",
@@ -281,7 +281,7 @@
     "title": "Sağlık",
     "notices": {
       "title": "Bilgilendirmeler",
-      "empty": "Frigate kurulumunuz sağlıklı",
+      "empty": "CameraAI kurulumunuz sağlıklı",
       "openSettings": "Ayarları aç",
       "openLink": "Bağlantıyı aç",
       "noMatches": "Filtreye uygun bilgilendirme yok",
@@ -299,11 +299,11 @@
         "shm_too_low": "/dev/shm tahsisi ({{total}} MB) en az {{min}} MB olacak şekilde artırılmalı",
         "failed_login_one": "{{user}} kullanıcısı için başarısız oturum açma girişimi",
         "failed_login_other": "{{user}} kullanıcısı için başarısız oturum açma girişimleri",
-        "update_available": "Frigate {{version}} sürümü çıkmış",
+        "update_available": "Kaynak projenin {{version}} sürümü çıktı",
         "ffmpeg_high_cpu": "FFmpeg CPU kullanımı yüksek (ortalama %{{cpu}})",
         "detect_high_cpu": "Algılama CPU kullanımı yüksek (ortalama %{{cpu}})",
-        "object_processing_behind": "Takipli nesneler eş zamanlı işlenemediği için kamera kareleri atlandı. CPU kullanımını kontrol edin. Konteyner ya da sanal makine (VM) üzerindeki CPU limitleri veya sabitlemeleri (pinning) de Frigate'e çok az CPU bırakıyor olabilir",
-        "analytics_prompt": "Geliştiricilerin Frigate'i iyileştirmesine yardımcı olmak için anonim kullanım istatistiklerini paylaşmayı düşünebilirsiniz"
+        "object_processing_behind": "Takipli nesneler eş zamanlı işlenemediği için kamera kareleri atlandı. CPU kullanımını kontrol edin. Konteyner ya da sanal makine (VM) üzerindeki CPU limitleri veya sabitlemeleri (pinning) de CameraAI'e çok az CPU bırakıyor olabilir",
+        "analytics_prompt": "Anonim kullanım istatistiklerini kaynak projenin geliştiricileriyle paylaşabilirsiniz"
       },
       "streamPrefix": "{{index}}. yayın: {{message}}",
       "streamPrefixRestream": "{{index}}. Yayın (go2rtc üzerinden): {{message}}",
@@ -342,7 +342,7 @@
       "nothingConfigured": "Hiçbir şey yapılandırılmamış",
       "allCameras": "Tüm kameralar",
       "probeUnavailable": "Donanım tespiti kullanılamıyor",
-      "justStarted": "Frigate başladı",
+      "justStarted": "CameraAI başladı",
       "deviceNotFound": "{{devices}} bu sistemde bulunamadı",
       "detectorNotRunning": "Algılayıcı işlemi çalışmıyor",
       "inferenceVerySlow": "Çıkarım çok yavaş ({{speed}} ms)",

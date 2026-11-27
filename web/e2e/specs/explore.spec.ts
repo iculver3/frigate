@@ -281,7 +281,7 @@ test.describe("Explore — mobile @high @mobile", () => {
 // The detail dialog's previous/next arrows only render on desktop.
 // ---------------------------------------------------------------------------
 
-test.describe("Explore — Frigate+ submission (desktop) @high", () => {
+test.describe("Explore — Plus submission (desktop) @high", () => {
   test.skip(
     ({ frigateApp }) => frigateApp.isMobile,
     "Detail dialog navigation arrows are desktop-only",

@@ -17,9 +17,9 @@
     "aria": "Vyberte udalosti",
     "noFoundForTimePeriod": "Pre toto časové obdobie sa nenašli žiadne udalosti."
   },
-  "documentTitle": "Recenzia - Frikgate",
+  "documentTitle": "Recenzia - CameraAI",
   "recordings": {
-    "documentTitle": "Nahrávky - Frigate"
+    "documentTitle": "Nahrávky - CameraAI"
   },
   "calendarFilter": {
     "last24Hours": "Posledných 24 hodín"

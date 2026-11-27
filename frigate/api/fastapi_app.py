@@ -99,6 +99,7 @@ def create_fastapi_app(
 
     logger.info("Starting FastAPI app")
     app = FastAPI(
+        title="CameraAI",
         debug=False,
         lifespan=lifespan,
         swagger_ui_parameters={"apisSorter": "alpha", "operationsSorter": "alpha"},

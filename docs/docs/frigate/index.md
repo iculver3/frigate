@@ -4,7 +4,11 @@ title: Introduction
 slug: /
 ---
 
-A complete and local NVR designed for Home Assistant with AI object detection. Uses OpenCV and Tensorflow to perform realtime object detection locally for IP cameras.
+Welcome to the **CameraAI+ documentation** for the CameraAI NVR. Use this guide to set up cameras, configure detection, review recordings, and troubleshoot your installation.
+
+This is an independent adaptation of the [upstream documentation](https://docs.frigate.video/). Commands and integration identifiers retain their upstream names so you can copy them as written. **Plus** refers to the external model-training service, not a subscription to this guide.
+
+CameraAI+ is a local NVR designed for Home Assistant with AI object detection. Uses OpenCV and Tensorflow to perform realtime object detection locally for IP cameras.
 
 Use of a [Recommended Detector](/frigate/hardware#detectors) is optional, but strongly recommended. CPU detection should only be used for testing purposes.
 
