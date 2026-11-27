@@ -1342,6 +1342,62 @@
       "description": "This is an override, to target a specific device. See https://onnxruntime.ai/docs/execution-providers/ for more information"
     }
   },
+  "fall_detection": {
+    "label": "Person activity analysis",
+    "description": "Local advisory fall and slip analysis. Camera sampling and delivery settings can be overridden per camera.",
+    "enabled": {
+      "label": "Enable activity analysis",
+      "description": "Analyze confirmed person tracks on fixed cameras for possible falls and slips."
+    },
+    "shadow_mode": {
+      "label": "Shadow mode",
+      "description": "Log incident transitions locally without storing or broadcasting them."
+    },
+    "sample_fps": {
+      "label": "Maximum samples per second",
+      "description": "Upper bound per person, without changing the camera detect frame rate."
+    },
+    "min_area": {
+      "label": "Minimum person area",
+      "description": "Skip person boxes smaller than this area in detect-stream pixels."
+    },
+    "required_zones": {
+      "label": "Required zones",
+      "description": "Analyze a person only while in at least one of these zones. Empty means all zones."
+    },
+    "max_lag_s": {
+      "label": "Maximum live frame lag",
+      "description": "Discard samples older than this many seconds, including inference time."
+    },
+    "pose_model_path": {
+      "label": "Local pose model",
+      "description": "Path to the checksum-verified local pose model. No model is downloaded."
+    },
+    "slip_manifest_path": {
+      "label": "Local slip classifier manifest",
+      "description": "Path to the approved local slip model manifest. Without one, slip classification is unavailable."
+    },
+    "device": {
+      "label": "Inference device",
+      "description": "Device requested for the local activity models."
+    },
+    "min_confidence": {
+      "label": "Minimum joint confidence",
+      "description": "Ignore pose joints below this confidence threshold."
+    },
+    "max_gap_s": {
+      "label": "Maximum observation gap",
+      "description": "Reset evidence after this many seconds between usable observations."
+    },
+    "history_s": {
+      "label": "History duration",
+      "description": "Maximum duration of the pose history used by the activity engine."
+    },
+    "cooldown_s": {
+      "label": "Incident cooldown",
+      "description": "Minimum cooldown in seconds between incidents for the same action."
+    }
+  },
   "lpr": {
     "label": "License Plate Recognition",
     "description": "License plate recognition settings including detection thresholds, formatting, and known plates.",

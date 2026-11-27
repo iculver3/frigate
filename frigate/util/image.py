@@ -1098,7 +1098,8 @@ class SharedMemoryFrameManager(FrameManager):
 
         return np.ndarray((len(buf) // 8,), dtype=np.float64, buffer=buf)
 
-    def _holds(self, name: str, frame_time: float) -> bool:
+    def frame_is_current(self, name: str, frame_time: float) -> bool:
+        """Check the frame ring ledger after copying pixels from a mapped slot."""
         camera, _, index = name.rpartition("_frame")
         times = self.frame_times(camera)
         return (
@@ -1126,13 +1127,13 @@ class SharedMemoryFrameManager(FrameManager):
             The frame, or None when the slot is missing, the wrong size, or holds
             a different frame than frame_time
         """
-        if frame_time is not None and not self._holds(name, frame_time):
+        if frame_time is not None and not self.frame_is_current(name, frame_time):
             # a ledger left over from a same-size recreate of the camera looks
             # the same as a lapped slot, so reopen it by name once
             camera = name.rpartition("_frame")[0]
             self.close(f"{camera}_frame_times")
 
-            if not self._holds(name, frame_time):
+            if not self.frame_is_current(name, frame_time):
                 logger.debug("%s no longer holds the frame from %s", name, frame_time)
                 return None
 

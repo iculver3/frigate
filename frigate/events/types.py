@@ -5,6 +5,7 @@ from enum import Enum
 
 class EventTypeEnum(str, Enum):
     api = "api"
+    activity = "activity"
     tracked_object = "tracked_object"
 
 

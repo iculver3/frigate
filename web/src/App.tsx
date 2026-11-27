@@ -1,5 +1,5 @@
 import Providers from "@/context/providers";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Wrapper from "@/components/Wrapper";
 import Sidebar from "@/components/navigation/Sidebar";
 import CommandMenu from "@/components/menu/CommandMenu";
@@ -35,6 +35,7 @@ const Chat = lazy(() => import("@/pages/Chat"));
 const Logs = lazy(() => import("@/pages/Logs"));
 const AccessDenied = lazy(() => import("@/pages/AccessDenied"));
 const Replay = lazy(() => import("@/pages/Replay"));
+const ActivityAnalysis = lazy(() => import("@/pages/ActivityAnalysis"));
 const SetupWizard = lazy(() => import("@/pages/SetupWizard"));
 
 function App() {
@@ -54,6 +55,7 @@ function App() {
 }
 
 function DefaultAppView() {
+  const { pathname } = useLocation();
   const { data: config } = useSWR<FrigateConfig>("config", {
     revalidateOnFocus: false,
   });
@@ -93,7 +95,7 @@ function DefaultAppView() {
   }
 
   // Show setup wizard for first-time users
-  if (showWizard) {
+  if (showWizard && pathname !== "/activity-analysis") {
     return (
       <div className="size-full overflow-hidden">
         <LazyPage
@@ -146,6 +148,7 @@ function DefaultAppView() {
               <Route path="/chat" element={<Chat />} />
               <Route path="/playground" element={<UIPlayground />} />{" "}
               <Route path="/replay" element={<Replay />} />{" "}
+              <Route path="/activity-analysis" element={<ActivityAnalysis />} />
             </Route>
             <Route path="/unauthorized" element={<AccessDenied />} />
             <Route path="*" element={<Redirect to="/" />} />

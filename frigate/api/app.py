@@ -1254,6 +1254,12 @@ def config_set(request: Request, body: AppConfigSetBody):
                             publish_camera_section_updates(
                                 request.app, config, CameraConfigUpdateEnum.birdseye
                             )
+                        elif body.update_topic == "config/fall_detection":
+                            publish_camera_section_updates(
+                                request.app,
+                                config,
+                                CameraConfigUpdateEnum.fall_detection,
+                            )
 
             return JSONResponse(
                 content=(

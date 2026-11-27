@@ -56,6 +56,7 @@ from frigate.embeddings import EmbeddingProcess, EmbeddingsContext
 from frigate.events.audio import AudioProcessor
 from frigate.events.cleanup import EventCleanup
 from frigate.events.maintainer import EventProcessor
+from frigate.jobs.activity_runtime import create_clip_analyzer
 from frigate.jobs.export import reap_stale_exports
 from frigate.jobs.motion_search import stop_all_motion_search_jobs
 from frigate.log import _stop_logging
@@ -738,6 +739,12 @@ class FrigateApp:
                     self.profile_manager,
                     config_holder=self.config_holder,
                     notice_registry=self.notice_registry,
+                    clip_analyzer=create_clip_analyzer(
+                        lambda: self.config,
+                        lambda: self.stop_event.is_set()
+                        or any(d.detection_start.value for d in self.detectors.values())
+                        or any(not q.empty() for q in self.detection_queues.values()),
+                    ),
                 ),
                 host="127.0.0.1",
                 port=5001,

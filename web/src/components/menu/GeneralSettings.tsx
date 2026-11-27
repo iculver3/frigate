@@ -89,7 +89,11 @@ export default function GeneralSettings({
   className,
   large,
 }: GeneralSettingsProps) {
-  const { t } = useTranslation(["common", "views/settings"]);
+  const { t } = useTranslation([
+    "common",
+    "views/settings",
+    "views/activityAnalysis",
+  ]);
   const { getLocaleDocUrl } = useDocDomain();
   const { data: profile } = useSWR("profile");
   const { data: config } = useSWR<FrigateConfig>("config");
@@ -489,6 +493,24 @@ export default function GeneralSettings({
               </Link>
               {isAdmin && (
                 <>
+                  {config?.auth?.enabled &&
+                    profile?.username &&
+                    profile.username !== "anonymous" && (
+                      <Link to="/activity-analysis">
+                        <MenuItem
+                          className={
+                            isDesktop
+                              ? "cursor-pointer"
+                              : "flex w-full items-center p-2 text-sm"
+                          }
+                        >
+                          <LuActivity className="mr-2 size-4" />
+                          <span>
+                            {t("title", { ns: "views/activityAnalysis" })}
+                          </span>
+                        </MenuItem>
+                      </Link>
+                    )}
                   <Link to="/config">
                     <MenuItem
                       className={

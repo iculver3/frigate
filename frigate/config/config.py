@@ -73,6 +73,7 @@ from .classification import (
     SemanticSearchModelEnum,
 )
 from .database import DatabaseConfig
+from .fall_detection import CameraFallDetectionConfig, FallDetectionConfig
 from .logger import LoggerConfig
 from .mqtt import MqttConfig
 from .network import NetworkingConfig
@@ -705,6 +706,11 @@ class FrigateConfig(FrigateBaseModel):
         title="Face recognition",
         description="Settings for face detection and recognition for all cameras; can be overridden per-camera.",
     )
+    fall_detection: FallDetectionConfig = Field(
+        default_factory=FallDetectionConfig,
+        title="Person activity analysis",
+        description="Local advisory fall and slip analysis. Camera sampling and delivery settings can be overridden per camera.",
+    )
     lpr: LicensePlateRecognitionConfig = Field(
         default_factory=LicensePlateRecognitionConfig,
         title="License Plate Recognition",
@@ -1109,6 +1115,7 @@ class FrigateConfig(FrigateBaseModel):
                 "audio_transcription": ...,
                 "birdseye": ...,
                 "face_recognition": ...,
+                "fall_detection": ...,
                 "lpr": ...,
                 "record": ...,
                 "snapshots": ...,
@@ -1132,6 +1139,7 @@ class FrigateConfig(FrigateBaseModel):
             # only populate some fields down to the camera level for specific keys
             allowed_fields_map = {
                 "face_recognition": ["enabled", "min_area"],
+                "fall_detection": list(CameraFallDetectionConfig.model_fields),
                 "lpr": ["enabled", "expire_time", "min_area", "enhancement"],
                 "audio_transcription": ["enabled", "live_enabled"],
                 # transcode is camera-level only
@@ -1152,6 +1160,14 @@ class FrigateConfig(FrigateBaseModel):
             camera_config: CameraConfig = CameraConfig.model_validate(
                 {"name": name, **merged_config}
             )
+            if camera_config.fall_detection.enabled:
+                unknown = set(camera_config.fall_detection.required_zones) - set(
+                    camera_config.zones
+                )
+                if unknown:
+                    raise ValueError(
+                        f"Camera {name} has undefined fall_detection zones: {sorted(unknown)}"
+                    )
 
             camera_model = self._resolve_camera_model(name, camera_config.detect.scene)
             self._camera_models[name] = camera_model

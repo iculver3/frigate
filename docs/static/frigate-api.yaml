@@ -10,6 +10,132 @@ servers:
   - url: https://demo.frigate.video/api
   - url: http://localhost:5001/api
 paths:
+  /activity-analysis/jobs:
+    post:
+      tags:
+        - Activity analysis
+      summary: Submit Clip
+      description: |-
+        **Access:** Admin role required.
+
+        Submit one MP4/H.264 clip (250 MiB, 10 min, 1080p, 60 FPS maximum). Requires built-in authentication; anonymous internal-port admins cannot submit.
+      operationId: submit_clip_activity_analysis_jobs_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                clip:
+                  type: string
+                  format: binary
+              type: object
+              required:
+                - clip
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClipJobAccepted'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+  /activity-analysis/jobs/{job_id}:
+    get:
+      tags:
+        - Activity analysis
+      summary: Poll Clip
+      description: |-
+        **Access:** Admin role required.
+
+        Return analysis progress, per-class assessments, coverage, and clip-relative incidents.
+      operationId: poll_clip_activity_analysis_jobs__job_id__get
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Job Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClipJobResult'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+    delete:
+      tags:
+        - Activity analysis
+      summary: Delete Clip
+      description: |-
+        **Access:** Admin role required.
+
+        Purge the raw upload and result; stop the worker if still active.
+      operationId: delete_clip_activity_analysis_jobs__job_id__delete
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Job Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+  /activity-analysis/jobs/{job_id}/cancel:
+    post:
+      tags:
+        - Activity analysis
+      summary: Cancel Clip
+      description: |-
+        **Access:** Admin role required.
+
+        Request cancellation. Poll until the worker has released the media.
+      operationId: cancel_clip_activity_analysis_jobs__job_id__cancel_post
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Job Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClipJobResult'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
   /analytics/preview:
     get:
       tags:
@@ -7818,6 +7944,73 @@ paths:
       x-required-role: admin
 components:
   schemas:
+    ActivityIncident:
+      properties:
+        incident_id:
+          type: string
+          title: Incident Id
+        source_kind:
+          type: string
+          enum:
+            - live
+            - upload
+          title: Source Kind
+        source_id:
+          type: string
+          title: Source Id
+        track_id:
+          type: string
+          title: Track Id
+        action:
+          type: string
+          enum:
+            - possible_fall
+            - possible_slip
+          title: Action
+        onset_s:
+          type: number
+          title: Onset S
+        decision_s:
+          type: number
+          title: Decision S
+        status:
+          type: string
+          enum:
+            - active
+            - recovered
+            - ended_unobserved
+          title: Status
+        evidence_score:
+          type: number
+          title: Evidence Score
+        model_version:
+          type: string
+          title: Model Version
+        end_s:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: End S
+        schema_version:
+          type: integer
+          const: 1
+          title: Schema Version
+          default: 1
+      type: object
+      required:
+        - incident_id
+        - source_kind
+        - source_id
+        - track_id
+        - action
+        - onset_s
+        - decision_s
+        - status
+        - evidence_score
+        - model_version
+      title: ActivityIncident
+      description: Wire fields for a single action; updates retain the same 
+        incident ID.
     AppConfigSetBody:
       properties:
         requires_restart:
@@ -7901,6 +8094,51 @@ components:
       required:
         - role
       title: AppPutRoleBody
+    Assessment:
+      properties:
+        action:
+          type: string
+          enum:
+            - possible_fall
+            - possible_slip
+          title: Action
+        verdict:
+          type: string
+          enum:
+            - positive
+            - negative
+            - insufficient_evidence
+            - unavailable
+            - unvalidated
+          title: Verdict
+        model_version:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Version
+        evidence_score:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: Evidence Score
+        onset_s:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: Onset S
+        recovery_s:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: Recovery S
+      type: object
+      required:
+        - action
+        - verdict
+        - model_version
+      title: Assessment
+      description: Independent verdict for one action; evidence scores are not 
+        probabilities.
     AudioTranscriptionBody:
       properties:
         event_id:
@@ -8194,6 +8432,147 @@ components:
         - role
       title: ChatMessage
       description: A single message in a chat conversation.
+    ClipJobAccepted:
+      properties:
+        id:
+          type: string
+          title: Id
+        status:
+          type: string
+          const: queued
+          title: Status
+          default: queued
+      type: object
+      required:
+        - id
+      title: ClipJobAccepted
+      description: Body of a successful HTTP 202 clip submission.
+    ClipJobResult:
+      properties:
+        id:
+          type: string
+          title: Id
+        status:
+          type: string
+          enum:
+            - queued
+            - running
+            - success
+            - failed
+            - cancelled
+          title: Status
+        progress_percent:
+          type: number
+          title: Progress Percent
+        classifiers:
+          items:
+            $ref: '#/components/schemas/Assessment'
+          type: array
+          title: Classifiers
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+        incidents:
+          items:
+            $ref: '#/components/schemas/ActivityIncident'
+          type: array
+          title: Incidents
+        error_code:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Error Code
+        objects:
+          $ref: '#/components/schemas/ClipObjectResults'
+        schema_version:
+          type: integer
+          const: 1
+          title: Schema Version
+          default: 1
+      type: object
+      required:
+        - id
+        - status
+        - progress_percent
+        - classifiers
+        - coverage
+        - incidents
+      title: ClipJobResult
+      description: |-
+        Poll response, JSON-serializable via dataclasses.asdict.
+
+        Classifier summaries are independent over the job's observed tracks. Use
+        insufficient_evidence for inadequate coverage, not negative. Progress is
+        analysis progress, not upload progress. Incident times are clip-relative.
+    ClipObjectResults:
+      properties:
+        detector_ran:
+          type: boolean
+          title: Detector Ran
+          default: false
+        sampled_frames:
+          type: integer
+          title: Sampled Frames
+          default: 0
+        labels:
+          items:
+            $ref: '#/components/schemas/ClipObjectSummary'
+          type: array
+          title: Labels
+          default: []
+        truncated:
+          type: boolean
+          title: Truncated
+          default: false
+      type: object
+      title: ClipObjectResults
+      description: A detector that did not run must not be mistaken for an empty
+        scene.
+    ClipObjectSummary:
+      properties:
+        label:
+          type: string
+          title: Label
+        detections:
+          type: integer
+          title: Detections
+        max_confidence:
+          type: number
+          title: Max Confidence
+        first_s:
+          type: number
+          title: First S
+        last_s:
+          type: number
+          title: Last S
+      type: object
+      required:
+        - label
+        - detections
+        - max_confidence
+        - first_s
+        - last_s
+      title: ClipObjectSummary
+      description: Detections of one label across sampled frames, not unique 
+        object counts.
+    Coverage:
+      properties:
+        seen:
+          type: integer
+          title: Seen
+        analyzed:
+          type: integer
+          title: Analyzed
+        dropped:
+          type: integer
+          title: Dropped
+      type: object
+      required:
+        - seen
+        - analyzed
+        - dropped
+      title: Coverage
+      description: Counts of eligible person samples; dropped samples never 
+        imply a negative.
     DayReview:
       properties:
         day:

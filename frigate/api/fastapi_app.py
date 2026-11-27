@@ -14,6 +14,7 @@ from starlette_context import middleware, plugins
 from starlette_context.plugins import Plugin
 
 from frigate.api import (
+    activity_analysis,
     analytics,
     auth,
     camera,
@@ -44,6 +45,7 @@ from frigate.config.profile_manager import ProfileManager
 from frigate.debug_replay import DebugReplayManager, debug_replay_auto_stop_watchdog
 from frigate.embeddings import EmbeddingsContext
 from frigate.genai import GenAIClientManager
+from frigate.jobs.activity_clip import ClipAnalyzer
 from frigate.notices.registry import NoticeRegistry
 from frigate.ptz.onvif import OnvifController
 from frigate.stats.emitter import StatsEmitter
@@ -82,6 +84,7 @@ def create_fastapi_app(
     enforce_default_admin: bool = True,
     config_holder: ConfigHolder | None = None,
     notice_registry: NoticeRegistry | None = None,
+    clip_analyzer: ClipAnalyzer | None = None,
 ):
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -91,7 +94,8 @@ def create_fastapi_app(
                 replay_manager, frigate_config, config_publisher
             )
         )
-        yield
+        async with activity_analysis.job_lifespan(app, clip_analyzer):
+            yield
 
     logger.info("Starting FastAPI app")
     app = FastAPI(
@@ -144,6 +148,7 @@ def create_fastapi_app(
 
     # Routes
     # Order of include_router matters: https://fastapi.tiangolo.com/tutorial/path-params/#order-matters
+    app.include_router(activity_analysis.router)
     app.include_router(analytics.router)
     app.include_router(auth.router)
     app.include_router(camera.router)

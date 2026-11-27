@@ -1,0 +1,15 @@
+{
+  "name": "RTMO-s",
+  "upstream": "https://github.com/open-mmlab/mmpose/tree/main/projects/rtmo",
+  "export": "Xenova/RTMO-s",
+  "revision": "d8c526187f341d287753831c9c8b1ecc4855bba1",
+  "artifact": "https://huggingface.co/Xenova/RTMO-s/resolve/d8c526187f341d287753831c9c8b1ecc4855bba1/onnx/model.onnx",
+  "license": "Apache-2.0",
+  "license_source": "https://huggingface.co/Xenova/RTMO-s/blob/d8c526187f341d287753831c9c8b1ecc4855bba1/README.md",
+  "size_bytes": 39636400,
+  "sha256": "1cd6a3517658903233e9ccb78666554862f57f0944b6886e2048093594aef4e7",
+  "input": "input: float32 NCHW RGB 0..255. Frigate preserves crop aspect ratio with bilinear resize and right/bottom 114 padding to 640x640.",
+  "output": "dets [1,N,5] XYXY+score, keypoints [1,N,17,3] COCO-17 XY+score, model-input pixels",
+  "distribution": "Operator-supplied local artifact; no weights bundled or automatically downloaded.",
+  "fall_validation": "unvalidated"
+}

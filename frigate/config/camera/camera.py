@@ -28,6 +28,7 @@ from ..classification import (
     CameraLicensePlateRecognitionConfig,
     CameraSemanticSearchConfig,
 )
+from ..fall_detection import CameraFallDetectionConfig
 from .audio import AudioConfig
 from .birdseye import BirdseyeCameraConfig
 from .detect import DetectConfig
@@ -102,6 +103,11 @@ class CameraConfig(FrigateBaseModel):
         default_factory=CameraFaceRecognitionConfig,
         title="Face recognition",
         description="Settings for face detection and recognition for this camera.",
+    )
+    fall_detection: CameraFallDetectionConfig = Field(
+        default_factory=CameraFallDetectionConfig,
+        title="Person activity analysis",
+        description="Optional advisory fall and slip analysis for this camera.",
     )
     ffmpeg: CameraFfmpegConfig = Field(
         title="Streams (FFmpeg)",

@@ -8,6 +8,7 @@ from frigate.comms.events_updater import EventEndPublisher, EventUpdateSubscribe
 from frigate.config import FrigateConfig
 from frigate.config.classification import ObjectClassificationType
 from frigate.const import REPLAY_CAMERA_PREFIX
+from frigate.events.activity import merge_activity
 from frigate.events.types import EventStateEnum, EventTypeEnum
 from frigate.models import Event
 from frigate.util.builtin import to_relative_box
@@ -42,6 +43,8 @@ def should_update_db(prev_event: dict[str, Any], current_event: dict[str, Any]) 
             or prev_event["recognized_license_plate"]
             != current_event["recognized_license_plate"]
             or prev_event["path_data"] != current_event["path_data"]
+            or prev_event.get("activity_incidents")
+            != current_event.get("activity_incidents")
         ):
             return True
     return False
@@ -52,6 +55,9 @@ def should_update_state(
 ) -> bool:
     """If current event should update state, but not necessarily update the db."""
     if prev_event["stationary"] != current_event["stationary"]:
+        return True
+
+    if prev_event.get("activity_incidents") != current_event.get("activity_incidents"):
         return True
 
     if prev_event["attributes"] != current_event["attributes"]:
@@ -82,12 +88,39 @@ class EventProcessor(threading.Thread):
         self.event_receiver = EventUpdateSubscriber()
         self.event_end_publisher = EventEndPublisher()
 
-    def run(self) -> None:
-        # set an end_time on events without an end_time on startup
+    @staticmethod
+    def close_interrupted_events() -> None:
+        """Close open events from the previous run without claiming recovery."""
+        open_activity = Event.select(Event.id, Event.camera, Event.data).where(
+            Event.end_time.is_null(True)
+            & (Event.label == "person")
+            & Event.data["activity_incidents"].is_null(False)
+        )
+        for row in open_activity.dicts().iterator():
+            summaries = row["data"]["activity_incidents"]
+            if not isinstance(summaries, list):
+                continue
+            updated = [
+                {**i, "status": "ended_unobserved", "end_s": None}
+                if isinstance(i, dict)
+                and i.get("source_kind") == "live"
+                and i.get("source_id") == row["camera"]
+                and i.get("track_id") == row["id"]
+                and i.get("status") == "active"
+                else i
+                for i in summaries
+            ]
+            if updated != summaries:
+                Event.update(
+                    data=Event.data.update({"activity_incidents": updated})
+                ).where(Event.id == row["id"]).execute()
+        # Keep the existing end-time policy for all events interrupted by restart.
         Event.update(end_time=Event.start_time + 30).where(
             Event.end_time == None
         ).execute()
 
+    def run(self) -> None:
+        self.close_interrupted_events()
         while not self.stop_event.is_set():
             update = self.event_receiver.check_for_update(timeout=1)
 
@@ -133,10 +166,35 @@ class EventProcessor(threading.Thread):
                 )
 
                 self.handle_external_detection(event_type, event_data)
+            elif source_type == EventTypeEnum.activity:
+                self.update_finished_activity(camera, event_data)
 
         self.event_receiver.stop()
         self.event_end_publisher.stop()
         logger.info("Exiting event processor...")
+
+    @staticmethod
+    def update_finished_activity(camera: str, payload: dict[str, Any]) -> None:
+        """Merge late metadata, without creating media or resurrecting a deleted event."""
+        owner = (
+            (Event.id == payload["id"])
+            & (Event.camera == camera)
+            & (Event.label == "person")
+            & Event.end_time.is_null(False)
+        )
+        event = Event.select(Event.data).where(owner).dicts().first()
+        if event is None:
+            return
+        summaries = merge_activity(
+            event["data"].get("activity_incidents", []),
+            payload["incident"],
+            camera,
+            payload["id"],
+        )
+        if summaries is not None:
+            Event.update(
+                data=Event.data.update({"activity_incidents": summaries})
+            ).where(owner).execute()
 
     def handle_object_detection(
         self,
@@ -250,6 +308,14 @@ class EventProcessor(threading.Thread):
                     "path_data": event_data.get("path_data"),
                 },
             }
+
+            if (
+                isinstance(event_data.get("activity_incidents"), list)
+                and event_data["activity_incidents"]
+            ):
+                event[Event.data]["activity_incidents"] = event_data[
+                    "activity_incidents"
+                ]
 
             # only overwrite the sub_label in the database if it's set
             if event_data.get("sub_label") is not None:

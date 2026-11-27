@@ -39,6 +39,7 @@ from frigate.const import (
     UPDATE_CAMERA_ACTIVITY,
     UPSERT_REVIEW_SEGMENT,
 )
+from frigate.events.activity import merge_activity
 from frigate.events.types import EventStateEnum, EventTypeEnum
 from frigate.models import Event, ReviewSegment, Timeline
 from frigate.output.birdseye import get_canvas_shape
@@ -549,6 +550,49 @@ class TrackedObjectProcessor(threading.Thread):
             event.data = data
             event.save()
 
+    def update_activity(self, payload: dict[str, Any]) -> None:
+        """Attach activity to a person without changing their identity or retention."""
+        camera, event_id, incident = (
+            payload["camera"],
+            payload["id"],
+            payload["incident"],
+        )
+        state = self.camera_states.get(camera)
+        obj = state.tracked_objects.get(event_id) if state else None
+        if state is None or obj is None or obj.obj_data.get("end_time") is not None:
+            # Ordered behind the object's end message on the same publisher.
+            # Never send another ordinary update after end: it would reopen state.
+            self.event_sender.publish(
+                (
+                    EventTypeEnum.activity,
+                    EventStateEnum.update,
+                    camera,
+                    "",
+                    payload,
+                    None,
+                )
+            )
+            return
+        if obj.obj_data["label"] != "person" or obj.false_positive:
+            return
+        summaries = merge_activity(
+            obj.obj_data.get("activity_incidents", []), incident, camera, event_id
+        )
+        if summaries is not None:
+            obj.obj_data["activity_incidents"] = summaries
+            # No need to wait for a better thumbnail. Media eligibility and
+            # review severity are left exactly as the tracker computed them.
+            self.event_sender.publish(
+                (
+                    EventTypeEnum.tracked_object,
+                    EventStateEnum.update,
+                    camera,
+                    state.previous_frame_id or "",
+                    obj.to_dict(),
+                    state.current_frame_time,
+                )
+            )
+
     def save_lpr_snapshot(self, payload: tuple) -> None:
         # save the snapshot image
         (frame, event_id, camera) = payload
@@ -831,6 +875,8 @@ class TrackedObjectProcessor(threading.Thread):
                     self.create_manual_event(payload)
                 elif topic.endswith(EventMetadataTypeEnum.manual_event_end.value):
                     self.end_manual_event(payload)
+                elif topic.endswith(EventMetadataTypeEnum.activity.value):
+                    self.update_activity(payload)
 
             try:
                 (
