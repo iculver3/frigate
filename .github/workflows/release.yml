@@ -7,7 +7,7 @@ on:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
 
     steps:
       - uses: actions/checkout@v7

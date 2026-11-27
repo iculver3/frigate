@@ -19,7 +19,7 @@ env:
 
 jobs:
   amd64_build:
-    runs-on: ubuntu-22.04
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     name: AMD64 Build
     steps:
       - name: Check out code
@@ -43,7 +43,7 @@ jobs:
           cache-from: type=registry,ref=${{ steps.setup.outputs.cache-name }}-amd64
           cache-to: type=registry,ref=${{ steps.setup.outputs.cache-name }}-amd64,mode=max
   smoke_test:
-    runs-on: ubuntu-22.04
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     name: AMD64 Smoke Test
     needs:
       - amd64_build
@@ -422,7 +422,7 @@ jobs:
         if: always()
         run: docker rm -f frigate || true
   arm64_build:
-    runs-on: ubuntu-22.04-arm
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     permissions:
       contents: read
       packages: write
@@ -470,7 +470,7 @@ jobs:
             *.cache-from=type=registry,ref=${{ steps.setup.outputs.cache-name }}-arm64
             *.cache-to=type=registry,ref=${{ steps.setup.outputs.cache-name }}-arm64,mode=max
   jetson_jp6_build:
-    runs-on: ubuntu-22.04-arm
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     permissions:
       contents: read
       packages: write
@@ -512,7 +512,7 @@ jobs:
           push-to-registry: true
           create-storage-record: false
   amd64_extra_builds:
-    runs-on: ubuntu-22.04
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     permissions:
       contents: read
       packages: write
@@ -574,7 +574,7 @@ jobs:
           push-to-registry: true
           create-storage-record: false
   arm64_extra_builds:
-    runs-on: ubuntu-22.04-arm
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     permissions:
       contents: read
       packages: write
@@ -612,7 +612,7 @@ jobs:
           push-to-registry: true
           create-storage-record: false
   synaptics_build:
-    runs-on: ubuntu-22.04-arm
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     permissions:
       contents: read
       packages: write
@@ -652,7 +652,7 @@ jobs:
   # The majority of users running arm64 are rpi users, so the rpi
   # build should be the primary arm64 image
   assemble_default_build:
-    runs-on: ubuntu-22.04
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     permissions:
       contents: read
       packages: write

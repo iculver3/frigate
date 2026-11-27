@@ -10,7 +10,7 @@ permissions:
 jobs:
   check_template:
     name: Validate PR description
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     steps:
       - name: Check PR description against template
         uses: actions/github-script@v9
