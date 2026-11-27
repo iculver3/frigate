@@ -174,7 +174,7 @@ export default function FrigatePlusSettingsView(_props: SettingsPageProps) {
                   </p>
                   <div className="mt-2 flex items-center text-primary-variant">
                     <Link
-                      to={getLocaleDocUrl("plus/faq")}
+                      to={getLocaleDocUrl("configuration/snapshots/")}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline"

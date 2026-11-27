@@ -335,8 +335,8 @@ Turning a camera off is temporary and does not require a restart. The available 
 - The right-click context menu on a camera tile on the Live dashboard
 - The Camera management settings pane (status set to **Off**)
 - The mobile settings drawer on the single-camera Live view (admin users only)
-- The [MQTT topic](/integrations/mqtt#frigatecamera_nameenabledset) `frigate/<camera_name>/enabled/set` with payload `ON` or `OFF`
-- The Home Assistant integration via the [`camera.turn_on` / `camera.turn_off` actions](/integrations/home-assistant#camera-api)
+- The [MQTT topic](https://docs.frigate.video/integrations/mqtt/#frigatecamera_nameenabledset) `frigate/<camera_name>/enabled/set` with payload `ON` or `OFF`
+- The Home Assistant integration via the [`camera.turn_on` / `camera.turn_off` actions](https://docs.frigate.video/integrations/home-assistant/#camera-api)
 
 #### Disabling a camera
 
@@ -436,7 +436,7 @@ Work through the [go2rtc troubleshooting guide](/troubleshooting/go2rtc#live-vie
 
 <FaqItem id="how-do-i-get-the-best-live-view-experience-in-home-assistant" question="How do I get the best live view experience in Home Assistant?">
 
-For a full-resolution, low-latency live view in Home Assistant dashboards, use the [Advanced Camera Card](https://card.camera) with the [go2rtc live provider](https://card.camera/#/configuration/cameras/live-provider?id=go2rtc), which streams directly from CameraAI+'s bundled go2rtc. This also supports audio and [two-way talk](#two-way-talk) on capable cameras. See the [Home Assistant integration docs](/integrations/home-assistant) for setup.
+For a full-resolution, low-latency live view in Home Assistant dashboards, use the [Advanced Camera Card](https://card.camera) with the [go2rtc live provider](https://card.camera/#/configuration/cameras/live-provider?id=go2rtc), which streams directly from CameraAI+'s bundled go2rtc. This also supports audio and [two-way talk](#two-way-talk) on capable cameras. See the [Home Assistant integration docs](https://docs.frigate.video/integrations/home-assistant/) for setup.
 
 </FaqItem>
 

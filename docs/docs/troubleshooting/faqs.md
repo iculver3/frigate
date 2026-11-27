@@ -87,7 +87,7 @@ This is because CameraAI+ does not run in host mode so localhost points to the C
 
 ### How do I know if my camera is offline
 
-CameraAI+ publishes a per-role health status to [`frigate/<camera_name>/status/<role>`](/integrations/mqtt#frigatecamera_namestatusrole), where `<role>` is each enabled role on the camera (`detect`, `record`, and `audio`). The published value is one of:
+CameraAI+ publishes a per-role health status to [`frigate/<camera_name>/status/<role>`](https://docs.frigate.video/integrations/mqtt/#frigatecamera_namestatusrole), where `<role>` is each enabled role on the camera (`detect`, `record`, and `audio`). The published value is one of:
 
 - `online`: CameraAI+'s process for that role is running normally
 - `offline`: the process is down and CameraAI+ is restarting it
@@ -181,7 +181,7 @@ See [Object Filters](../configuration/object_filters.md) for more on tuning `min
 
 CameraAI+'s object detection relies on a machine learning [model](https://docs.frigate.video/frigate/glossary/#model), and the free [COCO-trained](https://cocodataset.org/#explore) models that ship with CameraAI+ can misidentify objects in scenes they weren't trained on. There are two ways to handle this, depending on whether you want to _teach_ the model or just _suppress_ the bad result.
 
-**Train or fine-tune a model with your own images.** The most durable fix is to improve the model itself. The biggest gains usually come from fine-tuning a model on images from your own cameras so it learns your specific scene. Some tools are freely available, and [Plus](https://frigate.video/plus) is a paid option that does this - models are trained on security-camera footage and can be fine-tuned on images you submit from your own setup. When CameraAI+ mislabels something, open the tracked object in Explore, select the **Snapshot** tab, and use **Submit to Plus** to send the example with the correct label (or mark it as a [false positive](https://docs.frigate.video/frigate/glossary/#false-positive)). Once you've submitted examples and [requested a model](../plus/first_model.md), the retrained model will be more accurate for your cameras. See [Submitting examples to Plus](../integrations/plus.md#submit-examples) for the full workflow.
+**Train or fine-tune a model with your own images.** The most durable fix is to improve the model itself. The biggest gains usually come from fine-tuning a model on images from your own cameras so it learns your specific scene. Some tools are freely available, and [Plus](https://frigate.video/plus) is a paid option that does this - models are trained on security-camera footage and can be fine-tuned on images you submit from your own setup. When CameraAI+ mislabels something, open the tracked object in Explore, select the **Snapshot** tab, and use **Submit to Plus** to send the example with the correct label (or mark it as a [false positive](https://docs.frigate.video/frigate/glossary/#false-positive)). Once you've submitted examples and [requested a model](https://docs.frigate.video/plus/first_model/), the retrained model will be more accurate for your cameras. See [Submitting examples to Plus](https://docs.frigate.video/integrations/plus/#submit-examples) for the full workflow.
 
 **Suppress the misidentification with filters.** You can use filters to stop a specific false positive from being tracked:
 

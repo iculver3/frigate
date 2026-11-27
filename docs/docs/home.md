@@ -20,7 +20,4 @@ Use [Review](./usage/review.md) to find alerts and detections. If you know the t
 ## Configure and troubleshoot
 
 - [Configuration](./configuration/config.md): change a setting for every camera or override it for just one.
-- [Home Assistant integration](./integrations/home-assistant.md) and [HTTP API reference](/integrations/api/frigate-http-api/): connect other applications.
 - [Common error messages](./troubleshooting/common_errors.md): look up a log message and find the next check to run.
-
-CameraAI+ is an independent edition of the [upstream documentation](https://docs.frigate.video/). The [Plus model service](./integrations/plus.md) is a separate, optional service.
