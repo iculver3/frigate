@@ -18,14 +18,27 @@ type Definition = {
   severity: string;
   duration_seconds: number;
   minimum_confidence: number;
+  audio_threshold_rms?: number | null;
   schedule: string;
   cooldown_seconds: number;
   enabled: boolean;
   repeat_while_active: boolean;
   notification_channels: Channel[];
 };
+const levelTypes = ["loud_noise", "extended_loud_noise"];
+const soundClasses = [
+  "possible_glass_breaking",
+  "possible_gunshot",
+  "alarm_detected",
+];
 type Saved = Definition & { id: string };
 type Draft = Omit<Definition, "rule_type"> & { rule_type: AlertRuleType | "" };
+const defaultDurations: Partial<Record<Draft["rule_type"], number>> = {
+  no_motion: 7200,
+  camera_offline: 7200,
+  extended_inactivity: 14400,
+  extended_loud_noise: 30,
+};
 const visualTypes = [
   "object_detected",
   "zone_enter",
@@ -68,7 +81,9 @@ export default function AlertRules() {
   const [id, setId] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const timed = ["no_motion", "camera_offline"].includes(draft.rule_type);
+  const timed = defaultDurations[draft.rule_type] !== undefined;
+  const level = levelTypes.includes(draft.rule_type);
+  const soundClass = soundClasses.includes(draft.rule_type);
   const objects = visualTypes.includes(draft.rule_type);
   const environmental =
     draft.rule_type === "smoke_detected" || draft.rule_type === "fire_detected";
@@ -102,12 +117,25 @@ export default function AlertRules() {
     try {
       await work();
     } catch (err) {
-      setNotice(
-        axios.isAxiosError(err) &&
-          err.response?.data?.detail === "environmental_detection_unavailable"
-          ? t("environmentUnavailable")
-          : t("error"),
-      );
+      switch (axios.isAxiosError(err) && err.response?.data?.detail) {
+        case "audio_detection_unavailable":
+          setNotice(t("audioUnavailable"));
+          break;
+        case "extended_inactivity_unavailable":
+          setNotice(t("inactivityUnavailable"));
+          break;
+        case "environmental_detection_unavailable":
+          setNotice(t("environmentUnavailable"));
+          break;
+        case "live_fall_unavailable":
+          setNotice(t("fallUnavailable"));
+          break;
+        case "fall_pose_model_unavailable":
+          setNotice(t("fallModelUnavailable"));
+          break;
+        default:
+          setNotice(t("error"));
+      }
     } finally {
       setBusy(false);
     }
@@ -118,6 +146,11 @@ export default function AlertRules() {
       !draft.name.trim() ||
       !draft.notification_channels.length ||
       (timed && !draft.duration_seconds) ||
+      (level &&
+        (draft.audio_threshold_rms == null ||
+          !Number.isInteger(draft.audio_threshold_rms) ||
+          draft.audio_threshold_rms < 0 ||
+          draft.audio_threshold_rms > 32767)) ||
       (draft.repeat_while_active && !draft.cooldown_seconds) ||
       (draft.rule_type.startsWith("zone_") && draft.zone === "entire_frame")
     ) {
@@ -193,15 +226,16 @@ export default function AlertRules() {
             value={draft.rule_type}
             onChange={(v) => {
               const useObjects = visualTypes.includes(v);
-              const useDuration = ["no_motion", "camera_offline"].includes(v);
               update({
                 rule_type: v,
                 zone: v.startsWith("zone_")
                   ? (zones[0] ?? "entire_frame")
                   : "entire_frame",
                 object_type: "any",
-                minimum_confidence: useObjects ? 0.8 : 0,
-                duration_seconds: useDuration ? 7200 : 0,
+                minimum_confidence:
+                  useObjects || soundClasses.includes(v) ? 0.8 : 0,
+                audio_threshold_rms: levelTypes.includes(v) ? 1000 : undefined,
+                duration_seconds: defaultDurations[v] ?? 0,
                 repeat_while_active: false,
               });
             }}
@@ -212,6 +246,39 @@ export default function AlertRules() {
                 ? t("smokeHelp")
                 : t("fireHelp")}{" "}
               {t("environmentSafety")}
+            </p>
+          )}
+          {draft.rule_type === "possible_fall" && (
+            <p className="text-sm text-muted-foreground">{t("fallHelp")}</p>
+          )}
+          {soundClass && (
+            <p className="text-sm text-muted-foreground">
+              {t(`audioHelp.${draft.rule_type}`)} {t("audioClassifierHelp")}
+            </p>
+          )}
+          {level && (
+            <label className="grid gap-1 text-sm">
+              {t("rmsThreshold")}
+              <input
+                type="number"
+                min="0"
+                max="32767"
+                required
+                className={field}
+                value={draft.audio_threshold_rms ?? ""}
+                onChange={(e) =>
+                  update({
+                    audio_threshold_rms:
+                      e.target.value === "" ? null : Number(e.target.value),
+                  })
+                }
+              />
+              <span className="text-muted-foreground">{t("volumeHelp")}</span>
+            </label>
+          )}
+          {draft.rule_type === "extended_inactivity" && (
+            <p className="text-sm text-muted-foreground">
+              {t("inactivityHelp")}
             </p>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -233,6 +300,9 @@ export default function AlertRules() {
               !objects,
             )}
             {!environmental &&
+              !level &&
+              !soundClass &&
+              draft.rule_type !== "extended_inactivity" &&
               select(
                 "object",
                 draft.object_type,
@@ -248,36 +318,53 @@ export default function AlertRules() {
               (v) => update({ severity: v }),
             )}
           </div>
-          <fieldset disabled={!timed}>
-            <legend className="mb-2 text-sm">{t("duration")}</legend>
-            <div className="grid grid-cols-2 gap-4">
-              {(["hours", "minutes"] as const).map((unit, i) => (
-                <label key={unit} className="grid gap-1 text-sm">
-                  <input
-                    className={field}
-                    type="number"
-                    min="0"
-                    max={i ? 59 : 720}
-                    value={
-                      i
-                        ? Math.floor(draft.duration_seconds / 60) % 60
-                        : Math.floor(draft.duration_seconds / 3600)
-                    }
-                    onChange={(e) => {
-                      const n = Number(e.target.value);
-                      update({
-                        duration_seconds: i
-                          ? Math.floor(draft.duration_seconds / 3600) * 3600 +
-                            n * 60
-                          : n * 3600 + (draft.duration_seconds % 3600),
-                      });
-                    }}
-                  />
-                  {t(unit)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          {draft.rule_type === "extended_loud_noise" ? (
+            <label className="grid gap-1 text-sm">
+              {t("loudDuration")}
+              <input
+                type="number"
+                min="1"
+                max="2592000"
+                required
+                className={field}
+                value={draft.duration_seconds || ""}
+                onChange={(e) =>
+                  update({ duration_seconds: Number(e.target.value) })
+                }
+              />
+            </label>
+          ) : (
+            <fieldset disabled={!timed}>
+              <legend className="mb-2 text-sm">{t("duration")}</legend>
+              <div className="grid grid-cols-2 gap-4">
+                {(["hours", "minutes"] as const).map((unit, i) => (
+                  <label key={unit} className="grid gap-1 text-sm">
+                    <input
+                      className={field}
+                      type="number"
+                      min="0"
+                      max={i ? 59 : 720}
+                      value={
+                        i
+                          ? Math.floor(draft.duration_seconds / 60) % 60
+                          : Math.floor(draft.duration_seconds / 3600)
+                      }
+                      onChange={(e) => {
+                        const n = Number(e.target.value);
+                        update({
+                          duration_seconds: i
+                            ? Math.floor(draft.duration_seconds / 3600) * 3600 +
+                              n * 60
+                            : n * 3600 + (draft.duration_seconds % 3600),
+                        });
+                      }}
+                    />
+                    {t(unit)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <label className="grid gap-2 text-sm">
             <span className="flex justify-between">
               {t("confidence")}
@@ -287,7 +374,7 @@ export default function AlertRules() {
               type="range"
               min="0"
               max="100"
-              disabled={!objects}
+              disabled={!objects && !soundClass}
               value={Math.round(draft.minimum_confidence * 100)}
               onChange={(e) =>
                 update({ minimum_confidence: Number(e.target.value) / 100 })

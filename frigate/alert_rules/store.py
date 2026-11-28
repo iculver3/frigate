@@ -5,10 +5,13 @@ import sqlite3
 import threading
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Literal, Self
+from typing import TYPE_CHECKING, Literal, Self
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+if TYPE_CHECKING:
+    from frigate.config import CameraConfig
 
 RuleType = Literal[
     "no_motion",
@@ -16,16 +19,65 @@ RuleType = Literal[
     "object_detected",
     "zone_enter",
     "zone_exit",
+    "possible_fall",
     "smoke_detected",
     "fire_detected",
+    "loud_noise",
+    "extended_loud_noise",
+    "possible_glass_breaking",
+    "possible_gunshot",
+    "alarm_detected",
     "camera_offline",
+    "extended_inactivity",
 ]
-TIMED = {"no_motion", "camera_offline"}
+TIMED = {"no_motion", "camera_offline", "extended_inactivity"}
+LEVEL_RULES = {"loud_noise", "extended_loud_noise"}
+AUDIO_LABELS = {
+    "possible_glass_breaking": {"shatter"},
+    "possible_gunshot": {"gunshot", "machine_gun", "fusillade"},
+    "alarm_detected": {
+        "alarm",
+        "alarm_clock",
+        "car_alarm",
+        "siren",
+        "civil_defense_siren",
+        "smoke_detector",
+        "fire_alarm",
+    },
+}
+AUDIO_RULES = LEVEL_RULES | AUDIO_LABELS.keys()
 ENVIRONMENT_LABELS = {
     "smoke_detected": {"smoke"},
     "fire_detected": {"fire", "flame", "flames"},
 }
 OBJECT_RULES = {"object_detected", "zone_enter", "zone_exit", *ENVIRONMENT_LABELS}
+
+
+def supports_extended_inactivity(camera: "CameraConfig") -> bool:
+    """Both signals must be enabled before their absence can qualify."""
+    return (
+        camera.enabled
+        and camera.motion.enabled
+        and camera.detect.enabled
+        and "person" in camera.objects.track
+    )
+
+
+def has_audio_input(camera: "CameraConfig") -> bool:
+    """Return whether the camera is configured to supply live audio."""
+    return (
+        camera.enabled
+        and camera.audio.enabled
+        and any("audio" in source.roles for source in camera.ffmpeg.inputs)
+    )
+
+
+def supports_audio_rule(camera: "CameraConfig", kind: RuleType) -> bool:
+    """Require a live audio input and a listened-for class for classifier rules."""
+    return has_audio_input(camera) and (
+        kind in LEVEL_RULES
+        or bool(AUDIO_LABELS[kind].intersection(camera.audio.listen))
+    )
 
 
 class Rule(BaseModel):
@@ -39,8 +91,15 @@ class Rule(BaseModel):
     zone: str = Field(default="entire_frame", min_length=1, max_length=128)
     object_type: str = Field(default="any", min_length=1, max_length=128)
     severity: Literal["info", "warning", "critical"] = "warning"
-    duration_seconds: int = Field(default=0, ge=0, le=2592000)
+    duration_seconds: int = Field(
+        default_factory=lambda data: (
+            14400 if data.get("rule_type") == "extended_inactivity" else 0
+        ),
+        ge=0,
+        le=2592000,
+    )
     minimum_confidence: float = Field(default=0, ge=0, le=1)
+    audio_threshold_rms: int | None = Field(default=None, ge=0, lt=32768)
     schedule: Literal["always", "weekdays", "weekends"] = "always"
     cooldown_seconds: int = Field(default=1800, ge=0, le=2592000)
     repeat_while_active: bool = False
@@ -52,7 +111,9 @@ class Rule(BaseModel):
     def applicable(self) -> Self:
         if len(set(self.notification_channels)) != len(self.notification_channels):
             raise ValueError("Duplicate channel")
-        if self.rule_type in TIMED:
+        if (self.rule_type in LEVEL_RULES) != (self.audio_threshold_rms is not None):
+            raise ValueError("Only volume rules take a required RMS threshold")
+        if self.rule_type in TIMED or self.rule_type == "extended_loud_noise":
             if not self.duration_seconds or (
                 self.repeat_while_active and not self.cooldown_seconds
             ):
@@ -63,11 +124,11 @@ class Rule(BaseModel):
             )
         if self.rule_type not in OBJECT_RULES and (
             self.object_type != "any"
-            or self.minimum_confidence
+            or (self.minimum_confidence and self.rule_type not in AUDIO_LABELS)
             or self.zone != "entire_frame"
         ):
             raise ValueError(
-                "Motion and camera health do not provide object or zone data"
+                "This rule type does not support object, confidence, or zone filters"
             )
         if self.rule_type.startswith("zone_") and self.zone == "entire_frame":
             raise ValueError("Choose a monitoring zone")
@@ -99,6 +160,16 @@ class RuleStore:
             row["id"]: Rule.model_validate_json(row["definition"])
             for row in self.db.execute("SELECT * FROM rules")
         }
+        self._refresh_audio_targets()
+
+    def _refresh_audio_targets(self) -> None:
+        # Immutable snapshot for the audio IPC thread; avoid enqueueing samples
+        # from every camera just because an unrelated rule exists.
+        self.audio_targets = frozenset(
+            r.camera
+            for r in self.rules.values()
+            if r.enabled and r.rule_type in AUDIO_RULES
+        )
 
     @contextmanager
     def transaction(self):
@@ -117,6 +188,7 @@ class RuleStore:
             )
             db.execute("DELETE FROM state WHERE rule=?", (key,))
             self.rules[key] = rule
+            self._refresh_audio_targets()
         return key
 
     def delete(self, key: str) -> None:
@@ -125,6 +197,7 @@ class RuleStore:
                 raise KeyError(key)
             db.execute("DELETE FROM rules WHERE id=?", (key,))
             del self.rules[key]
+            self._refresh_audio_targets()
 
     def listing(self) -> dict:
         with self.lock:

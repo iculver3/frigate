@@ -14,9 +14,16 @@ const implemented = [
   ["R09", "zone_enter"],
   ["R10", "zone_exit"],
   ["R22", "object_detected"],
+  ["R37", "possible_fall"],
   ["R61", "smoke_detected"],
   ["R62", "fire_detected"],
+  ["R71", "loud_noise"],
+  ["R72", "extended_loud_noise"],
+  ["R74", "possible_glass_breaking"],
+  ["R75", "possible_gunshot"],
+  ["R77", "alarm_detected"],
   ["R81", "camera_offline"],
+  ["R101", "extended_inactivity"],
 ] as const;
 
 export type AlertRuleType = (typeof implemented)[number][1];

@@ -41,6 +41,9 @@ MAX_CROP_SIDE = 640
 def create_live_engine(config: FallDetectionConfig) -> ActivityEngine:
     """Load only local approved models, on the worker, never on the camera loop."""
     from frigate.data_processing.common.fall_detection.engine import PoseActivityEngine
+    from frigate.data_processing.common.fall_detection.live_classifier import (
+        ExperimentalLiveFallClassifier,
+    )
     from frigate.data_processing.common.fall_detection.model import load_pose_estimator
     from frigate.data_processing.common.fall_detection.slip import SlipClassifier
 
@@ -58,6 +61,9 @@ def create_live_engine(config: FallDetectionConfig) -> ActivityEngine:
             logger.exception("Local slip classifier unavailable")
     engine: ActivityEngine = PoseActivityEngine(
         estimator,
+        fall_classifier=ExperimentalLiveFallClassifier()
+        if config.experimental_live_fall
+        else None,
         slip_classifier=slip,
         max_gap_s=config.max_gap_s,
         history_s=config.history_s,

@@ -110,10 +110,18 @@ test("rule type catalog groups all rules and skips unavailable options @mobile",
     "R09: Area entered",
     "R10: Area exited",
     "R22: Specified object detected",
+    "R37: Possible fall detected",
     "R61: Possible smoke detected",
     "R62: Possible fire detected",
+    "R71: Loud noise detected",
+    "R72: Extended loud noise",
+    "R74: Possible glass breaking",
+    "R75: Possible gunshot detected",
+    "R77: Alarm detected",
     "R81: Camera offline",
+    "R101: Extended inactivity",
   ]);
+  await section.selectOption("vehicle");
   await expect(picker).toHaveText("No implemented rules in this section");
   await section.selectOption("zone");
   await picker.click();
@@ -131,4 +139,148 @@ test("rule type catalog groups all rules and skips unavailable options @mobile",
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(picker).toHaveText("R10: Area exited");
+});
+
+test("R37 saves a draft and explains why activation is unavailable @mobile", async ({
+  frigateApp,
+}) => {
+  const { page } = frigateApp;
+  let rules: Record<string, unknown>[] = [];
+  await page.route("**/api/alert-rules", async (route) => {
+    if (route.request().method() === "POST") {
+      rules = [{ ...route.request().postDataJSON(), id: "r37" }];
+      await route.fulfill({ status: 201, json: { id: "r37" } });
+    } else await route.fulfill({ json: { rules, history: [] } });
+  });
+  await page.route("**/api/alert-rules/r37", (route) =>
+    route.fulfill({ status: 422, json: { detail: "live_fall_unavailable" } }),
+  );
+  await frigateApp.goto("/alert-rules");
+  await page.getByLabel("Rule name").fill("Check for a fall");
+  await page.getByLabel("Rule section").selectOption("behavior");
+  await page.getByLabel("Rule type").click();
+  await page
+    .getByRole("option", { name: "R37: Possible fall detected" })
+    .click();
+  await expect(page.getByText(/This experimental classifier/)).toBeVisible();
+  await expect(page.getByRole("slider")).toBeDisabled();
+  await expect(page.getByLabel("Monitoring zone")).toBeDisabled();
+  await page.getByRole("button", { name: "Save rule" }).click();
+  await page.getByRole("button", { name: "Activate", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("fixed camera");
+  expect(rules[0]).toMatchObject({
+    rule_type: "possible_fall",
+    duration_seconds: 0,
+    minimum_confidence: 0,
+    enabled: false,
+  });
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(page.getByLabel("Rule section")).toHaveValue("behavior");
+  await expect(page.getByLabel("Rule type")).toHaveText(
+    "R37: Possible fall detected",
+  );
+});
+
+test("R101 saves a four-hour rule and restores its settings for editing @mobile", async ({
+  frigateApp,
+}) => {
+  const { page } = frigateApp;
+  let rules: Record<string, unknown>[] = [];
+  await page.route("**/api/alert-rules", async (route) => {
+    if (route.request().method() === "POST") {
+      rules = [{ ...route.request().postDataJSON(), id: "r101" }];
+      await route.fulfill({ status: 201, json: { id: "r101" } });
+    } else await route.fulfill({ json: { rules, history: [] } });
+  });
+  await page.route("**/api/alert-rules/r101", async (route) => {
+    rules = [{ ...route.request().postDataJSON(), id: "r101" }];
+    await route.fulfill({ json: { id: "r101" } });
+  });
+  await frigateApp.goto("/alert-rules");
+  await page.getByLabel("Rule name").fill("Empty workshop");
+  await page.getByLabel("Rule section").selectOption("compound");
+  const picker = page.getByLabel("Rule type");
+  await picker.click();
+  await page.getByRole("option", { name: "R101: Extended inactivity" }).click();
+  await expect(page.getByText(/neither motion nor a person/)).toBeVisible();
+  await expect(page.getByLabel("Hours", { exact: true })).toHaveValue("4");
+  await expect(page.getByRole("slider")).toBeDisabled();
+  await expect(page.getByLabel("Monitoring zone")).toBeDisabled();
+  await expect(page.getByLabel("Object classification")).toHaveCount(0);
+  await page.getByRole("button", { name: "Save rule" }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  expect(rules[0]).toMatchObject({
+    rule_type: "extended_inactivity",
+    duration_seconds: 14400,
+    enabled: false,
+  });
+  await expect(page.getByLabel("Rule section")).toHaveValue("compound");
+  await expect(picker).toHaveText("R101: Extended inactivity");
+  await page.getByLabel("Minutes", { exact: true }).fill("15");
+  await page.getByLabel("Enable rule", { exact: true }).check();
+  await page.getByRole("button", { name: "Save rule" }).click();
+  await expect.poll(() => rules[0].enabled).toBe(true);
+  expect(rules[0].duration_seconds).toBe(15300);
+});
+
+test("audio rules save editable loudness thresholds and reuse classifier settings @mobile", async ({
+  frigateApp,
+}) => {
+  const { page } = frigateApp;
+  let rules: Record<string, unknown>[] = [];
+  await page.route("**/api/alert-rules", async (route) => {
+    if (route.request().method() === "POST") {
+      rules = [{ ...route.request().postDataJSON(), id: "audio" }];
+      await route.fulfill({ status: 201, json: { id: "audio" } });
+    } else await route.fulfill({ json: { rules, history: [] } });
+  });
+  await page.route("**/api/alert-rules/audio", async (route) => {
+    rules = [{ ...route.request().postDataJSON(), id: "audio" }];
+    await route.fulfill({ json: { id: "audio" } });
+  });
+  await frigateApp.goto("/alert-rules");
+  await page.getByLabel("Rule name").fill("Workshop sound");
+  await page.getByLabel("Rule section").selectOption("audio");
+  const choose = async (name: string) => {
+    await page.getByLabel("Rule type").click();
+    await page.getByRole("option", { name, exact: true }).click();
+  };
+  const rms = page.getByRole("spinbutton", { name: /Volume threshold/ });
+  const duration = page.getByLabel("Continuous loudness duration (seconds)");
+  await choose("R71: Loud noise detected");
+  await expect(rms).toHaveValue("1000");
+  await expect(duration).toHaveCount(0);
+  await choose("R72: Extended loud noise");
+  await expect(page.getByRole("slider")).toBeDisabled();
+  await rms.fill("1200");
+  await duration.fill("12");
+  await page.getByRole("button", { name: "Save rule" }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(rms).toHaveValue("1200");
+  await expect(duration).toHaveValue("12");
+  expect(rules[0]).toMatchObject({
+    rule_type: "extended_loud_noise",
+    duration_seconds: 12,
+    audio_threshold_rms: 1200,
+  });
+  for (const [name, label] of [
+    ["R74: Possible glass breaking", "shatter"],
+    ["R75: Possible gunshot detected", "gunshot"],
+    ["R77: Alarm detected", "siren"],
+  ]) {
+    await choose(name);
+    await expect(
+      page.getByText(new RegExp(`Listens for .*${label}`)),
+    ).toBeVisible();
+    await expect(page.getByRole("slider")).toBeEnabled();
+    await expect(rms).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Save rule" }).click();
+  await expect.poll(() => rules[0].rule_type).toBe("alarm_detected");
+  expect(rules[0]).toMatchObject({
+    duration_seconds: 0,
+    minimum_confidence: 0.8,
+    enabled: false,
+  });
+  expect(rules[0]).not.toHaveProperty("audio_threshold_rms");
 });

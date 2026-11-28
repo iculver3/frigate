@@ -17,7 +17,7 @@ from peewee import SqliteDatabase
 from peewee_migrate import Router
 
 from frigate.alert_rules.engine import AlertRules, CameraSample
-from frigate.alert_rules.store import RuleStore
+from frigate.alert_rules.store import RuleStore, supports_extended_inactivity
 from frigate.analytics.reporter import AnalyticsReporter
 from frigate.api.auth import hash_password
 from frigate.api.fastapi_app import create_fastapi_app
@@ -37,6 +37,7 @@ from frigate.config.config import FrigateConfig
 from frigate.config.holder import ConfigHolder
 from frigate.config.profile_manager import ProfileManager
 from frigate.const import (
+    ALERT_FRAME_MAX_AGE,
     CACHE_DIR,
     CLIPS_DIR,
     CONFIG_DIR,
@@ -340,6 +341,47 @@ class FrigateApp:
     def init_onvif(self) -> None:
         self.onvif_controller = OnvifController(self.config, self.ptz_metrics)
 
+    def _alert_camera_sample(self, camera: str) -> CameraSample | None:
+        """Read activity and detector health without requiring inference on quiet frames."""
+        processor = getattr(self, "detected_frames_processor", None)
+        metrics = self.camera_metrics.get(camera)
+        config = self.config.cameras.get(camera)
+        if processor is None or metrics is None or config is None:
+            return None
+        state = processor.get_camera_state(camera)
+        frame_time, quiet_since = 0.0, None
+        if state is not None:
+            with state.current_frame_lock:
+                frame_time, quiet_since = state.current_frame_time, state.quiet_since
+        motion_available = (
+            config.motion.enabled
+            and 0 <= time.time() - frame_time < ALERT_FRAME_MAX_AGE
+        )
+        quiet_interval = None
+        if (
+            quiet_since is not None
+            and motion_available
+            and supports_extended_inactivity(config)
+        ):
+            scene = self.config.model_for_camera(camera).scene
+            if any(
+                d.detection_queue is self.detection_queues.get(scene)
+                and d.detect_process is not None
+                and d.detect_process.is_alive()
+                and (
+                    not (started := d.detection_start.value)
+                    or time.monotonic() - started <= 10
+                )
+                for d in self.detectors.values()
+            ):
+                quiet_interval = (quiet_since, frame_time)
+        return CameraSample(
+            online=metrics.camera_fps.value > 0,
+            motion_available=motion_available,
+            moving=bool(processor.last_motion_detected.get(camera)),
+            quiet_interval=quiet_interval,
+        )
+
     def init_dispatcher(self) -> None:
         comms: list[Communicator] = []
 
@@ -370,23 +412,11 @@ class FrigateApp:
                 and not notifier.is_camera_suspended(camera)
             )
 
-        def sample(camera: str) -> CameraSample | None:
-            processor = getattr(self, "detected_frames_processor", None)
-            metrics = self.camera_metrics.get(camera)
-            if processor is None or metrics is None:
-                return None
-            return CameraSample(
-                online=metrics.camera_fps.value > 0,
-                motion_available=self.config.cameras[camera].motion.enabled
-                and 0 <= time.time() - processor.get_current_frame_time(camera) < 10,
-                moving=bool(processor.last_motion_detected.get(camera)),
-            )
-
         comms.append(
             AlertRules(
                 RuleStore(Path(CONFIG_DIR) / "alert-rules.sqlite"),
                 self.stop_event,
-                sample,
+                self._alert_camera_sample,
                 lambda: list(self.config.cameras),
                 permitted,
                 lambda rule, camera: (
