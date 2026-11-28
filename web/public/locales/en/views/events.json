@@ -46,6 +46,9 @@
   },
   "documentTitle": "Review - CameraAI",
   "recordings": {
+    "delete": "Delete recording",
+    "confirmDelete_one": "Permanently delete this review item and the recording segments that overlap its time on {{cameras}}? This cannot be undone.",
+    "confirmDelete_other": "Permanently delete these {{count}} review items and the recording segments that overlap their times on {{cameras}}? This cannot be undone.",
     "documentTitle": "Recordings - CameraAI",
     "invalidSharedLink": "Unable to open timestamped recording link due to parsing error.",
     "invalidSharedCamera": "Unable to open timestamped recording link due to an unknown or unauthorized camera."

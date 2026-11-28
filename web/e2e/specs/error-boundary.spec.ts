@@ -200,11 +200,11 @@ test.describe("Error boundaries - stale assets @high", () => {
 
   test("a missing page chunk asks for a reload", async ({ frigateApp }) => {
     await frigateApp.page.route(
-      /\/assets\/Exports-[^/]+\.js(\?.*)?$/,
+      /\/assets\/Explore-[^/]+\.js(\?.*)?$/,
       (route) => route.abort("failed"),
     );
     await frigateApp.goto("/");
-    await frigateApp.page.locator('a[href="/export"]').first().click();
+    await frigateApp.page.locator('a[href="/explore"]').first().click();
 
     const panel = frigateApp.page.getByTestId("error-panel");
     await expect(panel).toBeVisible({ timeout: 10_000 });

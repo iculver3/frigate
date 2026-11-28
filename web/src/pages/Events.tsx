@@ -487,17 +487,18 @@ export default function Events() {
 
   // recordings summary
 
-  const { data: recordingsSummary } = useSWR<RecordingsSummary>(
-    timezone
-      ? [
-          "recordings/summary",
-          {
-            timezone: timezone,
-            cameras: reviewCamerasParam,
-          },
-        ]
-      : null,
-  );
+  const { data: recordingsSummary, mutate: updateRecordingsSummary } =
+    useSWR<RecordingsSummary>(
+      timezone
+        ? [
+            "recordings/summary",
+            {
+              timezone: timezone,
+              cameras: reviewCamerasParam,
+            },
+          ]
+        : null,
+    );
 
   // preview videos
   const previewTimes = useMemo(() => {
@@ -741,6 +742,17 @@ export default function Events() {
         }
         setMotionSearchCamera={setMotionSearchCamera}
         pullLatestData={reloadData}
+        onReviewsDeleted={(ids) => {
+          const deleted = new Set(ids);
+          updateSegments(
+            (items) => items?.filter((item) => !deleted.has(item.id)),
+            {
+              revalidate: false,
+            },
+          );
+          updateSummary();
+          updateRecordingsSummary();
+        }}
         updateFilter={onUpdateFilter}
       />
     );

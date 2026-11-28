@@ -66,6 +66,7 @@ export default function useNavigation(
           icon: FaCompactDisc,
           title: "menu.export",
           url: "/export",
+          enabled: isDesktop,
         },
         {
           id: ID_PLAYGROUND,
@@ -97,7 +98,7 @@ export default function useNavigation(
           icon: MdChat,
           title: "menu.chat",
           url: "/chat",
-          enabled: isDesktop && isAdmin && hasChatAgent,
+          enabled: isAdmin && hasChatAgent,
         },
       ] as NavData[],
     [config?.face_recognition?.enabled, hasChatAgent, variant, isAdmin],
