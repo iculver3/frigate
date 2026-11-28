@@ -1,3 +1,6 @@
+import AlertRuleTypeSelect, {
+  type AlertRuleType,
+} from "@/components/input/AlertRuleTypeSelect";
 import { Button } from "@/components/ui/button";
 import type { FrigateConfig } from "@/types/frigateConfig";
 import axios from "axios";
@@ -5,19 +8,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import useSWR from "swr";
 
-const types = [
-  "no_motion",
-  "motion",
-  "object_detected",
-  "zone_enter",
-  "zone_exit",
-  "camera_offline",
-] as const;
-type Kind = (typeof types)[number];
 type Channel = "email" | "push";
 type Definition = {
   name: string;
-  rule_type: Kind;
+  rule_type: AlertRuleType;
   camera: string;
   zone: string;
   object_type: string;
@@ -181,24 +175,27 @@ export default function AlertRules() {
               onChange={(e) => update({ name: e.target.value })}
             />
           </label>
-          {select("type", draft.rule_type, types, (v) => {
-            const useObjects = [
-              "object_detected",
-              "zone_enter",
-              "zone_exit",
-            ].includes(v);
-            const useDuration = ["no_motion", "camera_offline"].includes(v);
-            update({
-              rule_type: v as Kind,
-              zone: v.startsWith("zone_")
-                ? (zones[0] ?? "entire_frame")
-                : "entire_frame",
-              object_type: "any",
-              minimum_confidence: useObjects ? 0.8 : 0,
-              duration_seconds: useDuration ? 7200 : 0,
-              repeat_while_active: false,
-            });
-          })}
+          <AlertRuleTypeSelect
+            value={draft.rule_type}
+            onChange={(v) => {
+              const useObjects = [
+                "object_detected",
+                "zone_enter",
+                "zone_exit",
+              ].includes(v);
+              const useDuration = ["no_motion", "camera_offline"].includes(v);
+              update({
+                rule_type: v,
+                zone: v.startsWith("zone_")
+                  ? (zones[0] ?? "entire_frame")
+                  : "entire_frame",
+                object_type: "any",
+                minimum_confidence: useObjects ? 0.8 : 0,
+                duration_seconds: useDuration ? 7200 : 0,
+                repeat_while_active: false,
+              });
+            }}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             {select(
               "camera",
