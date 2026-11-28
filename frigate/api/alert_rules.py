@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from frigate.alert_rules.store import Rule
+from frigate.alert_rules.store import ENVIRONMENT_LABELS, Rule
 from frigate.api.auth import require_role
 from frigate.api.defs.tags import Tags
 
@@ -25,6 +25,20 @@ def _validate(rule: Rule, request: Request):
     if rule.camera != "all" and rule.camera not in cameras:
         raise HTTPException(422, "Unknown camera")
     targets = list(cameras.values()) if rule.camera == "all" else [cameras[rule.camera]]
+    if rule.enabled and (hazard_labels := ENVIRONMENT_LABELS.get(rule.rule_type)):
+        for camera in targets:
+            if not camera.enabled or not camera.detect.enabled:
+                continue
+            tracked = set(camera.objects.track)
+            if rule.zone != "entire_frame":
+                zone = camera.zones.get(rule.zone)
+                if zone is None or not zone.enabled:
+                    continue
+                if zone.objects:
+                    tracked.intersection_update(zone.objects)
+            if any(label.casefold() in hazard_labels for label in tracked):
+                return
+        raise HTTPException(422, "environmental_detection_unavailable")
     if not any(
         (rule.zone == "entire_frame" or rule.zone in c.zones)
         and (rule.object_type == "any" or rule.object_type in c.objects.track)

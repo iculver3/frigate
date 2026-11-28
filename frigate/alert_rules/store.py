@@ -16,10 +16,16 @@ RuleType = Literal[
     "object_detected",
     "zone_enter",
     "zone_exit",
+    "smoke_detected",
+    "fire_detected",
     "camera_offline",
 ]
 TIMED = {"no_motion", "camera_offline"}
-OBJECT_RULES = {"object_detected", "zone_enter", "zone_exit"}
+ENVIRONMENT_LABELS = {
+    "smoke_detected": {"smoke"},
+    "fire_detected": {"fire", "flame", "flames"},
+}
+OBJECT_RULES = {"object_detected", "zone_enter", "zone_exit", *ENVIRONMENT_LABELS}
 
 
 class Rule(BaseModel):
@@ -65,6 +71,8 @@ class Rule(BaseModel):
             )
         if self.rule_type.startswith("zone_") and self.zone == "entire_frame":
             raise ValueError("Choose a monitoring zone")
+        if self.rule_type in ENVIRONMENT_LABELS and self.object_type != "any":
+            raise ValueError("This rule type already specifies its detection labels")
         return self
 
 

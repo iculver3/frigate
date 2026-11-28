@@ -1,12 +1,11 @@
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 const implemented = [
@@ -15,6 +14,8 @@ const implemented = [
   ["R09", "zone_enter"],
   ["R10", "zone_exit"],
   ["R22", "object_detected"],
+  ["R61", "smoke_detected"],
+  ["R62", "fire_detected"],
   ["R81", "camera_offline"],
 ] as const;
 
@@ -34,54 +35,88 @@ const sections = [
   ["compound", 96, 107],
 ] as const;
 
+const catalog = sections.map(([section, first, last]) => ({
+  section,
+  rules: Array.from({ length: last - first + 1 }, (_, offset) => {
+    const id = `R${String(first + offset).padStart(2, "0")}`;
+    return { id, type: typeById.get(id) };
+  }),
+}));
+
 export default function AlertRuleTypeSelect({
   value,
   onChange,
 }: {
-  value: AlertRuleType;
-  onChange: (type: AlertRuleType) => void;
+  value: AlertRuleType | "";
+  onChange: (type: AlertRuleType | "") => void;
 }) {
   const { t } = useTranslation(["views/alertRules"]);
+  const [browsing, setBrowsing] = useState<string>("motion");
+  const { section, rules } =
+    catalog.find((group) =>
+      value
+        ? group.rules.some((rule) => rule.type === value)
+        : group.section === browsing,
+    ) ?? catalog[0];
   return (
-    <div className="grid gap-1 text-sm">
-      <label htmlFor="alert-rule-type">{t("type")}</label>
-      <Select
-        value={implemented.find(([, type]) => type === value)?.[0]}
-        onValueChange={(id) => {
-          const type = typeById.get(id);
-          if (type) onChange(type);
-        }}
-      >
-        <SelectTrigger
-          id="alert-rule-type"
-          className="rounded-full px-4 font-bold"
+    <>
+      <label className="grid gap-1 text-sm">
+        {t("section")}
+        <select
+          className="w-full rounded-full border border-input bg-background px-4 py-2 text-primary"
+          value={section}
+          onChange={(event) => {
+            setBrowsing(event.target.value);
+            onChange("");
+          }}
         >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent className="max-h-[min(24rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)]">
-          {sections.map(([section, first, last]) => (
-            <SelectGroup key={section}>
-              <SelectLabel>{t(`ruleSections.${section}`)}</SelectLabel>
-              {Array.from({ length: last - first + 1 }, (_, offset) => {
-                const id = `R${String(first + offset).padStart(2, "0")}`;
-                const type = typeById.get(id);
-                const label = type ? t(type) : t(`plannedRules.${id}`);
-                return (
-                  <SelectItem
-                    key={id}
-                    value={id}
-                    textValue={label}
-                    disabled={!type}
-                    className={type ? "font-bold" : undefined}
-                  >
-                    {id}: {label}
-                  </SelectItem>
-                );
-              })}
-            </SelectGroup>
+          {catalog.map((group) => (
+            <option key={group.section} value={group.section}>
+              {t(`ruleSections.${group.section}`)}
+            </option>
           ))}
-        </SelectContent>
-      </Select>
-    </div>
+        </select>
+      </label>
+      <div className="grid gap-1 text-sm">
+        <label htmlFor="alert-rule-type">{t("type")}</label>
+        <Select
+          key={section}
+          value={rules.find((rule) => rule.type === value)?.id ?? ""}
+          onValueChange={(id) => {
+            const type = rules.find((rule) => rule.id === id)?.type;
+            if (type) onChange(type);
+          }}
+        >
+          <SelectTrigger
+            id="alert-rule-type"
+            className="rounded-full px-4 font-bold"
+          >
+            <SelectValue
+              placeholder={
+                rules.some((rule) => rule.type)
+                  ? t("chooseRule")
+                  : t("noImplementedRules")
+              }
+            />
+          </SelectTrigger>
+          <SelectContent className="max-h-[min(24rem,var(--radix-select-content-available-height))] w-[var(--radix-select-trigger-width)]">
+            {rules.map(({ id, type }) => {
+              const label = type ? t(type) : t(`plannedRules.${id}`);
+              return (
+                <SelectItem
+                  key={id}
+                  value={id}
+                  textValue={label}
+                  disabled={!type}
+                  className={type ? "font-bold" : undefined}
+                >
+                  {id}: {label}
+                </SelectItem>
+              );
+            })}
+          </SelectContent>
+        </Select>
+      </div>
+    </>
   );
 }

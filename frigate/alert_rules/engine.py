@@ -11,7 +11,13 @@ from datetime import datetime
 from multiprocessing.synchronize import Event
 from typing import Any
 
-from frigate.alert_rules.store import OBJECT_RULES, TIMED, Rule, RuleStore
+from frigate.alert_rules.store import (
+    ENVIRONMENT_LABELS,
+    OBJECT_RULES,
+    TIMED,
+    Rule,
+    RuleStore,
+)
 from frigate.comms.base_communicator import Communicator
 
 logger = logging.getLogger(__name__)
@@ -34,14 +40,17 @@ def object_key(rule: Rule, event: dict) -> str | None:
         or after["score"] < rule.minimum_confidence
     ):
         return None
+    hazard_labels = ENVIRONMENT_LABELS.get(rule.rule_type)
+    if hazard_labels and after["label"].casefold() not in hazard_labels:
+        return None
     zones = set(after["current_zones"])
-    previous = set(before["current_zones"]) if event["type"] != "new" else set()
-    if rule.rule_type == "object_detected":
+    if rule.rule_type == "object_detected" or hazard_labels:
         return (
             str(after["id"])
             if rule.zone == "entire_frame" or rule.zone in zones
             else None
         )
+    previous = set(before["current_zones"]) if event["type"] != "new" else set()
     transition = (
         zones - previous if rule.rule_type == "zone_enter" else previous - zones
     )

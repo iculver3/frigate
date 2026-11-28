@@ -149,6 +149,49 @@ class TestAlertRules(TestCase):
         self.send.assert_called_once()
         self.assertEqual(len(reopened.listing()["history"]), 1)
 
+    def test_environmental_tracks_filter_and_deduplicate_by_rule(self):
+        for kind in ("smoke_detected", "fire_detected"):
+            self.store.save(
+                self.rule(kind, zone="yard", minimum_confidence=0.8, cooldown_seconds=0)
+            )
+
+        def observe(label, event_type="new", **overrides):
+            obj = dict(
+                camera="front",
+                id=label,
+                label=label,
+                score=0.8,
+                current_zones=["yard"],
+                false_positive=False,
+            )
+            self.engine.observe(
+                "events",
+                json.dumps(
+                    {"type": event_type, "before": {}, "after": obj | overrides}
+                ),
+                100,
+            )
+
+        for label in ("fire hydrant", "smoke alarm", "person"):
+            observe(label)
+        observe("fire", false_positive=True)
+        observe("smoke", score=0.79)
+        observe("fire", current_zones=[])
+        observe("smoke", event_type="end")
+        self.engine.observe("front/motion", "ON", 100)
+        self.send.assert_not_called()
+        for label, kind in [
+            ("Smoke", "smoke_detected"),
+            ("Fire", "fire_detected"),
+            ("flame", "fire_detected"),
+            ("FLAMES", "fire_detected"),
+        ]:
+            observe(label)
+            observe(label, event_type="update")
+            self.assertEqual(self.send.call_args.args[0].rule_type, kind)
+        self.assertEqual(self.send.call_count, 4)
+        self.assertEqual(len(self.store.listing()["history"]), 4)
+
     def test_dispatch_respects_selected_channels_and_camera_access(self):
         notifier = Mock()
         notifier.config.notifications.email = "alerts@example.org"
@@ -228,3 +271,44 @@ class TestAlertRules(TestCase):
             )
             self.assertEqual(client.delete(url).status_code, 200)
             self.assertEqual(client.put(url, json=body).status_code, 404)
+
+    def test_environmental_activation_requires_a_capable_camera_in_the_zone(self):
+        app = FastAPI()
+        app.include_router(router)
+        app.dispatcher = SimpleNamespace(alert_rules=self.engine)
+        yard = SimpleNamespace(enabled=True, objects=["person"])
+        camera = SimpleNamespace(
+            enabled=True,
+            detect=SimpleNamespace(enabled=True),
+            objects=SimpleNamespace(track=["Smoke", "fire hydrant", "person"]),
+            zones={"yard": yard},
+        )
+        app.frigate_config = SimpleNamespace(
+            proxy=SimpleNamespace(separator=","),
+            auth=SimpleNamespace(roles={"admin": []}),
+            cameras={"front": camera},
+        )
+        with TestClient(app, headers={"remote-role": "admin"}) as client:
+            body = self.rule("smoke_detected", zone="yard").model_dump()
+            paused = client.post("/alert-rules", json=dict(body, enabled=False))
+            self.assertEqual(paused.status_code, 201, paused.text)
+            url = "/alert-rules/" + paused.json()["id"]
+            self.assertEqual(client.put(url, json=body).status_code, 422)
+            yard.objects = []
+            self.assertEqual(client.put(url, json=body).status_code, 200)
+            fire = dict(body, rule_type="fire_detected")
+            self.assertEqual(
+                client.post("/alert-rules/validate", json=fire).status_code, 422
+            )
+            camera.objects.track.append("Flame")
+            self.assertEqual(
+                client.post("/alert-rules/validate", json=fire).status_code, 200
+            )
+            self.assertEqual(
+                client.post(
+                    "/alert-rules", json=dict(fire, object_type="person")
+                ).status_code,
+                422,
+            )
+            camera.detect.enabled = False
+            self.assertEqual(client.post("/alert-rules", json=fire).status_code, 422)

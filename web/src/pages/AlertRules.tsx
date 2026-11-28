@@ -25,6 +25,14 @@ type Definition = {
   notification_channels: Channel[];
 };
 type Saved = Definition & { id: string };
+type Draft = Omit<Definition, "rule_type"> & { rule_type: AlertRuleType | "" };
+const visualTypes = [
+  "object_detected",
+  "zone_enter",
+  "zone_exit",
+  "smoke_detected",
+  "fire_detected",
+];
 type Match = {
   name: string;
   camera: string;
@@ -56,14 +64,14 @@ export default function AlertRules() {
     "alert-rules",
     { refreshInterval: 15000 },
   );
-  const [draft, setDraft] = useState<Definition>(defaults);
+  const [draft, setDraft] = useState<Draft>(defaults);
   const [id, setId] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const timed = ["no_motion", "camera_offline"].includes(draft.rule_type);
-  const objects = ["object_detected", "zone_enter", "zone_exit"].includes(
-    draft.rule_type,
-  );
+  const objects = visualTypes.includes(draft.rule_type);
+  const environmental =
+    draft.rule_type === "smoke_detected" || draft.rule_type === "fire_detected";
   const cams = Object.entries(config?.cameras ?? {}).filter(
     ([k]) => draft.camera === "all" || draft.camera === k,
   );
@@ -73,7 +81,7 @@ export default function AlertRules() {
   const labels = [
     ...new Set(cams.flatMap(([, c]) => c.objects?.track ?? [])),
   ].sort();
-  function update(values: Partial<Definition>) {
+  function update(values: Partial<Draft>) {
     setDraft((d) => ({ ...d, ...values }));
     setNotice("");
   }
@@ -93,14 +101,20 @@ export default function AlertRules() {
     setNotice("");
     try {
       await work();
-    } catch {
-      setNotice(t("error"));
+    } catch (err) {
+      setNotice(
+        axios.isAxiosError(err) &&
+          err.response?.data?.detail === "environmental_detection_unavailable"
+          ? t("environmentUnavailable")
+          : t("error"),
+      );
     } finally {
       setBusy(false);
     }
   }
   async function submit(validate = false) {
     if (
+      !draft.rule_type ||
       !draft.name.trim() ||
       !draft.notification_channels.length ||
       (timed && !draft.duration_seconds) ||
@@ -178,11 +192,7 @@ export default function AlertRules() {
           <AlertRuleTypeSelect
             value={draft.rule_type}
             onChange={(v) => {
-              const useObjects = [
-                "object_detected",
-                "zone_enter",
-                "zone_exit",
-              ].includes(v);
+              const useObjects = visualTypes.includes(v);
               const useDuration = ["no_motion", "camera_offline"].includes(v);
               update({
                 rule_type: v,
@@ -196,6 +206,14 @@ export default function AlertRules() {
               });
             }}
           />
+          {environmental && (
+            <p className="text-sm text-muted-foreground">
+              {draft.rule_type === "smoke_detected"
+                ? t("smokeHelp")
+                : t("fireHelp")}{" "}
+              {t("environmentSafety")}
+            </p>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             {select(
               "camera",
@@ -214,14 +232,15 @@ export default function AlertRules() {
               (v) => (v === "entire_frame" ? t(v) : v),
               !objects,
             )}
-            {select(
-              "object",
-              draft.object_type,
-              ["any", ...labels],
-              (v) => update({ object_type: v }),
-              (v) => (v === "any" ? t(v) : v),
-              !objects,
-            )}
+            {!environmental &&
+              select(
+                "object",
+                draft.object_type,
+                ["any", ...labels],
+                (v) => update({ object_type: v }),
+                (v) => (v === "any" ? t(v) : v),
+                !objects,
+              )}
             {select(
               "severity",
               draft.severity,
@@ -349,34 +368,36 @@ export default function AlertRules() {
             </label>
             <p className="text-sm text-muted-foreground">{t("enabledHelp")}</p>
           </fieldset>
-          <details>
-            <summary>{t("generated")}</summary>
-            <pre className="overflow-x-auto p-2 text-xs">
-              {JSON.stringify(draft, null, 2)}
-            </pre>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() =>
-                void action(async () => {
-                  await navigator.clipboard.writeText(
-                    JSON.stringify(draft, null, 2),
-                  );
-                  setNotice(t("copied"));
-                })
-              }
-            >
-              {t("copy")}
-            </Button>
-          </details>
+          {draft.rule_type && (
+            <details>
+              <summary>{t("generated")}</summary>
+              <pre className="overflow-x-auto p-2 text-xs">
+                {JSON.stringify(draft, null, 2)}
+              </pre>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  void action(async () => {
+                    await navigator.clipboard.writeText(
+                      JSON.stringify(draft, null, 2),
+                    );
+                    setNotice(t("copied"));
+                  })
+                }
+              >
+                {t("copy")}
+              </Button>
+            </details>
+          )}
           <div className="flex flex-wrap gap-2">
-            <Button disabled={busy || !data} type="submit">
+            <Button disabled={busy || !data || !draft.rule_type} type="submit">
               {t("save")}
             </Button>
             <Button
               type="button"
               variant="outline"
-              disabled={busy}
+              disabled={busy || !draft.rule_type}
               onClick={() => void submit(true)}
             >
               {t("validate")}
