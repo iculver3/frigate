@@ -82,7 +82,7 @@ class TestFailedLoginNotices(BaseTestHttp):
         self.failed_logins.record.assert_called_once_with("ghost", ANY)
 
     def test_bad_password_is_recorded_as_known(self):
-        self.assertEqual(self._login("admin", "wrong"), 401)
+        self.assertEqual(self._login("ADMIN", "Correct-horse-battery"), 401)
         self.failed_logins.record.assert_called_once_with("admin", ANY, known=True)
 
     def test_success_is_not_recorded(self):

@@ -18,7 +18,7 @@ import requests
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from joserfc import jwt
-from peewee import DoesNotExist
+from peewee import DoesNotExist, fn
 from slowapi import Limiter
 
 from frigate.api.defs.request.app_body import (
@@ -971,17 +971,27 @@ def login(request: Request, body: AppPostLoginBody):
 
     remote_addr = get_remote_addr(request)
 
-    try:
-        db_user: User = User.get_by_id(user)
-    except DoesNotExist:
+    db_user = User.get_or_none(User.username == user)
+    if db_user is None:
+        # Existing accounts that differ only by case must use their exact spelling.
+        matches = list(
+            User.select().where(fn.LOWER(User.username) == fn.LOWER(user)).limit(2)
+        )
+        if len(matches) == 1:
+            db_user = matches[0]
+
+    if db_user is None:
         # Hash anyway so response timing doesn't reveal which usernames exist
         hash_password(
             password, iterations=request.app.frigate_config.auth.hash_iterations
         )
-        logger.warning(f"Login failed for unknown user '{user}' from {remote_addr}")
+        logger.warning(
+            "Login failed for unknown or ambiguous user '%s' from %s", user, remote_addr
+        )
         failed_logins.record(user, time.time())
         return JSONResponse(content={"message": "Login failed"}, status_code=401)
 
+    user = db_user.username
     password_hash = db_user.password_hash
     if verify_password(password, password_hash):
         role = db_user.role
