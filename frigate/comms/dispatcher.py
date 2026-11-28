@@ -8,6 +8,7 @@ from typing import Any, cast
 
 from peewee import IntegrityError
 
+from frigate.alert_rules.engine import AlertRules
 from frigate.camera import PTZMetrics
 from frigate.camera.activity_manager import AudioActivityManager, CameraActivityManager
 from frigate.comms.base_communicator import Communicator
@@ -121,6 +122,9 @@ class Dispatcher:
 
         self.web_push_client = next(
             (comm for comm in communicators if isinstance(comm, WebPushClient)), None
+        )
+        self.alert_rules = next(
+            (comm for comm in communicators if isinstance(comm, AlertRules)), None
         )
 
         for comm in self.comms:

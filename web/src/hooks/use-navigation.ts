@@ -1,12 +1,18 @@
 import { ENV } from "@/env";
 import { FrigateConfig } from "@/types/frigateConfig";
 import { NavData } from "@/types/navigation";
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
+import { AuthContext } from "@/context/auth-context";
 import { isDesktop } from "react-device-detect";
 import { FaCompactDisc, FaVideo } from "react-icons/fa";
 import { IoSearch } from "react-icons/io5";
 import { LuConstruction } from "react-icons/lu";
-import { MdCategory, MdChat, MdVideoLibrary } from "react-icons/md";
+import {
+  MdCategory,
+  MdChat,
+  MdNotificationsActive,
+  MdVideoLibrary,
+} from "react-icons/md";
 import { TbFaceId } from "react-icons/tb";
 import useSWR from "swr";
 import { useIsAdmin } from "./use-is-admin";
@@ -19,6 +25,7 @@ export const ID_PLAYGROUND = 5;
 export const ID_FACE_LIBRARY = 6;
 export const ID_CLASSIFICATION = 7;
 export const ID_CHAT = 8;
+export const ID_ALERT_RULES = 9;
 
 export default function useNavigation(
   variant: "primary" | "secondary" = "primary",
@@ -27,6 +34,8 @@ export default function useNavigation(
     revalidateOnFocus: false,
   });
   const isAdmin = useIsAdmin();
+  const { auth } = useContext(AuthContext);
+  const showAlertRules = !auth.isLoading && auth.user?.role === "admin";
 
   const hasChatAgent = useMemo(
     () =>
@@ -100,7 +109,21 @@ export default function useNavigation(
           url: "/chat",
           enabled: isAdmin && hasChatAgent,
         },
+        {
+          id: ID_ALERT_RULES,
+          variant,
+          icon: MdNotificationsActive,
+          title: "menu.alertRules",
+          url: "/alert-rules",
+          enabled: isDesktop && showAlertRules,
+        },
       ] as NavData[],
-    [config?.face_recognition?.enabled, hasChatAgent, variant, isAdmin],
+    [
+      config?.face_recognition?.enabled,
+      hasChatAgent,
+      variant,
+      isAdmin,
+      showAlertRules,
+    ],
   );
 }

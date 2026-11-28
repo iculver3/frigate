@@ -36,7 +36,7 @@ test.describe("Auth — admin access @high", () => {
 });
 
 test.describe("Auth — viewer restrictions @high", () => {
-  for (const path of ["/system", "/config", "/logs"]) {
+  for (const path of ["/system", "/config", "/logs", "/alert-rules"]) {
     test(`viewer on ${path} sees AccessDenied`, async ({ frigateApp }) => {
       await frigateApp.installDefaults({ profile: viewerProfile() });
       await frigateApp.page.goto(path);
@@ -91,7 +91,7 @@ test.describe("Auth — viewer nav restrictions (desktop) @high", () => {
     await frigateApp.installDefaults({ profile: viewerProfile() });
     await frigateApp.page.goto("/");
     await frigateApp.page.waitForSelector("#pageRoot", { timeout: 10_000 });
-    for (const href of ["/system", "/config", "/logs"]) {
+    for (const href of ["/system", "/config", "/logs", "/alert-rules"]) {
       await expect(
         frigateApp.page.locator(`aside a[href='${href}']`),
       ).toHaveCount(0);

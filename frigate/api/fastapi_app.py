@@ -15,6 +15,7 @@ from starlette_context.plugins import Plugin
 
 from frigate.api import (
     activity_analysis,
+    alert_rules,
     analytics,
     auth,
     camera,
@@ -150,6 +151,7 @@ def create_fastapi_app(
     # Routes
     # Order of include_router matters: https://fastapi.tiangolo.com/tutorial/path-params/#order-matters
     app.include_router(activity_analysis.router)
+    app.include_router(alert_rules.router)
     app.include_router(analytics.router)
     app.include_router(auth.router)
     app.include_router(camera.router)

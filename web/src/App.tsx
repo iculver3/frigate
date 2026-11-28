@@ -1,5 +1,11 @@
 import Providers from "@/context/providers";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router-dom";
 import Wrapper from "@/components/Wrapper";
 import Sidebar from "@/components/navigation/Sidebar";
 import CommandMenu from "@/components/menu/CommandMenu";
@@ -32,6 +38,7 @@ const UIPlayground = lazy(() => import("@/pages/UIPlayground"));
 const FaceLibrary = lazy(() => import("@/pages/FaceLibrary"));
 const Classification = lazy(() => import("@/pages/ClassificationModel"));
 const Chat = lazy(() => import("@/pages/Chat"));
+const AlertRules = lazy(() => import("@/pages/AlertRules"));
 const Logs = lazy(() => import("@/pages/Logs"));
 const AccessDenied = lazy(() => import("@/pages/AccessDenied"));
 const Replay = lazy(() => import("@/pages/Replay"));
@@ -146,6 +153,16 @@ function DefaultAppView() {
               <Route path="/faces" element={<FaceLibrary />} />
               <Route path="/classification" element={<Classification />} />
               <Route path="/chat" element={<Chat />} />
+              <Route
+                path="/alert-rules"
+                element={
+                  auth.user?.role === "admin" ? (
+                    <AlertRules />
+                  ) : (
+                    <Navigate to="/unauthorized" replace />
+                  )
+                }
+              />
               <Route path="/playground" element={<UIPlayground />} />{" "}
               <Route path="/replay" element={<Replay />} />{" "}
               <Route path="/activity-analysis" element={<ActivityAnalysis />} />

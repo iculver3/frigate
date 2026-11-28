@@ -136,6 +136,155 @@ paths:
       security:
         - frigateAdminAuth: []
       x-required-role: admin
+  /alert-rules:
+    get:
+      tags:
+        - Notifications
+      summary: List Alert Rules
+      description: |-
+        **Access:** Admin role required.
+
+        List saved rules and recent matches.
+      operationId: list_alert_rules_alert_rules_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+    post:
+      tags:
+        - Notifications
+      summary: Create Alert Rule
+      description: |-
+        **Access:** Admin role required.
+
+        Create a rule for the evaluator.
+      operationId: create_alert_rule_alert_rules_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rule'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+  /alert-rules/validate:
+    post:
+      tags:
+        - Notifications
+      summary: Validate Alert Rule
+      description: |-
+        **Access:** Admin role required.
+
+        Validate the configuration without saving it or sending a notification.
+      operationId: validate_alert_rule_alert_rules_validate_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rule'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+  /alert-rules/{rule_id}:
+    put:
+      tags:
+        - Notifications
+      summary: Update Alert Rule
+      description: |-
+        **Access:** Admin role required.
+
+        Edit or pause a rule and reset its condition timers.
+      operationId: update_alert_rule_alert_rules__rule_id__put
+      parameters:
+        - name: rule_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Rule Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rule'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+    delete:
+      tags:
+        - Notifications
+      summary: Delete Alert Rule
+      description: |-
+        **Access:** Admin role required.
+
+        Remove a rule without removing its match history.
+      operationId: delete_alert_rule_alert_rules__rule_id__delete
+      parameters:
+        - name: rule_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Rule Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
   /analytics/preview:
     get:
       tags:
@@ -9946,6 +10095,102 @@ components:
         - last24Hours
         - root
       title: ReviewSummaryResponse
+    Rule:
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 1
+          pattern: ^[^\r\n]+$
+          title: Name
+        enabled:
+          type: boolean
+          title: Enabled
+          default: false
+        rule_type:
+          type: string
+          enum:
+            - no_motion
+            - motion
+            - object_detected
+            - zone_enter
+            - zone_exit
+            - camera_offline
+          title: Rule Type
+        camera:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Camera
+          default: all
+        zone:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Zone
+          default: entire_frame
+        object_type:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Object Type
+          default: any
+        severity:
+          type: string
+          enum:
+            - info
+            - warning
+            - critical
+          title: Severity
+          default: warning
+        duration_seconds:
+          type: integer
+          maximum: 2592000.0
+          minimum: 0.0
+          title: Duration Seconds
+          default: 0
+        minimum_confidence:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Minimum Confidence
+          default: 0
+        schedule:
+          type: string
+          enum:
+            - always
+            - weekdays
+            - weekends
+          title: Schedule
+          default: always
+        cooldown_seconds:
+          type: integer
+          maximum: 2592000.0
+          minimum: 0.0
+          title: Cooldown Seconds
+          default: 1800
+        repeat_while_active:
+          type: boolean
+          title: Repeat While Active
+          default: false
+        notification_channels:
+          items:
+            type: string
+            enum:
+              - email
+              - push
+          type: array
+          maxItems: 2
+          minItems: 1
+          title: Notification Channels
+      additionalProperties: false
+      type: object
+      required:
+        - name
+        - rule_type
+        - notification_channels
+      title: Rule
+      description: Shared schema for the editor, API and evaluator.
     SeverityEnum:
       type: string
       enum:
