@@ -4,6 +4,7 @@ import multiprocessing as mp
 import os
 import secrets
 import shutil
+import time
 from collections.abc import Callable
 from multiprocessing import Queue
 from multiprocessing.managers import DictProxy, SyncManager
@@ -15,6 +16,8 @@ import uvicorn
 from peewee import SqliteDatabase
 from peewee_migrate import Router
 
+from frigate.alert_rules.engine import AlertRules, CameraSample
+from frigate.alert_rules.store import RuleStore
 from frigate.analytics.reporter import AnalyticsReporter
 from frigate.api.auth import hash_password
 from frigate.api.fastapi_app import create_fastapi_app
@@ -349,8 +352,48 @@ class FrigateApp:
             if c.enabled and c.notifications.enabled_in_config
         ]
 
-        if notification_cameras:
-            comms.append(WebPushClient(self.config, self.stop_event))
+        notifier = (
+            WebPushClient(self.config, self.stop_event)
+            if notification_cameras
+            else None
+        )
+        if notifier:
+            comms.append(notifier)
+
+        def permitted(camera: str) -> bool:
+            c = self.config.cameras.get(camera)
+            return bool(
+                c
+                and c.enabled
+                and c.notifications.enabled
+                and notifier
+                and not notifier.is_camera_suspended(camera)
+            )
+
+        def sample(camera: str) -> CameraSample | None:
+            processor = getattr(self, "detected_frames_processor", None)
+            metrics = self.camera_metrics.get(camera)
+            if processor is None or metrics is None:
+                return None
+            return CameraSample(
+                online=metrics.camera_fps.value > 0,
+                motion_available=self.config.cameras[camera].motion.enabled
+                and 0 <= time.time() - processor.get_current_frame_time(camera) < 10,
+                moving=bool(processor.last_motion_detected.get(camera)),
+            )
+
+        comms.append(
+            AlertRules(
+                RuleStore(Path(CONFIG_DIR) / "alert-rules.sqlite"),
+                self.stop_event,
+                sample,
+                lambda: list(self.config.cameras),
+                permitted,
+                lambda rule, camera: (
+                    notifier.send_rule_alert(rule, camera) if notifier else {}
+                ),
+            )
+        )
 
         comms.append(WebSocketClient(self.config))
         comms.append(self.inter_process_communicator)

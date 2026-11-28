@@ -48,6 +48,7 @@ i18n
       "components/input",
       "components/player",
       "views/chat",
+      "views/alertRules",
       "views/classificationModel",
       "views/configEditor",
       "views/events",
