@@ -19,6 +19,7 @@ web/build
 web/node_modules
 web/coverage
 web/.env
+/.env
 core
 !/web/**/*.ts
 .idea/*

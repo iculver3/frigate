@@ -153,12 +153,8 @@ def load_pose_estimator(
     return estimator
 
 
-def _load(
-    model_path: str | Path,
-    device: str,
-    min_confidence: float,
-    profile_prefix: str | None = None,
-) -> tuple[RtmoPoseEstimator, "ort.InferenceSession"]:
+def verified_pose_bytes(model_path: str | Path) -> bytes:
+    """Read and verify the pinned artifact without starting an inference session."""
     path = Path(model_path)
     manifest = json.loads(MODEL_MANIFEST.read_text())
     if not path.is_file() or path.stat().st_size != manifest["size_bytes"]:
@@ -167,6 +163,17 @@ def _load(
         data = model.read(manifest["size_bytes"] + 1)
     if hashlib.sha256(data).hexdigest() != manifest["sha256"]:
         raise ValueError("RTMO-s artifact checksum mismatch")
+    return data
+
+
+def _load(
+    model_path: str | Path,
+    device: str,
+    min_confidence: float,
+    profile_prefix: str | None = None,
+) -> tuple[RtmoPoseEstimator, "ort.InferenceSession"]:
+    path = Path(model_path)
+    data = verified_pose_bytes(path)
 
     import onnxruntime as ort
 

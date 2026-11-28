@@ -15,7 +15,7 @@ from frigate.config import (
     FrigateConfig,
     ZoomingModeEnum,
 )
-from frigate.const import CLIPS_DIR, THUMB_DIR
+from frigate.const import ALERT_FRAME_MAX_AGE, CLIPS_DIR, THUMB_DIR
 from frigate.ptz.autotrack import PtzAutoTracker, calculate_max_target_box
 from frigate.track.tracked_object import TrackedObject
 from frigate.util.body_mask import PersonMask, mask_person_bodies
@@ -52,6 +52,7 @@ class CameraState:
         self._last_frame_shape: tuple[int, int] = self.camera_config.frame_shape_yuv
         self.current_frame_lock = threading.Lock()
         self.current_frame_time = 0.0
+        self.quiet_since: float | None = None
         self.motion_boxes: list[tuple[int, int, int, int]] = []
         self.regions: list[tuple[int, int, int, int]] = []
         self.previous_frame_id: str | None = None
@@ -333,6 +334,7 @@ class CameraState:
                 f"{self.name}: detect resolution changed {self._last_frame_shape} -> {current_shape}, dropping tracked state"
             )
             with self.current_frame_lock:
+                self.quiet_since = None
                 self.tracked_objects.clear()
                 self.motion_boxes = []
                 self.regions = []
@@ -512,11 +514,14 @@ class CameraState:
             "objects": [],
         }
 
+        person_present = False
         for obj in tracked_objects.values():
             object_type = obj.obj_data["label"]
             active = obj.is_active()
 
             if not obj.false_positive:
+                if object_type == "person" and obj.obj_data.get("end_time") is None:
+                    person_present = True
                 label = object_type
                 sub_label = None
 
@@ -614,6 +619,7 @@ class CameraState:
             self.motion_boxes = motion_boxes
             self.regions = regions
 
+            previous_time = self.current_frame_time
             if current_frame is not None:
                 self.current_frame_time = frame_time
                 self._current_frame = np.copy(current_frame)
@@ -623,6 +629,21 @@ class CameraState:
                     and self.frame_manager.frame_is_current(frame_name, frame_time)
                     else None
                 )
+
+            # A non-None mask snapshot means person tracking ran on this exact
+            # frame. Use confirmed tracks, not the mask boxes, to judge presence.
+            if (
+                current_frame is None
+                or self._person_masks is None
+                or not self.camera_config.motion.enabled
+                or motion_boxes
+                or person_present
+            ):
+                self.quiet_since = None
+            elif self.quiet_since is None or not (
+                0 < frame_time - previous_time < ALERT_FRAME_MAX_AGE
+            ):
+                self.quiet_since = frame_time
 
             self.previous_frame_id = frame_name
 

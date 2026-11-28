@@ -298,6 +298,8 @@ class AudioEventMaintainer(threading.Thread):
         self.was_audio_enabled = camera.audio.enabled
 
     def detect_audio(self, audio: np.ndarray) -> None:
+        self.sample_sequence += 1
+        observed_at = time.time()
         if (
             not self.camera_config.audio.enabled
             or self.stop_event.is_set()
@@ -345,7 +347,16 @@ class AudioEventMaintainer(threading.Thread):
         # send audio activity update
         self.requestor.send_data(
             UPDATE_AUDIO_ACTIVITY,
-            {self.camera_config.name: {"detections": audio_detections}},
+            {
+                self.camera_config.name: {
+                    "detections": audio_detections,
+                    "rms": rms,
+                    "observed_at": observed_at,
+                    "sequence": self.sample_sequence
+                    if audio.shape == self.shape
+                    else None,
+                }
+            },
         )
 
         # run audio transcription
@@ -379,6 +390,8 @@ class AudioEventMaintainer(threading.Thread):
         return float(rms), float(dBFS)
 
     def start_or_restart_ffmpeg(self) -> None:
+        # Never join a run of loud chunks across a capture restart.
+        self.sample_sequence = time.time_ns()
         self.audio_listener = start_or_restart_ffmpeg(
             self.ffmpeg_cmd,
             self.logger,

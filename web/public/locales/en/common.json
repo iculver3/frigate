@@ -270,6 +270,7 @@
     "faceLibrary": "Face Library",
     "classification": "Classification",
     "chat": "Chat",
+    "alertRules": "Alert Rules",
     "user": {
       "title": "User",
       "account": "Account",

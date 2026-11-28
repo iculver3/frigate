@@ -11,6 +11,7 @@ import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from multiprocessing.synchronize import Event as MpEvent
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -19,8 +20,10 @@ from py_vapid import Vapid01
 from pywebpush import WebPusher
 from titlecase import titlecase
 
+from frigate.alert_rules.store import Rule
 from frigate.comms.base_communicator import Communicator
 from frigate.comms.config_updater import ConfigSubscriber
+from frigate.comms.smtp import SmtpSettings, SmtpWorker
 from frigate.config import FrigateConfig
 from frigate.config.auth import AuthConfig
 from frigate.config.camera.notification import NOTIFICATION_TTL_SECONDS
@@ -197,6 +200,8 @@ class WebPushClient(Communicator):
         self.notification_queue: queue.Queue[PushNotification] = queue.Queue()
         self.notification_thread: threading.Thread | None = None
         self.suspension_thread: threading.Thread | None = None
+        smtp = SmtpSettings.load(Path(CONFIG_DIR) / "smtp.env")
+        self.smtp = SmtpWorker(smtp, stop_event) if smtp else None
 
         if not self.config.notifications.email:
             logger.warning("Email must be provided for push notifications to be sent.")
@@ -226,6 +231,8 @@ class WebPushClient(Communicator):
         pass
 
     def start(self) -> None:
+        if self.smtp is not None:
+            self.smtp.start()
         self.notification_thread = threading.Thread(
             target=self._process_notifications, daemon=True
         )
@@ -518,6 +525,39 @@ class WebPushClient(Communicator):
             return True
         return False
 
+    def send_rule_alert(self, rule: Rule, camera: str) -> dict[str, str]:
+        """Queue only the requested channels, with normal camera access checks."""
+        title = f"CameraAI [{rule.severity}]: {rule.name}"
+        body = f"{rule.rule_type.replace('_', ' ').capitalize()} on {camera}"
+        if rule.rule_type == "possible_fall":
+            body = f"Possible fall on {camera} (experimental classifier). Check the camera to confirm."
+        status = {}
+        recipient = self.config.notifications.email
+        if "email" in rule.notification_channels:
+            status["email"] = (
+                "queued"
+                if recipient and self.smtp and self.smtp.enqueue(recipient, title, body)
+                else "unavailable"
+            )
+        if "push" in rule.notification_channels:
+            status["push"] = "unavailable"
+            for user, subscriptions in list(self.web_pushers.items()):
+                if (
+                    recipient
+                    and subscriptions
+                    and self._user_has_camera_access(user, camera)
+                ):
+                    self.send_push_notification(
+                        user=user,
+                        payload={},
+                        title=title,
+                        message=body,
+                        direct_url=f"/#{camera}",
+                        ttl=30,
+                    )
+                    status["push"] = "queued"
+        return status
+
     def send_notification_test(self) -> None:
         if not self.config.notifications.email:
             return
@@ -525,6 +565,13 @@ class WebPushClient(Communicator):
         self.check_registrations()
 
         logger.debug("Sending test notification")
+
+        if self.smtp is not None:
+            self.smtp.enqueue(
+                self.config.notifications.email,
+                "CameraAI test notification",
+                "This is a test notification from CameraAI.",
+            )
 
         for user in self.web_pushers:
             self.send_push_notification(
@@ -630,6 +677,12 @@ class WebPushClient(Communicator):
         ttl = 3600 if ended else NOTIFICATION_TTL_SECONDS[self.config.notifications.ttl]
 
         logger.debug(f"Sending push notification for {camera}, review ID {reviewId}")
+
+        if self.smtp is not None and (
+            state == "new"
+            or (state == "update" and payload["before"]["severity"] != "alert")
+        ):
+            self.smtp.enqueue(self.config.notifications.email, title, message)
 
         for user in self.web_pushers:
             if not self._user_has_camera_access(user, camera):
@@ -741,5 +794,7 @@ class WebPushClient(Communicator):
 
     def stop(self) -> None:
         logger.info("Closing notification queue")
+        if self.smtp is not None:
+            self.smtp.join(timeout=2)
         if self.notification_thread is not None:
             self.notification_thread.join()

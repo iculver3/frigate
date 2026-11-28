@@ -63,6 +63,11 @@ class CameraFallDetectionConfig(ActivitySamplingConfig):
 
 
 class FallDetectionConfig(ActivitySamplingConfig):
+    experimental_live_fall: bool = Field(
+        default=False,
+        title="Experimental live fall classifier",
+        description="Evaluate observed standing, rapid descent and sustained down posture on live person tracks. Accuracy is not validated. Only cameras with activity enabled and shadow mode off can publish possible falls.",
+    )
     pose_model_path: str | None = Field(
         default=None,
         title="Local pose model",

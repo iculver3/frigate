@@ -15,6 +15,9 @@ from frigate.data_processing.common.fall_detection.contracts import (
     TrackSample,
 )
 from frigate.data_processing.common.fall_detection.engine import PoseActivityEngine
+from frigate.data_processing.common.fall_detection.live_classifier import (
+    ExperimentalLiveFallClassifier,
+)
 from frigate.data_processing.common.fall_detection.model import (
     RtmoPoseEstimator,
     load_pose_estimator,
@@ -203,6 +206,21 @@ class TestFallEngine(unittest.TestCase):
             self.assertFalse(result.incidents)
         self.assertEqual(body(self.estimator.estimate.return_value).posture, "down")
         self.assertEqual(result.assessments[0].verdict, "insufficient_evidence")
+
+    def test_experimental_live_classifier_rejects_uploads_and_mixed_tracks(self):
+        scorer = ExperimentalLiveFallClassifier()
+        upload = [pose(sample(t), state) for t, state in FALL]
+        live = [replace(p, source_kind="live") for p in upload]
+        self.assertEqual(scorer.score(live).verdict, "positive")
+        self.assertEqual(FallClassifier().score(live).verdict, "unvalidated")
+        for window in (
+            [],
+            upload,
+            [*live[:-1], upload[-1]],
+            [*live[:-1], replace(live[-1], track_id="other")],
+            [*live[:-1], replace(live[-1], source_id="other")],
+        ):
+            self.assertEqual(scorer.score(window).verdict, "insufficient_evidence")
 
     def test_voluntary_motion_and_no_observed_transition(self):
         """Slow or unobserved transitions cannot establish a fall."""

@@ -12,6 +12,7 @@ docs/*
 !docs/src/
 !docs/static/
 .gitignore
+.env
 debug
 config/
 *.pyc
