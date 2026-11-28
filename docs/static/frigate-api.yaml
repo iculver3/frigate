@@ -9957,6 +9957,29 @@ components:
         - status
       title: MotionSearchStatusResponse
       description: Response containing job status and results.
+    PermittedHours:
+      properties:
+        start:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          title: Start
+        end:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          title: End
+        timezone:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Timezone
+      additionalProperties: false
+      type: object
+      required:
+        - start
+        - end
+        - timezone
+      title: PermittedHours
+      description: Daily half-open wall-clock interval in an explicit time zone.
     PlaybackSourceEnum:
       type: string
       enum:
@@ -10115,6 +10138,9 @@ components:
             - object_detected
             - zone_enter
             - zone_exit
+            - zone_occupied
+            - zone_vacant
+            - zone_after_hours
             - possible_fall
             - smoke_detected
             - fire_detected
@@ -10170,6 +10196,10 @@ components:
               minimum: 0.0
             - type: 'null'
           title: Audio Threshold Rms
+        permitted_hours:
+          anyOf:
+            - $ref: '#/components/schemas/PermittedHours'
+            - type: 'null'
         schedule:
           type: string
           enum:

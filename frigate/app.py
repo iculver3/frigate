@@ -341,6 +341,20 @@ class FrigateApp:
     def init_onvif(self) -> None:
         self.onvif_controller = OnvifController(self.config, self.ptz_metrics)
 
+    def _alert_detector_ready(self, camera: str) -> bool:
+        """Check the detector serving this camera, not another model's worker."""
+        scene = self.config.model_for_camera(camera).scene
+        return any(
+            d.detection_queue is self.detection_queues.get(scene)
+            and d.detect_process is not None
+            and d.detect_process.is_alive()
+            and (
+                not (started := d.detection_start.value)
+                or time.monotonic() - started <= 10
+            )
+            for d in self.detectors.values()
+        )
+
     def _alert_camera_sample(self, camera: str) -> CameraSample | None:
         """Read activity and detector health without requiring inference on quiet frames."""
         processor = getattr(self, "detected_frames_processor", None)
@@ -362,19 +376,9 @@ class FrigateApp:
             quiet_since is not None
             and motion_available
             and supports_extended_inactivity(config)
+            and self._alert_detector_ready(camera)
         ):
-            scene = self.config.model_for_camera(camera).scene
-            if any(
-                d.detection_queue is self.detection_queues.get(scene)
-                and d.detect_process is not None
-                and d.detect_process.is_alive()
-                and (
-                    not (started := d.detection_start.value)
-                    or time.monotonic() - started <= 10
-                )
-                for d in self.detectors.values()
-            ):
-                quiet_interval = (quiet_since, frame_time)
+            quiet_interval = (quiet_since, frame_time)
         return CameraSample(
             online=metrics.camera_fps.value > 0,
             motion_available=motion_available,
@@ -422,6 +426,7 @@ class FrigateApp:
                 lambda rule, camera: (
                     notifier.send_rule_alert(rule, camera) if notifier else {}
                 ),
+                self._alert_detector_ready,
             )
         )
 

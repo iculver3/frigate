@@ -1,4 +1,73 @@
 import { test, expect } from "../fixtures/frigate-test";
+import config from "../fixtures/mock-data/config-snapshot.json" with { type: "json" };
+
+test("zone rules restore permitted hours on edit and clear them on type change @mobile", async ({
+  frigateApp,
+}) => {
+  const { page } = frigateApp;
+  const camera = config.cameras.front_door;
+  await page.route("**/api/config", (route) =>
+    route.fulfill({
+      json: {
+        ...config,
+        ui: { ...config.ui, timezone: "America/Denver" },
+        cameras: {
+          front_door: { ...camera, zones: { yard: { enabled: true } } },
+        },
+      },
+    }),
+  );
+  let saved: Record<string, unknown>[] = [];
+  await page.route("**/api/alert-rules", async (route) => {
+    if (route.request().method() === "POST") {
+      saved = [
+        ...saved,
+        { ...route.request().postDataJSON(), id: String(saved.length) },
+      ];
+      await route.fulfill({ status: 201, json: {} });
+    } else await route.fulfill({ json: { rules: saved, history: [] } });
+  });
+  await frigateApp.goto("/alert-rules");
+  await page.getByLabel("Rule name").fill("Yard");
+  await page.getByLabel("Rule section").selectOption("zone");
+  const choose = async (name: RegExp) => {
+    await page.getByLabel("Rule type").click();
+    await page.getByRole("option", { name }).click();
+  };
+  await choose(/^R11:/);
+  await expect(page.getByLabel("Monitoring zone")).toHaveValue("yard");
+  await expect(page.getByLabel("Object classification")).toBeEnabled();
+  await expect(page.getByRole("slider")).toBeDisabled();
+  await choose(/^R16:/);
+  await expect(page.getByLabel(/Time zone/)).toHaveValue("America/Denver");
+  await page.getByLabel("Permitted from").fill("22:00");
+  await page.getByLabel("Permitted until").fill("06:00");
+  await page.getByRole("button", { name: "Save rule" }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  expect(saved[0]).toMatchObject({
+    rule_type: "zone_after_hours",
+    enabled: false,
+    zone: "yard",
+    permitted_hours: {
+      start: "22:00",
+      end: "06:00",
+      timezone: "America/Denver",
+    },
+  });
+  await expect(page.getByLabel("Permitted from")).toHaveValue("22:00");
+  await page.getByRole("button", { name: "Clone", exact: true }).click();
+  await expect(page.getByLabel("Permitted until")).toHaveValue("06:00");
+  await choose(/^R12:/);
+  await expect(page.getByLabel("Permitted until")).toHaveCount(0);
+  await page.getByRole("button", { name: "Save rule" }).click();
+  await expect.poll(() => saved.length).toBe(2);
+  expect(saved[1]).toMatchObject({
+    rule_type: "zone_vacant",
+    enabled: false,
+    minimum_confidence: 0,
+  });
+  expect(saved[1]).not.toHaveProperty("permitted_hours");
+});
 
 test("admin creates and activates a timed alert rule", async ({
   frigateApp,
@@ -109,6 +178,9 @@ test("rule type catalog groups all rules and skips unavailable options @mobile",
     "R02: Motion detected",
     "R09: Area entered",
     "R10: Area exited",
+    "R11: Area occupied",
+    "R12: Area vacant",
+    "R16: Unauthorized time-of-day entry",
     "R22: Specified object detected",
     "R37: Possible fall detected",
     "R61: Possible smoke detected",

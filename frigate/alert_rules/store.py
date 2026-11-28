@@ -4,9 +4,11 @@ import json
 import sqlite3
 import threading
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Self
 from uuid import uuid4
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -19,6 +21,9 @@ RuleType = Literal[
     "object_detected",
     "zone_enter",
     "zone_exit",
+    "zone_occupied",
+    "zone_vacant",
+    "zone_after_hours",
     "possible_fall",
     "smoke_detected",
     "fire_detected",
@@ -51,6 +56,33 @@ ENVIRONMENT_LABELS = {
     "fire_detected": {"fire", "flame", "flames"},
 }
 OBJECT_RULES = {"object_detected", "zone_enter", "zone_exit", *ENVIRONMENT_LABELS}
+ZONE_FRAME_RULES = {"zone_occupied", "zone_vacant", "zone_after_hours"}
+
+
+class PermittedHours(BaseModel):
+    """Daily half-open wall-clock interval in an explicit time zone."""
+
+    model_config = ConfigDict(extra="forbid")
+    start: str = Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+    end: str = Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+    timezone: str = Field(min_length=1, max_length=128)
+
+    @model_validator(mode="after")
+    def valid_window(self) -> Self:
+        if self.start == self.end:
+            raise ValueError("Opening and closing times must differ")
+        try:
+            ZoneInfo(self.timezone)
+        except (ZoneInfoNotFoundError, ValueError) as error:
+            raise ValueError("Unknown time zone") from error
+        return self
+
+    def allows(self, stamp: float) -> bool:
+        """Check the local time at entry, including overnight intervals."""
+        local = datetime.fromtimestamp(stamp, ZoneInfo(self.timezone)).strftime("%H:%M")
+        if self.start < self.end:
+            return self.start <= local < self.end
+        return local >= self.start or local < self.end
 
 
 def supports_extended_inactivity(camera: "CameraConfig") -> bool:
@@ -100,6 +132,7 @@ class Rule(BaseModel):
     )
     minimum_confidence: float = Field(default=0, ge=0, le=1)
     audio_threshold_rms: int | None = Field(default=None, ge=0, lt=32768)
+    permitted_hours: PermittedHours | None = None
     schedule: Literal["always", "weekdays", "weekends"] = "always"
     cooldown_seconds: int = Field(default=1800, ge=0, le=2592000)
     repeat_while_active: bool = False
@@ -122,7 +155,11 @@ class Rule(BaseModel):
             raise ValueError(
                 "This event rule does not use a duration or repeat interval"
             )
-        if self.rule_type not in OBJECT_RULES and (
+        if (self.rule_type == "zone_after_hours") != (self.permitted_hours is not None):
+            raise ValueError("Only after-hours entry requires permitted hours")
+        if self.rule_type in ZONE_FRAME_RULES and self.minimum_confidence:
+            raise ValueError("Zone membership uses confirmed tracks, not frame scores")
+        if self.rule_type not in OBJECT_RULES | ZONE_FRAME_RULES and (
             self.object_type != "any"
             or (self.minimum_confidence and self.rule_type not in AUDIO_LABELS)
             or self.zone != "entire_frame"
@@ -135,6 +172,17 @@ class Rule(BaseModel):
         if self.rule_type in ENVIRONMENT_LABELS and self.object_type != "any":
             raise ValueError("This rule type already specifies its detection labels")
         return self
+
+
+def supports_zone_rule(camera: "CameraConfig", rule: Rule) -> bool:
+    """Require an enabled zone that can observe the requested classification."""
+    zone = camera.zones.get(rule.zone)
+    if not (camera.enabled and camera.detect.enabled and zone and zone.enabled):
+        return False
+    tracked = set(camera.objects.track)
+    if zone.objects:
+        tracked.intersection_update(zone.objects)
+    return bool(tracked) if rule.object_type == "any" else rule.object_type in tracked
 
 
 class RuleStore:
@@ -160,15 +208,20 @@ class RuleStore:
             row["id"]: Rule.model_validate_json(row["definition"])
             for row in self.db.execute("SELECT * FROM rules")
         }
-        self._refresh_audio_targets()
+        self._refresh_targets()
 
-    def _refresh_audio_targets(self) -> None:
+    def _refresh_targets(self) -> None:
         # Immutable snapshot for the audio IPC thread; avoid enqueueing samples
         # from every camera just because an unrelated rule exists.
         self.audio_targets = frozenset(
             r.camera
             for r in self.rules.values()
             if r.enabled and r.rule_type in AUDIO_RULES
+        )
+        self.zone_rules = tuple(
+            (key, rule)
+            for key, rule in self.rules.items()
+            if rule.enabled and rule.rule_type in ZONE_FRAME_RULES
         )
 
     @contextmanager
@@ -188,7 +241,7 @@ class RuleStore:
             )
             db.execute("DELETE FROM state WHERE rule=?", (key,))
             self.rules[key] = rule
-            self._refresh_audio_targets()
+            self._refresh_targets()
         return key
 
     def delete(self, key: str) -> None:
@@ -197,7 +250,7 @@ class RuleStore:
                 raise KeyError(key)
             db.execute("DELETE FROM rules WHERE id=?", (key,))
             del self.rules[key]
-            self._refresh_audio_targets()
+            self._refresh_targets()
 
     def listing(self) -> dict:
         with self.lock:

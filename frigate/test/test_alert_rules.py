@@ -157,6 +157,9 @@ class TestAlertRules(TestCase):
         detector.detection_start.value = 0
         app.detection_queues = {"general": detector.detection_queue}
         app.detectors = {"cpu": detector}
+        app._alert_detector_ready.side_effect = lambda c: (
+            FrigateApp._alert_detector_ready(app, c)
+        )
         metrics = Mock()
         metrics.camera_fps.value = 5
         app.camera_metrics = {"front": metrics}

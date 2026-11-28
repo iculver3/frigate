@@ -4,6 +4,7 @@ import json
 import logging
 import queue
 import threading
+import time
 from collections import defaultdict
 from enum import Enum
 from multiprocessing import Queue as MpQueue
@@ -14,6 +15,7 @@ import cv2
 import numpy as np
 from peewee import SQL, DoesNotExist
 
+from frigate.alert_rules.zones import ZoneMonitor
 from frigate.camera.state import CameraState
 from frigate.comms.detections_updater import DetectionPublisher, DetectionTypeEnum
 from frigate.comms.dispatcher import Dispatcher
@@ -35,6 +37,7 @@ from frigate.config.camera.updater import (
     CameraConfigUpdateSubscriber,
 )
 from frigate.const import (
+    ALERT_FRAME_MAX_AGE,
     FAST_QUEUE_TIMEOUT,
     UPDATE_CAMERA_ACTIVITY,
     UPSERT_REVIEW_SEGMENT,
@@ -90,6 +93,7 @@ class TrackedObjectProcessor(threading.Thread):
             [
                 CameraConfigUpdateEnum.add,
                 CameraConfigUpdateEnum.enabled,
+                CameraConfigUpdateEnum.detect,
                 CameraConfigUpdateEnum.motion,
                 CameraConfigUpdateEnum.objects,
                 CameraConfigUpdateEnum.remove,
@@ -263,6 +267,39 @@ class TrackedObjectProcessor(threading.Thread):
         camera_state.on("end", end)
         camera_state.on("snapshot", snapshot)
         camera_state.on("camera_activity", camera_activity)
+        engine = self.dispatcher.alert_rules
+        if engine is not None:
+            monitor = ZoneMonitor()
+
+            def zone_frame(
+                stamp: float,
+                tracks: dict[str, TrackedObject],
+                readable: bool,
+                frame_name: str,
+            ) -> None:
+                rules = engine.store.zone_rules
+                if stamp <= monitor.stamp:
+                    return
+                if not rules or not any(r.camera in ("all", camera) for _, r in rules):
+                    monitor.reset()
+                    return
+                if not (
+                    readable
+                    and 0 <= time.time() - stamp < ALERT_FRAME_MAX_AGE
+                    and camera_state.camera_config.detect.enabled
+                    and self.frame_manager.frame_is_current(frame_name, stamp)
+                    and engine.permitted(camera)
+                    and engine.detector_ready(camera)
+                ):
+                    monitor.reset()
+                    return
+                for match in monitor.observe(
+                    camera, camera_state.camera_config, rules, stamp, tracks.values()
+                ):
+                    engine.enqueue_zone_match(match)
+
+            camera_state.on("zone_frame", zone_frame)
+            camera_state.on("zone_reset", monitor.reset)
 
         with self.camera_states_lock:
             self.camera_states[camera] = camera_state
@@ -802,6 +839,11 @@ class TrackedObjectProcessor(threading.Thread):
         while not self.stop_event.is_set():
             # check for config updates
             updated_topics = self.camera_config_subscriber.check_for_updates()
+            for topic in ("enabled", "detect", "objects", "zones"):
+                for camera in updated_topics.get(topic, []):
+                    if state := self.camera_states.get(camera):
+                        for callback in state.callbacks["zone_reset"]:
+                            callback()
 
             # a single drain can carry several topics at once, so add and
             # remove are handled independently rather than as exclusive branches
@@ -887,6 +929,7 @@ class TrackedObjectProcessor(threading.Thread):
                     motion_boxes,
                     regions,
                     person_masks,
+                    detection_enabled,
                 ) = self.tracked_objects_queue.get(True, 1)
             except queue.Empty:
                 continue
@@ -910,6 +953,7 @@ class TrackedObjectProcessor(threading.Thread):
                 motion_boxes,
                 regions,
                 person_masks,
+                detection_enabled,
             )
 
             self.update_mqtt_motion(camera, camera_config, frame_time, motion_boxes)

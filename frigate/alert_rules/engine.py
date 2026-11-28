@@ -23,7 +23,9 @@ from frigate.alert_rules.store import (
     RuleStore,
     RuleType,
 )
+from frigate.alert_rules.zones import ZoneMatch
 from frigate.comms.base_communicator import Communicator
+from frigate.const import ALERT_FRAME_MAX_AGE
 from frigate.data_processing.common.fall_detection.live_classifier import (
     LIVE_FALL_VERSION,
 )
@@ -135,6 +137,7 @@ class AlertRules(Communicator):
         cameras: Callable[[], list[str]],
         permitted: Callable[[str], bool],
         deliver: Callable[[Rule, str], dict[str, str]],
+        detector_ready: Callable[[str], bool] = lambda _: False,
     ):
         self.store = store
         self.stop_event = stop_event
@@ -142,6 +145,7 @@ class AlertRules(Communicator):
         self.cameras = cameras
         self.permitted = permitted
         self.deliver = deliver
+        self.detector_ready = detector_ready
         self.queue: queue.Queue = queue.Queue(maxsize=1024)
         self.thread = threading.Thread(
             target=self._run, name="alert_rules", daemon=True
@@ -193,6 +197,23 @@ class AlertRules(Communicator):
                 logger.warning("Alert rule input queue full; dropping observation")
                 self.last_drop_warning = time.monotonic()
 
+    def enqueue_zone_match(self, match: ZoneMatch) -> None:
+        """Deliver outside the tracker thread, never through an external topic."""
+        self._enqueue("zone_match", match)
+
+    def observe_zone_match(self, match: ZoneMatch, now: float) -> None:
+        """Discard stale, suspended or superseded notifications."""
+        if not (
+            0 <= now - match.stamp < ALERT_FRAME_MAX_AGE
+            and self.permitted(match.camera)
+            and self._scheduled(match.rule, match.stamp)
+            and self._scheduled(match.rule, now)
+        ):
+            return
+        with self.store.transaction():
+            if self.store.rules.get(match.key) is match.rule:
+                self._fire(match.key, match.rule, match.camera, now, match.token)
+
     def _run(self) -> None:
         deadline = time.monotonic()
         while not self.stop_event.is_set():
@@ -204,7 +225,9 @@ class AlertRules(Communicator):
                     topic, payload, stamp = self.queue.get(timeout=0.5)
                 except queue.Empty:
                     continue
-                if isinstance(payload, AudioChunk):
+                if isinstance(payload, ZoneMatch):
+                    self.observe_zone_match(payload, time.time())
+                elif isinstance(payload, AudioChunk):
                     self.observe_audio(payload, time.time())
                 else:
                     self.observe(topic, payload, stamp)
