@@ -47,6 +47,8 @@
   "documentTitle": "Review - CameraAI",
   "recordings": {
     "delete": "Delete recording",
+    "deleteSelected": "Delete selected recordings",
+    "select": "Select recording from {{camera}}",
     "confirmDelete_one": "Permanently delete this review item and the recording segments that overlap its time on {{cameras}}? This cannot be undone.",
     "confirmDelete_other": "Permanently delete these {{count}} review items and the recording segments that overlap their times on {{cameras}}? This cannot be undone.",
     "documentTitle": "Recordings - CameraAI",

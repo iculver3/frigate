@@ -54,6 +54,7 @@ import useSWR from "swr";
 import MotionReviewTimeline from "@/components/timeline/MotionReviewTimeline";
 import { baseUrl } from "@/api/baseUrl";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -414,7 +415,11 @@ export default function EventView({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("recordings.delete")}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {reviewsToDelete.length > 1
+                ? t("recordings.deleteSelected")
+                : t("recordings.delete")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
               {t("recordings.confirmDelete", {
                 count: reviewsToDelete.length,
@@ -447,9 +452,12 @@ export default function EventView({
             type="single"
             size="sm"
             value={severityToggle}
-            onValueChange={(value: ReviewSeverity) =>
-              value ? setSeverityToggle(value) : null
-            } // don't allow the severity to be unselected
+            onValueChange={(value: ReviewSeverity) => {
+              if (value) {
+                setSelectedReviews([]);
+                setSeverityToggle(value);
+              }
+            }}
           >
             <ToggleGroupItem
               className={cn(
@@ -976,19 +984,31 @@ function DetectionReview({
                           : "outline-transparent duration-500",
                       )}
                     />
-                    {onDeleteRecording &&
-                      value.end_time != null &&
-                      !selectedReviews.length && (
-                        <Button
-                          size="icon"
-                          className="absolute right-1 top-1 z-20 bg-black/60 text-white hover:bg-destructive"
-                          aria-label={t("recordings.delete")}
-                          title={t("recordings.delete")}
-                          onClick={() => onDeleteRecording(value)}
-                        >
-                          <HiTrash className="size-5" />
-                        </Button>
-                      )}
+                    {onDeleteRecording && value.end_time != null && (
+                      <div className="absolute right-1 top-1 z-40 flex items-center gap-1">
+                        {!selectedReviews.length && (
+                          <Button
+                            size="icon"
+                            className="bg-black/60 text-white hover:bg-destructive"
+                            aria-label={t("recordings.delete")}
+                            title={t("recordings.delete")}
+                            onClick={() => onDeleteRecording(value)}
+                          >
+                            <HiTrash className="size-5" />
+                          </Button>
+                        )}
+                        <Checkbox
+                          className="size-8 rounded-md border-white bg-black/60"
+                          aria-label={t("recordings.select", {
+                            camera: value.camera,
+                          })}
+                          checked={selected}
+                          onCheckedChange={() =>
+                            onSelectReview(value, true, false)
+                          }
+                        />
+                      </div>
+                    )}
                   </div>
                 );
               })
