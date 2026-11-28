@@ -57,6 +57,7 @@ def create_clip_analyzer(
         )
         if (
             device is None
+            or model.path is None
             or "CUDAExecutionProvider" not in ort.get_available_providers()
         ):
             raise ClipError("detector_unavailable", 503)
