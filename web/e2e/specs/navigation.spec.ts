@@ -9,32 +9,35 @@
 import { test, expect } from "../fixtures/frigate-test";
 import { BasePage } from "../pages/base.page";
 
-const PRIMARY_ROUTES = ["/review", "/explore", "/export"] as const;
+const SHARED_ROUTES = ["/review", "/explore"] as const;
 
 test.describe("Navigation — primary links @critical", () => {
   test("every primary link is visible and navigates", async ({
     frigateApp,
   }) => {
     await frigateApp.goto("/");
-    for (const route of PRIMARY_ROUTES) {
+    const routes = frigateApp.isMobile
+      ? SHARED_ROUTES
+      : [...SHARED_ROUTES, "/export"];
+    for (const route of routes) {
       await expect(
         frigateApp.page.locator(`a[href="${route}"]`).first(),
       ).toBeVisible();
     }
     const base = new BasePage(frigateApp.page, !frigateApp.isMobile);
-    for (const route of PRIMARY_ROUTES) {
+    for (const route of routes) {
       await base.navigateTo(route);
       await expect(frigateApp.page).toHaveURL(new RegExp(route));
       await expect(frigateApp.page.locator("#pageRoot")).toBeVisible();
     }
   });
 
-  test("logo links home on desktop", async ({ frigateApp }) => {
-    test.skip(frigateApp.isMobile, "Sidebar logo is desktop-only");
+  test("desktop sidebar has one link back to Live", async ({ frigateApp }) => {
+    test.skip(frigateApp.isMobile, "Desktop sidebar");
     await frigateApp.goto("/review");
-    await frigateApp.page
-      .getByRole("link", { name: "CameraAI", exact: true })
-      .click();
+    const liveLink = frigateApp.page.locator('aside a[href="/"]');
+    await expect(liveLink).toHaveCount(1);
+    await liveLink.click();
     await expect(frigateApp.page).toHaveURL(/\/$/);
   });
 
@@ -71,10 +74,9 @@ test.describe("Navigation — conditional items @critical", () => {
     ).toBeVisible();
   });
 
-  test("/chat is hidden when no agent has the chat role (desktop)", async ({
+  test("/chat is hidden when no agent has the chat role", async ({
     frigateApp,
   }) => {
-    test.skip(frigateApp.isMobile, "Desktop sidebar");
     await frigateApp.installDefaults({
       config: {
         genai: {
@@ -92,10 +94,9 @@ test.describe("Navigation — conditional items @critical", () => {
     ).toHaveCount(0);
   });
 
-  test("/chat is visible when an agent has the chat role (desktop)", async ({
+  test("/chat opens when an agent has the chat role", async ({
     frigateApp,
   }) => {
-    test.skip(frigateApp.isMobile, "Desktop sidebar");
     await frigateApp.installDefaults({
       config: {
         genai: {
@@ -108,9 +109,14 @@ test.describe("Navigation — conditional items @critical", () => {
       },
     });
     await frigateApp.goto("/");
-    await expect(
-      frigateApp.page.locator('a[href="/chat"]').first(),
-    ).toBeVisible();
+    const base = new BasePage(frigateApp.page, !frigateApp.isMobile);
+    const nav = frigateApp.isMobile ? base.bottombar : base.sidebar;
+    await expect(nav.locator('a[href="/export"]')).toHaveCount(
+      frigateApp.isMobile ? 0 : 1,
+    );
+    await nav.locator('a[href="/chat"]').click();
+    await expect(frigateApp.page).toHaveURL("/chat");
+    await expect(frigateApp.page.getByPlaceholder(/ask/i)).toBeVisible();
   });
 
   test("/classification is visible for admin on desktop", async ({
@@ -186,7 +192,7 @@ test.describe("Navigation — mobile @critical @mobile", () => {
     test.skip(!frigateApp.isMobile, "Mobile-only");
     await frigateApp.goto("/");
     await expect(frigateApp.page.locator("aside")).toHaveCount(0);
-    for (const route of PRIMARY_ROUTES) {
+    for (const route of SHARED_ROUTES) {
       await expect(
         frigateApp.page.locator(`a[href="${route}"]`).first(),
       ).toBeVisible();

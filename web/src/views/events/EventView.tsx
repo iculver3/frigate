@@ -53,7 +53,19 @@ import { IoMdArrowRoundBack } from "react-icons/io";
 import useSWR from "swr";
 import MotionReviewTimeline from "@/components/timeline/MotionReviewTimeline";
 import { baseUrl } from "@/api/baseUrl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { HiTrash } from "react-icons/hi";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import BlurredIconButton from "@/components/button/BlurredIconButton";
 import {
   DropdownMenu,
@@ -123,6 +135,7 @@ type EventViewProps = {
   setMotionPreviewsCamera: (camera: string | null) => void;
   setMotionSearchCamera: (camera: string) => void;
   pullLatestData: () => void;
+  onReviewsDeleted: (ids: string[]) => void;
   updateFilter: (filter: ReviewFilter) => void;
 };
 export default function EventView({
@@ -145,6 +158,7 @@ export default function EventView({
   setMotionPreviewsCamera,
   setMotionSearchCamera,
   pullLatestData,
+  onReviewsDeleted,
   updateFilter,
 }: EventViewProps) {
   const { t } = useTranslation(["views/events"]);
@@ -205,6 +219,36 @@ export default function EventView({
   // review interaction
 
   const [selectedReviews, setSelectedReviews] = useState<ReviewSegment[]>([]);
+  const isAdmin = useIsAdmin();
+  const [reviewsToDelete, setReviewsToDelete] = useState<ReviewSegment[]>([]);
+  const deleteRecordings = async (items: ReviewSegment[]) => {
+    if (!isAdmin || !items.length || items.some((item) => !item.end_time)) {
+      return;
+    }
+    const ids = items.map((item) => item.id);
+    try {
+      await axios.post("reviews/delete", { ids });
+    } catch (error) {
+      toast.error(
+        t("recording.confirmDelete.toast.error", {
+          ns: "components/dialog",
+          error: axios.isAxiosError(error)
+            ? (error.response?.data?.message ??
+              error.response?.data?.detail ??
+              error.message)
+            : String(error),
+        }),
+        { position: "top-center" },
+      );
+      return;
+    }
+    setSelectedReviews([]);
+    onReviewsDeleted(ids);
+    toast.success(
+      t("recording.confirmDelete.toast.success", { ns: "components/dialog" }),
+      { position: "top-center" },
+    );
+  };
   const onSelectReview = useCallback(
     (review: ReviewSegment, ctrl: boolean, detail: boolean) => {
       if (selectedReviews.length > 0 || ctrl) {
@@ -364,6 +408,35 @@ export default function EventView({
   return (
     <div className="flex size-full flex-col pt-2 md:py-2">
       <Toaster closeButton={true} />
+      <AlertDialog
+        open={reviewsToDelete.length > 0}
+        onOpenChange={(open) => !open && setReviewsToDelete([])}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("recordings.delete")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("recordings.confirmDelete", {
+                count: reviewsToDelete.length,
+                cameras: [
+                  ...new Set(reviewsToDelete.map((r) => r.camera)),
+                ].join(", "),
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {t("button.cancel", { ns: "common" })}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className={buttonVariants({ variant: "destructive" })}
+              onClick={() => deleteRecordings(reviewsToDelete)}
+            >
+              {t("button.delete", { ns: "common" })}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {!motionPreviewsOpen && (
         <div className="relative mb-2 flex h-11 items-center justify-between pl-2 pr-2 md:pl-3">
           {isMobile && (
@@ -482,6 +555,11 @@ export default function EventView({
               selectedReviews={selectedReviews}
               setSelectedReviews={setSelectedReviews}
               onExport={exportReview}
+              onDelete={(items, skipConfirmation) =>
+                skipConfirmation
+                  ? deleteRecordings(items)
+                  : setReviewsToDelete(items)
+              }
               pullLatestData={pullLatestData}
             />
           )}
@@ -502,6 +580,9 @@ export default function EventView({
             relevantPreviews={relevantPreviews}
             selectedReviews={selectedReviews}
             itemsToReview={reviewCounts[severityToggle]}
+            onDeleteRecording={
+              isAdmin ? (item) => setReviewsToDelete([item]) : undefined
+            }
             severity={severity}
             filter={filter}
             timeRange={timeRange}
@@ -542,6 +623,7 @@ export default function EventView({
 }
 
 type DetectionReviewProps = {
+  onDeleteRecording?: (review: ReviewSegment) => void;
   contentRef: MutableRefObject<HTMLDivElement | null>;
   reviewItems?: {
     all: ReviewSegment[];
@@ -574,6 +656,7 @@ type DetectionReviewProps = {
   pullLatestData: () => void;
 };
 function DetectionReview({
+  onDeleteRecording,
   contentRef,
   reviewItems,
   currentItems,
@@ -893,6 +976,19 @@ function DetectionReview({
                           : "outline-transparent duration-500",
                       )}
                     />
+                    {onDeleteRecording &&
+                      value.end_time != null &&
+                      !selectedReviews.length && (
+                        <Button
+                          size="icon"
+                          className="absolute right-1 top-1 z-20 bg-black/60 text-white hover:bg-destructive"
+                          aria-label={t("recordings.delete")}
+                          title={t("recordings.delete")}
+                          onClick={() => onDeleteRecording(value)}
+                        >
+                          <HiTrash className="size-5" />
+                        </Button>
+                      )}
                   </div>
                 );
               })
