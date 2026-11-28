@@ -620,7 +620,7 @@
           "x-public": true
         },
         "plus_api_key": {
-          "description": "Whether a Frigate+ API key is set",
+          "description": "Whether a Plus API key is set",
           "title": "Plus Api Key",
           "type": "boolean",
           "x-public": false
@@ -921,7 +921,7 @@
           "x-public": true
         },
         "uptime_hours": {
-          "description": "Hours since Frigate started",
+          "description": "Hours since CameraAI started",
           "minimum": 0,
           "title": "Uptime Hours",
           "type": "integer",
@@ -1024,7 +1024,7 @@
         },
         "install_type": {
           "$ref": "#/$defs/InstallType",
-          "description": "How Frigate is installed",
+          "description": "How CameraAI is installed",
           "x-public": true
         },
         "kernel": {
@@ -1041,7 +1041,7 @@
           "x-public": true
         },
         "version": {
-          "description": "Frigate version string",
+          "description": "CameraAI version string",
           "maxLength": 32,
           "title": "Version",
           "type": "string",
