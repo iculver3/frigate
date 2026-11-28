@@ -55,10 +55,11 @@ export default function ReviewActionGroup({
     pullLatestData();
   }, [selectedReviews, setSelectedReviews, pullLatestData, allReviewed]);
 
-  const [bypassDialog, setBypassDialog] = useState(false);
+  const [shiftHeld, setShiftHeld] = useState(false);
+  const bypassDialog = shiftHeld && selectedReviews.length === 1;
 
   useKeyboardListener(["Shift"], (_, modifiers) => {
-    setBypassDialog(modifiers.shift);
+    setShiftHeld(modifiers.shift);
     return false;
   });
 
