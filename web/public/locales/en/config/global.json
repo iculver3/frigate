@@ -1369,6 +1369,10 @@
       "label": "Maximum live frame lag",
       "description": "Discard samples older than this many seconds, including inference time."
     },
+    "experimental_live_fall": {
+      "label": "Experimental live fall classifier",
+      "description": "Evaluate observed standing, rapid descent and sustained down posture on live person tracks. Accuracy is not validated. Only cameras with activity enabled and shadow mode off can publish possible falls."
+    },
     "pose_model_path": {
       "label": "Local pose model",
       "description": "Path to the checksum-verified local pose model. No model is downloaded."

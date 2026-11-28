@@ -529,6 +529,8 @@ class WebPushClient(Communicator):
         """Queue only the requested channels, with normal camera access checks."""
         title = f"CameraAI [{rule.severity}]: {rule.name}"
         body = f"{rule.rule_type.replace('_', ' ').capitalize()} on {camera}"
+        if rule.rule_type == "possible_fall":
+            body = f"Possible fall on {camera} (experimental classifier). Check the camera to confirm."
         status = {}
         recipient = self.config.notifications.email
         if "email" in rule.notification_channels:

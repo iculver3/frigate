@@ -2,9 +2,16 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from frigate.alert_rules.store import ENVIRONMENT_LABELS, Rule
+from frigate.alert_rules.store import (
+    AUDIO_RULES,
+    ENVIRONMENT_LABELS,
+    Rule,
+    supports_audio_rule,
+    supports_extended_inactivity,
+)
 from frigate.api.auth import require_role
 from frigate.api.defs.tags import Tags
+from frigate.data_processing.common.fall_detection.model import verified_pose_bytes
 
 router = APIRouter(
     prefix="/alert-rules",
@@ -25,6 +32,43 @@ def _validate(rule: Rule, request: Request):
     if rule.camera != "all" and rule.camera not in cameras:
         raise HTTPException(422, "Unknown camera")
     targets = list(cameras.values()) if rule.camera == "all" else [cameras[rule.camera]]
+    if rule.enabled and rule.rule_type in AUDIO_RULES:
+        if not any(supports_audio_rule(c, rule.rule_type) for c in targets):
+            raise HTTPException(422, "audio_detection_unavailable")
+        return
+    if rule.enabled and rule.rule_type == "extended_inactivity":
+        if not any(supports_extended_inactivity(c) for c in targets):
+            raise HTTPException(422, "extended_inactivity_unavailable")
+        return
+    if rule.enabled and rule.rule_type == "possible_fall":
+        config = request.app.frigate_config.fall_detection
+        if not config.experimental_live_fall or not any(
+            c.enabled
+            and c.detect.enabled
+            and "person" in c.objects.track
+            and c.fall_detection.enabled
+            and not c.fall_detection.shadow_mode
+            and not c.fall_detection.viewpoint_limit(
+                c.onvif.host, c.onvif.autotracking.enabled
+            )
+            and (
+                not c.fall_detection.required_zones
+                or any(
+                    z.enabled and (not z.objects or "person" in z.objects)
+                    for name, z in c.zones.items()
+                    if name in c.fall_detection.required_zones
+                )
+            )
+            for c in targets
+        ):
+            raise HTTPException(422, "live_fall_unavailable")
+        if not config.pose_model_path:
+            raise HTTPException(422, "fall_pose_model_unavailable")
+        try:
+            verified_pose_bytes(config.pose_model_path)
+        except (ValueError, OSError):
+            raise HTTPException(422, "fall_pose_model_unavailable") from None
+        return
     if rule.enabled and (hazard_labels := ENVIRONMENT_LABELS.get(rule.rule_type)):
         for camera in targets:
             if not camera.enabled or not camera.detect.enabled:

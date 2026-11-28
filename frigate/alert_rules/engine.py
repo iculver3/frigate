@@ -2,6 +2,7 @@
 
 import json
 import logging
+import math
 import queue
 import threading
 import time
@@ -11,14 +12,21 @@ from datetime import datetime
 from multiprocessing.synchronize import Event
 from typing import Any
 
+from frigate.alert_rules.audio import MAX_CHUNK_AGE, AudioChunk, LoudRun
 from frigate.alert_rules.store import (
+    AUDIO_LABELS,
+    AUDIO_RULES,
     ENVIRONMENT_LABELS,
     OBJECT_RULES,
     TIMED,
     Rule,
     RuleStore,
+    RuleType,
 )
 from frigate.comms.base_communicator import Communicator
+from frigate.data_processing.common.fall_detection.live_classifier import (
+    LIVE_FALL_VERSION,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +36,22 @@ class CameraSample:
     online: bool
     motion_available: bool
     moving: bool
+    quiet_interval: tuple[float, float] | None = None
+
+    def timer_window(
+        self, kind: RuleType, since: float, now: float
+    ) -> tuple[float, float] | None:
+        """Bound an eligible rule's timer by the available observations."""
+        if kind == "camera_offline":
+            return (since, now) if not self.online else None
+        if not self.online or not self.motion_available or self.moving:
+            return None
+        if kind == "no_motion":
+            return since, now
+        if kind == "extended_inactivity" and self.quiet_interval is not None:
+            start, end = self.quiet_interval
+            return max(since, start), end
+        return None
 
 
 def object_key(rule: Rule, event: dict) -> str | None:
@@ -57,6 +81,49 @@ def object_key(rule: Rule, event: dict) -> str | None:
     return f"{after['id']}:{after['frame_time']}" if rule.zone in transition else None
 
 
+def active_fall(payload: Any) -> tuple[str, str] | None:
+    """Extract the owner and deduplication key of a v1 live classifier onset."""
+    try:
+        update = json.loads(payload)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(update, dict) or update.get("type") != "activity":
+        return None
+    camera, track = update.get("camera"), update.get("id")
+    incident = update.get("incident")
+    if (
+        not isinstance(incident, dict)
+        or not isinstance(camera, str)
+        or not camera
+        or not isinstance(track, str)
+        or not track
+        or type(incident.get("schema_version")) is not int
+        or incident["schema_version"] != 1
+        or incident.get("source_kind") != "live"
+        or incident.get("source_id") != camera
+        or incident.get("track_id") != track
+        or incident.get("action") != "possible_fall"
+        or incident.get("status") != "active"
+        or incident.get("end_s") is not None
+        or incident.get("model_version") != LIVE_FALL_VERSION
+    ):
+        return None
+    token = incident.get("incident_id")
+    onset, decision, score = (
+        incident.get(k) for k in ("onset_s", "decision_s", "evidence_score")
+    )
+    if (
+        not isinstance(token, str)
+        or not token.strip()
+        or not all(type(v) in (float, int) for v in (onset, decision, score))
+        or not 0 <= onset <= decision < math.inf
+        or not 0 <= score <= 1
+        or update.get("timestamp") != decision
+    ):
+        return None
+    return camera, token
+
+
 class AlertRules(Communicator):
     """Consume dispatcher messages and periodically evaluate silent cameras."""
 
@@ -82,6 +149,7 @@ class AlertRules(Communicator):
         self.checkpoint = 0.0
         self.monitor_after = 0.0
         self.last_drop_warning = float("-inf")
+        self.loud_runs: dict[tuple[str, str], LoudRun] = {}
 
     def start(self) -> None:
         """Allow capture processes to start before treating zero FPS as an outage."""
@@ -95,8 +163,29 @@ class AlertRules(Communicator):
         pass
 
     def publish(self, topic: str, payload: Any, retain: bool = False) -> None:
-        if not self.store.rules or not (topic == "events" or topic.endswith("/motion")):
+        if not self.store.rules or not (
+            topic in ("events", "tracked_object_update") or topic.endswith("/motion")
+        ):
             return
+        self._enqueue(topic, payload)
+
+    def enqueue_audio(
+        self, camera: str, data: dict, events: tuple[tuple[str, float, str], ...]
+    ) -> None:
+        """Queue only complete chunks from the internal audio activity handler."""
+        sequence, rms, stamp = (data.get(k) for k in ("sequence", "rms", "observed_at"))
+        if (
+            type(sequence) is int
+            and type(rms) in (int, float)
+            and 0 <= rms <= 32768
+            and type(stamp) in (int, float)
+            and math.isfinite(stamp)
+        ):
+            self._enqueue(
+                "audio_chunk", AudioChunk(camera, stamp, sequence, rms, events)
+            )
+
+    def _enqueue(self, topic: str, payload: Any) -> None:
         try:
             self.queue.put_nowait((topic, payload, time.time()))
         except queue.Full:
@@ -115,7 +204,10 @@ class AlertRules(Communicator):
                     topic, payload, stamp = self.queue.get(timeout=0.5)
                 except queue.Empty:
                     continue
-                self.observe(topic, payload, stamp)
+                if isinstance(payload, AudioChunk):
+                    self.observe_audio(payload, time.time())
+                else:
+                    self.observe(topic, payload, stamp)
             except Exception:
                 logger.exception("Unable to evaluate alert rules")
 
@@ -127,9 +219,80 @@ class AlertRules(Communicator):
             rule.schedule == "weekdays"
         )
 
+    def observe_audio(self, chunk: AudioChunk, now: float) -> None:
+        """Evaluate fresh levels and confirmed audio events, never cached meter values."""
+        if not 0 <= now - chunk.stamp <= MAX_CHUNK_AGE:
+            return
+        camera = chunk.camera
+        permitted = self.permitted(camera)
+        with self.store.transaction():
+            for key, rule in self.store.rules.items():
+                if (
+                    not rule.enabled
+                    or rule.rule_type not in AUDIO_RULES
+                    or rule.camera not in {"all", camera}
+                ):
+                    continue
+                owner = (key, camera)
+                if (
+                    not permitted
+                    or not self._scheduled(rule, chunk.stamp)
+                    or not self._scheduled(rule, now)
+                ):
+                    self.loud_runs.pop(owner, None)
+                    continue
+                labels = AUDIO_LABELS.get(rule.rule_type)
+                if labels is not None:
+                    # Parent and child labels (e.g. alarm and fire_alarm) can
+                    # describe the same sound. Pick a stable ID regardless of
+                    # score ordering so one chunk does not send two alerts.
+                    token = min(
+                        (
+                            event_id
+                            for label, score, event_id in chunk.events
+                            if label in labels and rule.minimum_confidence <= score <= 1
+                        ),
+                        default=None,
+                    )
+                    if token is not None:
+                        self._fire(key, rule, camera, now, token)
+                    continue
+                threshold = rule.audio_threshold_rms
+                if threshold is None or chunk.rms <= threshold:
+                    self.loud_runs.pop(owner, None)
+                    continue
+                run = self.loud_runs.get(owner)
+                if run is not None and chunk.stamp <= run.last.stamp:
+                    continue
+                if run is None or not run.continues(rule, chunk):
+                    run = self.loud_runs[owner] = LoudRun(rule, chunk, chunk)
+                run.last = chunk
+                if run.duration() < rule.duration_seconds or (
+                    run.notified and not rule.repeat_while_active
+                ):
+                    continue
+                token = str(
+                    chunk.sequence if rule.repeat_while_active else run.first.sequence
+                )
+                sent = self._fire(key, rule, camera, now, token)
+                # R71 is a crossing, not a delayed reminder when cooldown ends.
+                run.notified = sent or rule.rule_type == "loud_noise"
+
     def observe(self, topic: str, payload: Any, now: float) -> None:
-        event = json.loads(payload) if topic == "events" else None
-        camera = event["after"]["camera"] if event else topic.split("/")[0]
+        event = None
+        fall_key = None
+        if topic == "tracked_object_update":
+            fall = active_fall(payload)
+            if fall is None:
+                return
+            camera, fall_key = fall
+        elif topic == "events":
+            event = json.loads(payload)
+            camera = event["after"]["camera"]
+        elif topic.endswith("/motion"):
+            camera = topic.split("/")[0]
+        else:
+            return
         if not self.permitted(camera):
             return
         with self.store.transaction() as db:
@@ -141,9 +304,11 @@ class AlertRules(Communicator):
                 ):
                     continue
                 token = None
-                if event and rule.rule_type in OBJECT_RULES:
+                if rule.rule_type == "possible_fall":
+                    token = fall_key
+                elif event and rule.rule_type in OBJECT_RULES:
                     token = object_key(rule, event)
-                elif not event and payload == "ON":
+                elif topic.endswith("/motion") and payload == "ON":
                     if rule.rule_type == "no_motion":
                         db.execute(
                             "UPDATE state SET since=NULL,fired=0 WHERE rule=? AND camera=?",
@@ -156,6 +321,9 @@ class AlertRules(Communicator):
 
     def tick(self, now: float) -> None:
         """Evaluate timers even when no camera emits an event."""
+        for owner, run in list(self.loud_runs.items()):
+            if now - run.last.stamp > MAX_CHUNK_AGE:
+                del self.loud_runs[owner]
         if now < self.monitor_after:
             return
         with self.store.transaction() as db:
@@ -187,49 +355,48 @@ class AlertRules(Communicator):
                     state = db.execute(
                         "SELECT * FROM state WHERE rule=? AND camera=?", (key, camera)
                     ).fetchone()
-                    active = (
-                        sample is not None
-                        and self._scheduled(rule, now)
-                        and (
-                            not sample.online
-                            if rule.rule_type == "camera_offline"
-                            else sample.online
-                            and sample.motion_available
-                            and not sample.moving
+                    since = state["since"] if state else None
+                    window = (
+                        sample.timer_window(
+                            rule.rule_type, since if since is not None else now, now
                         )
+                        if sample is not None and self._scheduled(rule, now)
+                        else None
                     )
-                    if not active:
-                        if state and state["since"] is not None:
+                    if window is None:
+                        if since is not None:
                             db.execute(
                                 "UPDATE state SET since=NULL,fired=0 WHERE rule=? AND camera=?",
                                 (key, camera),
                             )
                         continue
-                    if not state or state["since"] is None:
+                    start, end = window
+                    if since != start:
                         db.execute(
                             "INSERT INTO state(rule,camera,since) VALUES(?,?,?) ON CONFLICT(rule,camera) DO UPDATE SET since=excluded.since,fired=0",
-                            (key, camera, now),
+                            (key, camera, start),
                         )
-                    elif now - state["since"] >= rule.duration_seconds and (
-                        not state["fired"] or rule.repeat_while_active
+                    if end - start >= rule.duration_seconds and (
+                        since != start or not state["fired"] or rule.repeat_while_active
                     ):
                         self._fire(key, rule, camera, now, str(now))
 
-    def _fire(self, key: str, rule: Rule, camera: str, now: float, token: str) -> None:
+    def _fire(self, key: str, rule: Rule, camera: str, now: float, token: str) -> bool:
         db = self.store.db
         last = db.execute(
             "SELECT last_sent FROM state WHERE rule=? AND camera=?", (key, camera)
         ).fetchone()
         if last and last[0] is not None and now - last[0] < rule.cooldown_seconds:
-            return
+            return False
         if db.execute(
             "SELECT 1 FROM history WHERE rule=? AND camera=? AND event_key=?",
             (key, camera, token),
         ).fetchone():
-            return
+            return False
         result = self.deliver(rule, camera)
         self.store.record(key, rule, camera, now, token, result)
         db.execute(
             "INSERT INTO state(rule,camera,fired,last_sent) VALUES(?,?,1,?) ON CONFLICT(rule,camera) DO UPDATE SET fired=1,last_sent=excluded.last_sent",
             (key, camera, now),
         )
+        return True

@@ -10115,9 +10115,16 @@ components:
             - object_detected
             - zone_enter
             - zone_exit
+            - possible_fall
             - smoke_detected
             - fire_detected
+            - loud_noise
+            - extended_loud_noise
+            - possible_glass_breaking
+            - possible_gunshot
+            - alarm_detected
             - camera_offline
+            - extended_inactivity
           title: Rule Type
         camera:
           type: string
@@ -10150,13 +10157,19 @@ components:
           maximum: 2592000.0
           minimum: 0.0
           title: Duration Seconds
-          default: 0
         minimum_confidence:
           type: number
           maximum: 1.0
           minimum: 0.0
           title: Minimum Confidence
           default: 0
+        audio_threshold_rms:
+          anyOf:
+            - type: integer
+              exclusiveMaximum: 32768.0
+              minimum: 0.0
+            - type: 'null'
+          title: Audio Threshold Rms
         schedule:
           type: string
           enum:
