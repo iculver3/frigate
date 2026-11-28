@@ -39,6 +39,7 @@ from frigate.const import (
     STREAM_TYPE_MAIN,
     STREAM_TYPE_SUB,
     SUB_CACHE_TAG,
+    UPDATE_CAMERA_HEALTH,
 )
 from frigate.models import Recordings, ReviewSegment
 from frigate.review.types import SeverityEnum
@@ -206,6 +207,7 @@ class RecordingMaintainer(threading.Thread):
         # whose DB seed found no rows
         self.last_segment_end: dict[tuple[str, str], float] = {}
         self.unexpected_cache_files_logged: bool = False
+        self.failed_writes: set[tuple[str, str]] = set()
 
     def _get_last_segment_end(self, camera: str, stream_type: str) -> float | None:
         """Return the last known capture end time for a camera stream.
@@ -282,6 +284,7 @@ class RecordingMaintainer(threading.Thread):
 
     async def move_files(self) -> None:
         self.probe_semaphore = asyncio.Semaphore(MAX_CONCURRENT_SEGMENT_PROBES)
+        self.failed_writes.clear()
 
         cache_files = [
             d
@@ -548,6 +551,22 @@ class RecordingMaintainer(threading.Thread):
 
         # fire and forget recordings entries
         self.requestor.send_data(INSERT_MANY_RECORDINGS, recordings_to_insert)
+        self._publish_storage_health(recordings_to_insert)
+
+    def _publish_storage_health(
+        self, recordings_to_insert: list[dict[str, Any]]
+    ) -> None:
+        saved = {
+            (row[Recordings.camera.name], row[Recordings.stream_type.name])
+            for row in recordings_to_insert
+        }
+        # Parallel moves can finish in any order. A healthy sibling segment
+        # in the same cycle must not mask an actual write failure.
+        for camera, stream in saved | self.failed_writes:
+            status = "offline" if (camera, stream) in self.failed_writes else "online"
+            self.requestor.send_data(
+                UPDATE_CAMERA_HEALTH, (camera, "storage", stream, status)
+            )
 
     def _expire_stale_recordings_info(
         self, grouped_recordings: defaultdict[tuple[str, str], list[dict[str, Any]]]
@@ -977,7 +996,11 @@ class RecordingMaintainer(threading.Thread):
             camera if stream_type == STREAM_TYPE_MAIN else f"{camera}{SUB_CACHE_TAG}",
         )
 
-        os.makedirs(directory, exist_ok=True)
+        try:
+            os.makedirs(directory, exist_ok=True)
+        except OSError:
+            self.failed_writes.add((camera, stream_type))
+            raise
         # own every level makedirs creates so the host user can prune recordings
         level = directory
         while level != RECORD_DIR:
@@ -1012,6 +1035,7 @@ class RecordingMaintainer(threading.Thread):
                 await p.wait()
 
                 if p.returncode != 0:
+                    self.failed_writes.add((camera, stream_type))
                     logger.error(f"Unable to convert {cache_path} to {file_path}")
                     if p.stderr:
                         logger.error((await p.stderr.read()).decode("ascii"))
@@ -1062,6 +1086,7 @@ class RecordingMaintainer(threading.Thread):
                     Recordings.audio_duration.name: audio_duration,
                 }
         except Exception:
+            self.failed_writes.add((camera, stream_type))
             logger.exception(f"Unable to store recording segment {cache_path}")
 
         self.drop_segment(cache_path)

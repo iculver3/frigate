@@ -191,6 +191,13 @@ test("rule type catalog groups all rules and skips unavailable options @mobile",
     "R75: Possible gunshot detected",
     "R77: Alarm detected",
     "R81: Camera offline",
+    "R82: Camera restored",
+    "R83: Video stream frozen",
+    "R84: Possible camera obstruction",
+    "R85: Camera moved",
+    "R89: Low frame rate",
+    "R90: Recording failure",
+    "R95: Camera connection instability",
     "R101: Extended inactivity",
   ]);
   await section.selectOption("vehicle");

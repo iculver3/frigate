@@ -17,7 +17,13 @@ from peewee import SqliteDatabase
 from peewee_migrate import Router
 
 from frigate.alert_rules.engine import AlertRules, CameraSample
-from frigate.alert_rules.store import RuleStore, supports_extended_inactivity
+from frigate.alert_rules.store import (
+    Rule,
+    RuleStore,
+    supports_extended_inactivity,
+    supports_health_rule,
+)
+from frigate.alert_rules.visual_health import VisualSample, sample_visual_health
 from frigate.analytics.reporter import AnalyticsReporter
 from frigate.api.auth import hash_password
 from frigate.api.fastapi_app import create_fastapi_app
@@ -416,6 +422,26 @@ class FrigateApp:
                 and not notifier.is_camera_suspended(camera)
             )
 
+        def capture_fps(camera: str) -> float | None:
+            metrics = self.camera_metrics.get(camera)
+            if (
+                metrics is None
+                or not 0 <= time.time() - metrics.read_start.value < ALERT_FRAME_MAX_AGE
+            ):
+                return None
+            return metrics.camera_fps.value
+
+        def visual_sample(camera: str, stamp: float) -> VisualSample | None:
+            processor = getattr(self, "detected_frames_processor", None)
+            state = (
+                processor.get_camera_state(camera) if processor is not None else None
+            )
+            return sample_visual_health(state, stamp) if state is not None else None
+
+        def health_supported(camera: str, rule: Rule) -> bool:
+            config = self.config.cameras.get(camera)
+            return config is not None and supports_health_rule(config, rule)
+
         comms.append(
             AlertRules(
                 RuleStore(Path(CONFIG_DIR) / "alert-rules.sqlite"),
@@ -427,6 +453,9 @@ class FrigateApp:
                     notifier.send_rule_alert(rule, camera) if notifier else {}
                 ),
                 self._alert_detector_ready,
+                capture_fps=capture_fps,
+                visual_sample=visual_sample,
+                health_supported=health_supported,
             )
         )
 

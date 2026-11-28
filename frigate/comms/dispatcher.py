@@ -35,11 +35,13 @@ from frigate.const import (
     INSERT_MANY_RECORDINGS,
     INSERT_PREVIEW,
     NOTIFICATION_TEST,
+    RECORD_STREAM_TYPES,
     REQUEST_REGION_GRID,
     UPDATE_AUDIO_ACTIVITY,
     UPDATE_AUDIO_TRANSCRIPTION_STATE,
     UPDATE_BIRDSEYE_LAYOUT,
     UPDATE_CAMERA_ACTIVITY,
+    UPDATE_CAMERA_HEALTH,
     UPDATE_EMBEDDINGS_REINDEX_PROGRESS,
     UPDATE_EVENT_DESCRIPTION,
     UPDATE_JOB_STATE,
@@ -248,6 +250,7 @@ class Dispatcher:
         """Worker observations are not client commands."""
         if topic in {
             "tracked_object_update",
+            UPDATE_CAMERA_HEALTH,
             UPDATE_AUDIO_ACTIVITY,
             EXPIRE_AUDIO_ACTIVITY,
         }:
@@ -334,6 +337,33 @@ class Dispatcher:
 
         def handle_update_camera_activity() -> None:
             self.camera_activity.update_activity(payload)
+
+        def handle_update_camera_health() -> None:
+            if (
+                self.alert_rules is None
+                or not isinstance(payload, (list, tuple))
+                or len(payload) != 4
+                or not all(isinstance(field, str) for field in payload)
+            ):
+                return
+            camera, source, stream, status = payload
+            config = self.config.cameras.get(camera)
+            if config is None or status not in ("online", "offline", "disabled"):
+                return
+            if source == "watchdog":
+                if stream not in ("detect", *RECORD_STREAM_TYPES):
+                    return
+            elif source == "storage":
+                if stream not in RECORD_STREAM_TYPES or status == "disabled":
+                    return
+            else:
+                return
+            if status != "disabled" and (
+                not config.enabled
+                or (stream != "detect" and not config.record.stream_enabled(stream))
+            ):
+                return
+            self.alert_rules.enqueue_health(camera, source, stream, status)
 
         def handle_update_audio_activity() -> None:
             self.audio_activity.update_activity(payload)
@@ -463,6 +493,7 @@ class Dispatcher:
             UPSERT_REVIEW_SEGMENT: handle_upsert_review_segment,
             CLEAR_ONGOING_REVIEW_SEGMENTS: handle_clear_ongoing_review_segments,
             UPDATE_CAMERA_ACTIVITY: handle_update_camera_activity,
+            UPDATE_CAMERA_HEALTH: handle_update_camera_health,
             UPDATE_AUDIO_ACTIVITY: handle_update_audio_activity,
             EXPIRE_AUDIO_ACTIVITY: handle_expire_audio_activity,
             UPDATE_EVENT_DESCRIPTION: handle_update_event_description,

@@ -33,9 +33,25 @@ RuleType = Literal[
     "possible_gunshot",
     "alarm_detected",
     "camera_offline",
+    "camera_restored",
+    "stream_frozen",
+    "camera_obstructed",
+    "camera_moved",
+    "low_frame_rate",
+    "recording_failure",
+    "connection_instability",
     "extended_inactivity",
 ]
 TIMED = {"no_motion", "camera_offline", "extended_inactivity"}
+VISUAL_HEALTH = {"stream_frozen", "camera_obstructed", "camera_moved"}
+HEALTH_DURATIONS = {
+    "stream_frozen": 60,
+    "camera_obstructed": 15,
+    "camera_moved": 15,
+    "low_frame_rate": 30,
+}
+HEALTH_EVENTS = {"camera_restored", "recording_failure", "connection_instability"}
+HEALTH_RULES = {"camera_offline", *HEALTH_DURATIONS, *HEALTH_EVENTS}
 LEVEL_RULES = {"loud_noise", "extended_loud_noise"}
 AUDIO_LABELS = {
     "possible_glass_breaking": {"shatter"},
@@ -125,13 +141,39 @@ class Rule(BaseModel):
     severity: Literal["info", "warning", "critical"] = "warning"
     duration_seconds: int = Field(
         default_factory=lambda data: (
-            14400 if data.get("rule_type") == "extended_inactivity" else 0
+            14400
+            if data.get("rule_type") == "extended_inactivity"
+            else HEALTH_DURATIONS.get(data.get("rule_type"), 0)
         ),
         ge=0,
         le=2592000,
     )
     minimum_confidence: float = Field(default=0, ge=0, le=1)
     audio_threshold_rms: int | None = Field(default=None, ge=0, lt=32768)
+    minimum_fps: float | None = Field(
+        default_factory=lambda data: (
+            2.0 if data.get("rule_type") == "low_frame_rate" else None
+        ),
+        gt=0,
+        le=240,
+        allow_inf_nan=False,
+    )
+    disconnect_count: int | None = Field(
+        default_factory=lambda data: (
+            3 if data.get("rule_type") == "connection_instability" else None
+        ),
+        strict=True,
+        ge=2,
+        le=1000,
+    )
+    window_seconds: int | None = Field(
+        default_factory=lambda data: (
+            600 if data.get("rule_type") == "connection_instability" else None
+        ),
+        strict=True,
+        ge=1,
+        le=86400,
+    )
     permitted_hours: PermittedHours | None = None
     schedule: Literal["always", "weekdays", "weekends"] = "always"
     cooldown_seconds: int = Field(default=1800, ge=0, le=2592000)
@@ -146,7 +188,18 @@ class Rule(BaseModel):
             raise ValueError("Duplicate channel")
         if (self.rule_type in LEVEL_RULES) != (self.audio_threshold_rms is not None):
             raise ValueError("Only volume rules take a required RMS threshold")
-        if self.rule_type in TIMED or self.rule_type == "extended_loud_noise":
+        if (self.rule_type == "low_frame_rate") != (self.minimum_fps is not None):
+            raise ValueError("Only low frame rate rules take a minimum capture FPS")
+        for value in (self.disconnect_count, self.window_seconds):
+            if (self.rule_type == "connection_instability") != (value is not None):
+                raise ValueError(
+                    "Only connection instability rules take a disconnect count and window"
+                )
+        if (
+            self.rule_type in TIMED
+            or self.rule_type in HEALTH_DURATIONS
+            or self.rule_type == "extended_loud_noise"
+        ):
             if not self.duration_seconds or (
                 self.repeat_while_active and not self.cooldown_seconds
             ):
@@ -172,6 +225,23 @@ class Rule(BaseModel):
         if self.rule_type in ENVIRONMENT_LABELS and self.object_type != "any":
             raise ValueError("This rule type already specifies its detection labels")
         return self
+
+
+def supports_health_rule(camera: "CameraConfig", rule: Rule) -> bool:
+    """Check the signal required by this rule, independent of object detection."""
+    if not camera.enabled:
+        return False
+    if rule.rule_type == "low_frame_rate":
+        return rule.minimum_fps is not None and rule.minimum_fps <= camera.detect.fps
+    if rule.rule_type in {"camera_moved", "camera_obstructed"}:
+        return not camera.onvif.host and not camera.onvif.autotracking.enabled
+    if rule.rule_type == "recording_failure":
+        return any(
+            camera.record.stream_enabled(stream)
+            and any(role in src.roles for src in camera.ffmpeg.inputs)
+            for stream, role in (("main", "record"), ("sub", "record_sub"))
+        )
+    return True
 
 
 def supports_zone_rule(camera: "CameraConfig", rule: Rule) -> bool:
@@ -217,6 +287,11 @@ class RuleStore:
             r.camera
             for r in self.rules.values()
             if r.enabled and r.rule_type in AUDIO_RULES
+        )
+        self.health_rules = tuple(
+            (key, rule)
+            for key, rule in self.rules.items()
+            if rule.enabled and rule.rule_type in HEALTH_RULES
         )
         self.zone_rules = tuple(
             (key, rule)

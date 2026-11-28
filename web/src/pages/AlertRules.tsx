@@ -17,6 +17,9 @@ type Definition = {
   object_type: string;
   severity: string;
   duration_seconds: number;
+  minimum_fps?: number | null;
+  disconnect_count?: number | null;
+  window_seconds?: number | null;
   minimum_confidence: number;
   audio_threshold_rms?: number | null;
   permitted_hours?: { start: string; end: string; timezone: string } | null;
@@ -37,6 +40,10 @@ type Draft = Omit<Definition, "rule_type"> & { rule_type: AlertRuleType | "" };
 const defaultDurations: Partial<Record<Draft["rule_type"], number>> = {
   no_motion: 7200,
   camera_offline: 7200,
+  stream_frozen: 60,
+  camera_obstructed: 15,
+  camera_moved: 15,
+  low_frame_rate: 30,
   extended_inactivity: 14400,
   extended_loud_noise: 30,
 };
@@ -83,6 +90,19 @@ export default function AlertRules() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const timed = defaultDurations[draft.rule_type] !== undefined;
+  const lowFps = draft.rule_type === "low_frame_rate";
+  const unstable = draft.rule_type === "connection_instability";
+  const timedHealth =
+    lowFps ||
+    ["stream_frozen", "camera_obstructed", "camera_moved"].includes(
+      draft.rule_type,
+    );
+  const health =
+    timedHealth ||
+    unstable ||
+    ["camera_offline", "camera_restored", "recording_failure"].includes(
+      draft.rule_type,
+    );
   const level = levelTypes.includes(draft.rule_type);
   const soundClass = soundClasses.includes(draft.rule_type);
   const objects = visualTypes.includes(draft.rule_type);
@@ -107,6 +127,32 @@ export default function AlertRules() {
     setDraft((d) => ({ ...d, ...values }));
     setNotice("");
   }
+  function healthNumber(
+    key: "minimum_fps" | "disconnect_count" | "window_seconds",
+    label: string,
+    min: number,
+    max: number,
+  ) {
+    return (
+      <label className="grid gap-1 text-sm">
+        {label}
+        <input
+          className={field}
+          required
+          type="number"
+          min={min}
+          max={max}
+          step={key === "minimum_fps" ? "any" : 1}
+          value={draft[key] ?? ""}
+          onChange={(e) =>
+            update({
+              [key]: e.target.value === "" ? null : Number(e.target.value),
+            })
+          }
+        />
+      </label>
+    );
+  }
   function load(rule?: Saved, clone = false) {
     if (!rule) {
       setDraft(defaults);
@@ -125,6 +171,9 @@ export default function AlertRules() {
       await work();
     } catch (err) {
       switch (axios.isAxiosError(err) && err.response?.data?.detail) {
+        case "health_camera_unavailable":
+          setNotice(t("healthUnavailable"));
+          break;
         case "zone_detection_unavailable":
           setNotice(t("zoneUnavailable"));
           break;
@@ -151,6 +200,13 @@ export default function AlertRules() {
     }
   }
   async function submit(validate = false) {
+    if (
+      lowFps &&
+      !(draft.minimum_fps && draft.minimum_fps > 0 && draft.minimum_fps <= 240)
+    ) {
+      setNotice(t("invalidFps"));
+      return;
+    }
     if (
       draft.rule_type === "zone_after_hours" &&
       (!hours?.start ||
@@ -264,10 +320,20 @@ export default function AlertRules() {
                       }
                     : undefined,
                 duration_seconds: defaultDurations[v] ?? 0,
+                minimum_fps: v === "low_frame_rate" ? 2 : undefined,
+                disconnect_count:
+                  v === "connection_instability" ? 3 : undefined,
+                window_seconds:
+                  v === "connection_instability" ? 600 : undefined,
                 repeat_while_active: false,
               });
             }}
           />
+          {health && (
+            <p className="text-sm text-muted-foreground">
+              {t(`healthHelp.${draft.rule_type}`)}
+            </p>
+          )}
           {environmental && (
             <p className="text-sm text-muted-foreground">
               {draft.rule_type === "smoke_detected"
@@ -344,15 +410,17 @@ export default function AlertRules() {
               (v) =>
                 v === "all" ? t("all") : config?.cameras[v]?.friendly_name || v,
             )}
-            {select(
-              "zone",
-              draft.zone,
-              ["entire_frame", ...zones],
-              (v) => update({ zone: v }),
-              (v) => (v === "entire_frame" ? t(v) : v),
-              !objects && !zoneFrame,
-            )}
-            {!environmental &&
+            {!health &&
+              select(
+                "zone",
+                draft.zone,
+                ["entire_frame", ...zones],
+                (v) => update({ zone: v }),
+                (v) => (v === "entire_frame" ? t(v) : v),
+                !objects && !zoneFrame,
+              )}
+            {!health &&
+              !environmental &&
               !level &&
               !soundClass &&
               draft.rule_type !== "extended_inactivity" &&
@@ -371,9 +439,16 @@ export default function AlertRules() {
               (v) => update({ severity: v }),
             )}
           </div>
-          {draft.rule_type === "extended_loud_noise" ? (
+          {lowFps && healthNumber("minimum_fps", t("minimumFps"), 0, 240)}
+          {unstable && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {healthNumber("disconnect_count", t("disconnectCount"), 2, 1000)}
+              {healthNumber("window_seconds", t("disconnectWindow"), 1, 86400)}
+            </div>
+          )}
+          {timedHealth || draft.rule_type === "extended_loud_noise" ? (
             <label className="grid gap-1 text-sm">
-              {t("loudDuration")}
+              {timedHealth ? t("healthDuration") : t("loudDuration")}
               <input
                 type="number"
                 min="1"
@@ -387,53 +462,58 @@ export default function AlertRules() {
               />
             </label>
           ) : (
-            <fieldset disabled={!timed}>
-              <legend className="mb-2 text-sm">{t("duration")}</legend>
-              <div className="grid grid-cols-2 gap-4">
-                {(["hours", "minutes"] as const).map((unit, i) => (
-                  <label key={unit} className="grid gap-1 text-sm">
-                    <input
-                      className={field}
-                      type="number"
-                      min="0"
-                      max={i ? 59 : 720}
-                      value={
-                        i
-                          ? Math.floor(draft.duration_seconds / 60) % 60
-                          : Math.floor(draft.duration_seconds / 3600)
-                      }
-                      onChange={(e) => {
-                        const n = Number(e.target.value);
-                        update({
-                          duration_seconds: i
-                            ? Math.floor(draft.duration_seconds / 3600) * 3600 +
-                              n * 60
-                            : n * 3600 + (draft.duration_seconds % 3600),
-                        });
-                      }}
-                    />
-                    {t(unit)}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            (!health || timed) && (
+              <fieldset disabled={!timed}>
+                <legend className="mb-2 text-sm">{t("duration")}</legend>
+                <div className="grid grid-cols-2 gap-4">
+                  {(["hours", "minutes"] as const).map((unit, i) => (
+                    <label key={unit} className="grid gap-1 text-sm">
+                      <input
+                        className={field}
+                        type="number"
+                        min="0"
+                        max={i ? 59 : 720}
+                        value={
+                          i
+                            ? Math.floor(draft.duration_seconds / 60) % 60
+                            : Math.floor(draft.duration_seconds / 3600)
+                        }
+                        onChange={(e) => {
+                          const n = Number(e.target.value);
+                          update({
+                            duration_seconds: i
+                              ? Math.floor(draft.duration_seconds / 3600) *
+                                  3600 +
+                                n * 60
+                              : n * 3600 + (draft.duration_seconds % 3600),
+                          });
+                        }}
+                      />
+                      {t(unit)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )
           )}
-          <label className="grid gap-2 text-sm">
-            <span className="flex justify-between">
-              {t("confidence")}
-              <b>{Math.round(draft.minimum_confidence * 100)}%</b>
-            </span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              disabled={!objects && !soundClass}
-              value={Math.round(draft.minimum_confidence * 100)}
-              onChange={(e) =>
-                update({ minimum_confidence: Number(e.target.value) / 100 })
-              }
-            />
-          </label>
+          {!health && (
+            <label className="grid gap-2 text-sm">
+              <span className="flex justify-between">
+                {t("confidence")}
+                <b>{Math.round(draft.minimum_confidence * 100)}%</b>
+              </span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                disabled={!objects && !soundClass}
+                value={Math.round(draft.minimum_confidence * 100)}
+                onChange={(e) =>
+                  update({ minimum_confidence: Number(e.target.value) / 100 })
+                }
+              />
+            </label>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             {select(
               "schedule",
@@ -487,17 +567,19 @@ export default function AlertRules() {
           </fieldset>
           <fieldset className="grid gap-2">
             <legend className="font-semibold">{t("options")}</legend>
-            <label>
-              <input
-                type="checkbox"
-                disabled={!timed}
-                checked={draft.repeat_while_active}
-                onChange={(e) =>
-                  update({ repeat_while_active: e.target.checked })
-                }
-              />{" "}
-              {t("repeat")}
-            </label>
+            {(!health || timed) && (
+              <label>
+                <input
+                  type="checkbox"
+                  disabled={!timed}
+                  checked={draft.repeat_while_active}
+                  onChange={(e) =>
+                    update({ repeat_while_active: e.target.checked })
+                  }
+                />{" "}
+                {t("repeat")}
+              </label>
+            )}
             <label>
               <input
                 type="checkbox"
@@ -538,7 +620,10 @@ export default function AlertRules() {
               type="button"
               variant="outline"
               disabled={busy || !draft.rule_type}
-              onClick={() => void submit(true)}
+              onClick={(event) => {
+                if (!health || event.currentTarget.form?.reportValidity())
+                  void submit(true);
+              }}
             >
               {t("validate")}
             </Button>
