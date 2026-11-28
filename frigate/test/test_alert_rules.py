@@ -299,13 +299,22 @@ class TestAlertRules(TestCase):
                 repeat_while_active=True,
             )
         )
-        self.sample.return_value = CameraSample(False, False, False)
-        for now in [100, 109, 110, 129, 130]:
-            self.engine.tick(now)
-        self.assertEqual(self.send.call_count, 2)
-        self.sample.return_value = CameraSample(True, True, False)
-        self.engine.tick(132)
-        self.engine.tick(300)
+        with patch("frigate.alert_rules.engine.time.monotonic") as clock:
+            for now in range(100, 141):
+                clock.return_value = now
+                if now % 5 == 0 or now == 132:
+                    self.engine.enqueue_health(
+                        "front",
+                        "watchdog",
+                        "detect",
+                        "offline" if now < 132 else "online",
+                    )
+                    _, event, _ = self.engine.queue.get_nowait()
+                    self.engine.observe_health(event, now, now, now)
+                self.engine.tick(now)
+                self.assertEqual(
+                    self.send.call_count, int(now >= 110) + int(now >= 130)
+                )
         self.assertEqual(self.send.call_count, 2)
 
     def test_zone_transitions_object_confidence_and_no_duplicate(self):

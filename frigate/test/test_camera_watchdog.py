@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock, call, patch
 
 from frigate.config import FrigateConfig
-from frigate.const import STREAM_TYPE_MAIN, STREAM_TYPE_SUB
+from frigate.const import STREAM_TYPE_MAIN, STREAM_TYPE_SUB, UPDATE_CAMERA_HEALTH
 from frigate.video.ffmpeg import CameraWatchdog
 
 
@@ -303,3 +303,92 @@ class TestCameraWatchdogStreamHealth(unittest.TestCase):
 
         assert watchdog.record_stale_threshold[STREAM_TYPE_MAIN] == 120
         assert watchdog.record_stale_threshold[STREAM_TYPE_SUB] == 150
+
+    def test_no_first_segment_expires_and_retry_needs_new_valid_segment(self):
+        watchdog = self._build_watchdog()
+        start = datetime.now(UTC)
+        watchdog.record_enable_time = start
+        roles = ["record", "record_sub"]
+        watchdog._observe_record_health(roles, True, 1, start + timedelta(seconds=1))
+        watchdog.requestor.send_data.assert_not_called()
+
+        now = start + timedelta(seconds=121)
+        watchdog._observe_record_health(roles, True, 121, now)
+        watchdog.requestor.send_data.assert_not_called()
+        watchdog.cache_report_time.update(main=121, sub=121)
+        watchdog.latest_valid_segment_time["sub"] = now.timestamp()
+        watchdog.latest_cache_segment_time["sub"] = now.timestamp()
+        watchdog._observe_record_health(roles, True, 121, now)
+        self.assertIsNotNone(watchdog._stream_staleness("main", now))
+        self.assertEqual(watchdog.health["main"][0], "offline")
+        self.assertEqual(watchdog.health["sub"][0], "online")
+        watchdog.latest_cache_segment_time["sub"] = 0
+        self.assertIsNone(watchdog._stream_staleness("sub", now))
+
+        watchdog._grant_restart_grace(["main"], now)
+        watchdog.latest_valid_segment_time["main"] = (
+            now - timedelta(seconds=5)
+        ).timestamp()
+        watchdog._observe_record_health(roles, True, 126, now + timedelta(seconds=5))
+        self.assertEqual(watchdog.health["main"][0], "offline")
+        watchdog.latest_valid_segment_time["main"] = (
+            now + timedelta(seconds=2)
+        ).timestamp()
+        watchdog._observe_record_health(roles, True, 127, now + timedelta(seconds=6))
+        self.assertEqual(watchdog.health["main"][0], "online")
+
+    def test_watchdog_heartbeat_and_administrative_reset(self):
+        watchdog = self._build_watchdog()
+        watchdog._health("detect", "online", 1)
+        watchdog._health("detect", "online", 2)
+        watchdog._health("detect", "online", 6)
+        watchdog._reset_health()
+        statuses = [
+            payload
+            for (topic, payload), _ in watchdog.requestor.send_data.call_args_list
+            if topic == UPDATE_CAMERA_HEALTH
+        ]
+        self.assertEqual(
+            statuses,
+            [("front_door", "watchdog", "detect", "online")] * 2
+            + [
+                ("front_door", "watchdog", stream, "disabled")
+                for stream in ("detect", "main", "sub")
+            ],
+        )
+
+    def test_live_capture_is_not_recovery_until_a_frame_is_complete(self):
+        watchdog = self._build_watchdog()
+        watchdog.start_all_ffmpeg = MagicMock()
+        watchdog.stop_all_ffmpeg = MagicMock()
+        watchdog.ffmpeg_detect_process = MagicMock()
+        watchdog.capture_thread = MagicMock()
+        watchdog.segment_subscriber.check_for_update.return_value = (None, None)
+        watchdog.camera_fps.value = 0
+        watchdog.detection_frame.value = 0
+        watchdog.last_frame_change = 100
+        watchdog.capture_thread.is_alive.side_effect = [False, True, True]
+        frame_values = iter([0.0, 1234.0])
+
+        def tick(timeout):
+            if watchdog.capture_thread.is_alive.call_count == 3:
+                return True
+            if watchdog.capture_thread.is_alive.call_count:
+                self.assertEqual(watchdog.health["detect"][0], "offline")
+                watchdog.capture_thread.current_frame.value = next(frame_values)
+            return False
+
+        watchdog.stop_event.wait.side_effect = tick
+        with (
+            patch("frigate.video.ffmpeg.time.sleep"),
+            patch("frigate.video.ffmpeg.time.monotonic", return_value=100),
+        ):
+            watchdog.run()
+        self.assertEqual(
+            [
+                p[-1]
+                for (topic, p), _ in watchdog.requestor.send_data.call_args_list
+                if topic == UPDATE_CAMERA_HEALTH and p[2] == "detect"
+            ],
+            ["disabled", "offline", "online"],
+        )

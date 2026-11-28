@@ -13,6 +13,7 @@ from multiprocessing.synchronize import Event
 from typing import Any
 
 from frigate.alert_rules.audio import MAX_CHUNK_AGE, AudioChunk, LoudRun
+from frigate.alert_rules.health import HEARTBEAT_TTL, CameraHealth, HealthSignal
 from frigate.alert_rules.store import (
     AUDIO_LABELS,
     AUDIO_RULES,
@@ -23,6 +24,7 @@ from frigate.alert_rules.store import (
     RuleStore,
     RuleType,
 )
+from frigate.alert_rules.visual_health import VisualSample
 from frigate.alert_rules.zones import ZoneMatch
 from frigate.comms.base_communicator import Communicator
 from frigate.const import ALERT_FRAME_MAX_AGE
@@ -44,8 +46,6 @@ class CameraSample:
         self, kind: RuleType, since: float, now: float
     ) -> tuple[float, float] | None:
         """Bound an eligible rule's timer by the available observations."""
-        if kind == "camera_offline":
-            return (since, now) if not self.online else None
         if not self.online or not self.motion_available or self.moving:
             return None
         if kind == "no_motion":
@@ -138,6 +138,10 @@ class AlertRules(Communicator):
         permitted: Callable[[str], bool],
         deliver: Callable[[Rule, str], dict[str, str]],
         detector_ready: Callable[[str], bool] = lambda _: False,
+        *,
+        capture_fps: Callable[[str], float | None] = lambda _: None,
+        visual_sample: Callable[[str, float], VisualSample | None] = lambda *_: None,
+        health_supported: Callable[[str, Rule], bool] = lambda *_: True,
     ):
         self.store = store
         self.stop_event = stop_event
@@ -146,6 +150,8 @@ class AlertRules(Communicator):
         self.permitted = permitted
         self.deliver = deliver
         self.detector_ready = detector_ready
+        self.health_supported = health_supported
+        self.health = CameraHealth(capture_fps, visual_sample, self._fire_health)
         self.queue: queue.Queue = queue.Queue(maxsize=1024)
         self.thread = threading.Thread(
             target=self._run, name="alert_rules", daemon=True
@@ -197,6 +203,83 @@ class AlertRules(Communicator):
                 logger.warning("Alert rule input queue full; dropping observation")
                 self.last_drop_warning = time.monotonic()
 
+    def enqueue_health(
+        self, camera: str, source: str, stream: str, status: str
+    ) -> None:
+        """Accept capture/record observations from the private IPC receiver only."""
+        if source not in {"watchdog", "storage"} or status not in {
+            "online",
+            "offline",
+            "disabled",
+        }:
+            return
+        if stream not in {"detect", "main", "sub"} or (
+            source == "storage" and stream == "detect"
+        ):
+            return
+        rules = tuple(
+            (k, r)
+            for k, r in self.store.health_rules
+            if r.camera in ("all", camera)
+            and (stream != "detect") == (r.rule_type == "recording_failure")
+        )
+        if rules:
+            self._enqueue(
+                "health",
+                HealthSignal(camera, source, stream, status, time.monotonic(), rules),
+            )
+
+    def observe_health(
+        self, event: HealthSignal, stamp: float, now: float, mono: float
+    ) -> None:
+        """Discard queued observations if stale or if the target rule was edited."""
+        if now < self.monitor_after or not 0 <= mono - event.mono < HEARTBEAT_TTL:
+            return
+        for key, rule in event.rules:
+            if self.store.rules.get(key) is not rule:
+                continue
+            if not (
+                self.permitted(event.camera)
+                and self.health_supported(event.camera, rule)
+                and self._scheduled(rule, stamp)
+                and self._scheduled(rule, now)
+            ):
+                self.health.incidents.pop((key, event.camera), None)
+                continue
+            self.health.signal(key, rule, event, now)
+
+    def _fire_health(
+        self, key: str, rule: Rule, camera: str, now: float, token: str
+    ) -> bool:
+        with self.store.transaction():
+            if (
+                self.store.rules.get(key) is rule
+                and self.permitted(camera)
+                and self.health_supported(camera, rule)
+                and self._scheduled(rule, now)
+            ):
+                return self._fire(key, rule, camera, now, token)
+        return False
+
+    def _tick_health(self, now: float, mono: float) -> None:
+        health_rules = self.store.health_rules
+        if not health_rules and not self.health.incidents and not self.health.scenes:
+            return
+        active = {}
+        for camera in self.cameras():
+            if not self.permitted(camera):
+                continue
+            rules = [
+                (key, rule)
+                for key, rule in health_rules
+                if rule.camera in ("all", camera)
+                and self.health_supported(camera, rule)
+                and self._scheduled(rule, now)
+            ]
+            if rules:
+                active[camera] = rules
+        self.health.poll(active, now, mono)
+
     def enqueue_zone_match(self, match: ZoneMatch) -> None:
         """Deliver outside the tracker thread, never through an external topic."""
         self._enqueue("zone_match", match)
@@ -225,7 +308,9 @@ class AlertRules(Communicator):
                     topic, payload, stamp = self.queue.get(timeout=0.5)
                 except queue.Empty:
                     continue
-                if isinstance(payload, ZoneMatch):
+                if isinstance(payload, HealthSignal):
+                    self.observe_health(payload, stamp, time.time(), time.monotonic())
+                elif isinstance(payload, ZoneMatch):
                     self.observe_zone_match(payload, time.time())
                 elif isinstance(payload, AudioChunk):
                     self.observe_audio(payload, time.time())
@@ -349,6 +434,7 @@ class AlertRules(Communicator):
                 del self.loud_runs[owner]
         if now < self.monitor_after:
             return
+        self._tick_health(now, time.monotonic())
         with self.store.transaction() as db:
             if self.monitor_after:
                 previous = db.execute("SELECT stamp FROM clock WHERE id=1").fetchone()
@@ -361,7 +447,9 @@ class AlertRules(Communicator):
             rules = [
                 (k, r)
                 for k, r in self.store.rules.items()
-                if r.enabled and r.rule_type in TIMED
+                if r.enabled
+                and r.rule_type in TIMED
+                and r.rule_type != "camera_offline"
             ]
             if not rules:
                 return

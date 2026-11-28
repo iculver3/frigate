@@ -26,6 +26,13 @@ const implemented = [
   ["R75", "possible_gunshot"],
   ["R77", "alarm_detected"],
   ["R81", "camera_offline"],
+  ["R82", "camera_restored"],
+  ["R83", "stream_frozen"],
+  ["R84", "camera_obstructed"],
+  ["R85", "camera_moved"],
+  ["R89", "low_frame_rate"],
+  ["R90", "recording_failure"],
+  ["R95", "connection_instability"],
   ["R101", "extended_inactivity"],
 ] as const;
 

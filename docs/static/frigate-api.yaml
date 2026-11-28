@@ -10150,6 +10150,13 @@ components:
             - possible_gunshot
             - alarm_detected
             - camera_offline
+            - camera_restored
+            - stream_frozen
+            - camera_obstructed
+            - camera_moved
+            - low_frame_rate
+            - recording_failure
+            - connection_instability
             - extended_inactivity
           title: Rule Type
         camera:
@@ -10196,6 +10203,27 @@ components:
               minimum: 0.0
             - type: 'null'
           title: Audio Threshold Rms
+        minimum_fps:
+          anyOf:
+            - type: number
+              maximum: 240.0
+              exclusiveMinimum: 0.0
+            - type: 'null'
+          title: Minimum Fps
+        disconnect_count:
+          anyOf:
+            - type: integer
+              maximum: 1000.0
+              minimum: 2.0
+            - type: 'null'
+          title: Disconnect Count
+        window_seconds:
+          anyOf:
+            - type: integer
+              maximum: 86400.0
+              minimum: 1.0
+            - type: 'null'
+          title: Window Seconds
         permitted_hours:
           anyOf:
             - $ref: '#/components/schemas/PermittedHours'

@@ -31,6 +31,7 @@ from frigate.const import (
     STREAM_TYPE_MAIN,
     STREAM_TYPE_SUB,
     STREAM_TYPE_TO_ROLE,
+    UPDATE_CAMERA_HEALTH,
 )
 from frigate.log import LogPipe
 from frigate.util.builtin import EventsPerSecond, get_record_segment_time
@@ -44,6 +45,7 @@ from frigate.util.process import FrigateProcess
 logger = logging.getLogger(__name__)
 
 RECORD_GRACE_SECONDS = 90
+HEALTH_HEARTBEAT_SECONDS = 5
 
 
 def capture_frames(
@@ -76,7 +78,7 @@ def capture_frames(
 
         fps.value = frame_rate.eps()
         skipped_fps.value = skipped_eps.eps()
-        current_frame.value = datetime.now().timestamp()
+        frame_time = datetime.now().timestamp()
         frame_name = f"{config.name}_frame{frame_index}"
         frame_buffer = frame_manager.write(frame_name)
 
@@ -102,7 +104,8 @@ def capture_frames(
 
             continue
 
-        frame_times[frame_index] = current_frame.value
+        current_frame.value = frame_time
+        frame_times[frame_index] = frame_time
         frame_rate.update()
 
         # don't lock the queue to check, just try since it should rarely be full
@@ -190,6 +193,7 @@ class CameraWatchdog(threading.Thread):
         )
         self.requestor = InterProcessRequestor()
         self.was_enabled = self.config.enabled
+        self.was_record_enabled = self.config.record.enabled
         self.was_record_enabled_in_config = self.config.record.enabled_in_config
         self.was_record_sub_enabled = self.config.record.sub.enabled
 
@@ -197,6 +201,7 @@ class CameraWatchdog(threading.Thread):
         self.latest_valid_segment_time: dict[str, float] = defaultdict(float)
         self.latest_invalid_segment_time: dict[str, float] = defaultdict(float)
         self.latest_cache_segment_time: dict[str, float] = defaultdict(float)
+        self.cache_report_time: dict[str, float] = {}
         self.record_enable_time: datetime | None = None
         self.stream_grace_until: dict[str, datetime] = {}
 
@@ -214,6 +219,8 @@ class CameraWatchdog(threading.Thread):
         # process, with detect, so it isn't in ffmpeg_other_processes and needs
         # its own staleness check
         self.detect_process_records_sub = False
+        self.detect_record_roles: list[CameraRoleEnum] = []
+        self.health: dict[str, tuple[str, float]] = {}
 
         # Stall tracking (based on last processed frame)
         self._stall_timestamps: deque[float] = deque()
@@ -230,6 +237,58 @@ class CameraWatchdog(threading.Thread):
         return RoleStatus(
             self.requestor, f"{self.config.name}/status/{role}", self.sleeptime
         )
+
+    def _health(self, stream: str, status: str, now: float) -> None:
+        last_status, last_time = self.health.get(stream, ("", 0.0))
+        if status != last_status or now - last_time >= HEALTH_HEARTBEAT_SECONDS:
+            self.requestor.send_data(
+                UPDATE_CAMERA_HEALTH, (self.config.name, "watchdog", stream, status)
+            )
+            self.health[stream] = status, now
+
+    def _reset_health(self) -> None:
+        # A new worker or a deliberate restart breaks outage continuity.
+        now = time.monotonic()
+        for stream in ("detect", *RECORD_STREAM_TYPES):
+            self._health(stream, "disabled", now)
+
+    def _observe_record_health(
+        self, roles: list[CameraRoleEnum], running: bool, now: float, now_utc: datetime
+    ) -> None:
+        for stream in self._recorded_streams(roles):
+            if self.record_enable_time is None:
+                continue
+            grace = timedelta(seconds=RECORD_GRACE_SECONDS)
+            started = max(
+                self.record_enable_time,
+                self.stream_grace_until.get(stream, self.record_enable_time + grace)
+                - grace,
+            )
+            valid = self.latest_valid_segment_time[stream]
+            # An automatic retry is not a recovery. Only a new usable segment
+            # can clear the fault; repeated grace periods cannot hide an outage.
+            elapsed = now_utc.timestamp() - max(
+                valid, self.record_enable_time.timestamp()
+            )
+            stale = elapsed > self.record_stale_threshold[stream]
+            last_report = self.cache_report_time.get(stream)
+            if running and (
+                last_report is None
+                or now - last_report > self.record_stale_threshold[stream]
+            ):
+                # No recent recorder observations; do not infer an outage.
+                continue
+            if (
+                running
+                and valid > 0
+                and valid >= started.timestamp() - 1  # whole-second cache filenames
+                and not stale
+            ):
+                self._health(stream, "online", now)
+            elif (
+                now_utc >= self.record_enable_time + grace and (not running or stale)
+            ) or self.health.get(stream, ("", 0))[0] == "offline":
+                self._health(stream, "offline", now)
 
     def _send_roles_offline(self, roles: list[CameraRoleEnum], now: float) -> None:
         """Send offline status for each role of a restarted ffmpeg process."""
@@ -249,6 +308,7 @@ class CameraWatchdog(threading.Thread):
         self.latest_valid_segment_time.clear()
         self.latest_invalid_segment_time.clear()
         self.latest_cache_segment_time.clear()
+        self.cache_report_time.clear()
         self.stream_grace_until.clear()
 
     def _grant_restart_grace(self, stream_types: list[str], now_utc: datetime) -> None:
@@ -278,7 +338,14 @@ class CameraWatchdog(threading.Thread):
             if timestamp > 0:
                 return datetime.fromtimestamp(timestamp, tz=UTC)
 
-            return now_utc - timedelta(seconds=1)
+            # An empty cache can follow a successful move. Age it from the
+            # last usable segment, or from enabling if no segment ever arrived.
+            if stream_type in self.cache_report_time and self.record_enable_time:
+                return max(
+                    self.record_enable_time,
+                    datetime.fromtimestamp(latest_valid, tz=UTC),
+                )
+            return now_utc
 
         stale_window = timedelta(seconds=self.record_stale_threshold[stream_type])
 
@@ -298,7 +365,7 @@ class CameraWatchdog(threading.Thread):
         return None
 
     def _no_frames_received(self, now: float, timeout: float = 20) -> bool:
-        """Return True if the capture thread hasn't started a new frame read in timeout seconds."""
+        """Return True if the capture thread hasn't completed a frame in timeout seconds."""
         frame_value = self.capture_thread.current_frame.value
 
         if frame_value != self.last_frame_value:
@@ -366,8 +433,11 @@ class CameraWatchdog(threading.Thread):
         # same startup grace however the reset was triggered
         if self.detect_process_records_sub:
             self._grant_restart_grace([STREAM_TYPE_SUB], datetime.now().astimezone(UTC))
+        if "record" in self.detect_record_roles:
+            self._grant_restart_grace([STREAM_TYPE_MAIN], datetime.now(UTC))
 
     def run(self) -> None:
+        self._reset_health()
         if self._update_enabled_state():
             self.start_all_ffmpeg()
             # If recording is enabled at startup, set the grace period timer
@@ -381,12 +451,22 @@ class CameraWatchdog(threading.Thread):
         while not self.stop_event.wait(1):
             updates = self._check_config_updates()
 
+            if self.config.record.enabled != self.was_record_enabled:
+                self.was_record_enabled = self.config.record.enabled
+                self._reset_segment_times()
+                self.record_enable_time = (
+                    datetime.now(UTC) if self.config.record.enabled else None
+                )
+                for stream in RECORD_STREAM_TYPES:
+                    self._health(stream, "disabled", time.monotonic())
+
             # Handle ffmpeg config changes by restarting all ffmpeg processes
             if "ffmpeg" in updates and self.config.enabled:
                 self.logger.debug(
                     "FFmpeg config updated for %s, restarting ffmpeg processes",
                     self.config.name,
                 )
+                self._reset_health()
                 self.stop_all_ffmpeg()
                 self.start_all_ffmpeg()
                 self._reset_segment_times()
@@ -396,6 +476,7 @@ class CameraWatchdog(threading.Thread):
 
             enabled = self.config.enabled
             if enabled != self.was_enabled:
+                self._reset_health()
                 if enabled:
                     self.logger.debug(f"Enabling camera {self.config.name}")
                     self.start_all_ffmpeg()
@@ -424,6 +505,7 @@ class CameraWatchdog(threading.Thread):
                     self.logger.debug(
                         f"Record enabled in config for {self.config.name}, restarting ffmpeg"
                     )
+                    self._reset_health()
                     self.stop_all_ffmpeg()
                     self.start_all_ffmpeg()
                     self._reset_segment_times()
@@ -440,6 +522,7 @@ class CameraWatchdog(threading.Thread):
                     self.logger.debug(
                         f"Sub stream recording toggled in config for {self.config.name}, restarting ffmpeg"
                     )
+                    self._reset_health()
                     self.stop_all_ffmpeg()
                     self.start_all_ffmpeg()
                     self._reset_segment_times()
@@ -476,6 +559,7 @@ class CameraWatchdog(threading.Thread):
                         )
                         self.latest_valid_segment_time[stream_type] = segment_time
                     elif topic.endswith(RecordingsDataTypeEnum.latest.value):
+                        self.cache_report_time[stream_type] = time.monotonic()
                         self.latest_cache_segment_time[stream_type] = (
                             segment_time if segment_time is not None else 0
                         )
@@ -487,8 +571,17 @@ class CameraWatchdog(threading.Thread):
             time_since_last_restart = now - last_restart_time
             can_restart = time_since_last_restart >= self.sleeptime
 
+            now_utc = datetime.now(UTC)
+            self._observe_record_health(
+                self.detect_record_roles,
+                self.ffmpeg_detect_process.poll() is None,
+                now,
+                now_utc,
+            )
+            previous_frame = self.last_frame_value
             if not self.capture_thread.is_alive():
                 self.detect_status.send("offline", now)
+                self._health("detect", "offline", now)
                 self.camera_fps.value = 0
                 if can_restart:
                     self.logger.error(
@@ -503,6 +596,8 @@ class CameraWatchdog(threading.Thread):
                 # averages the last 10s, so one burst of buffered frames stays
                 # over the limit for several 1s ticks.
                 if self.fps_overflow_count >= 3 * self.sleeptime and can_restart:
+                    # Rate limiting intentionally restarts a functioning input.
+                    self._health("detect", "disabled", now)
                     self.detect_status.send("offline", now)
                     self.fps_overflow_count = 0
                     self.camera_fps.value = 0
@@ -513,6 +608,7 @@ class CameraWatchdog(threading.Thread):
                     last_restart_time = now
             elif self._no_frames_received(now):
                 self.detect_status.send("offline", now)
+                self._health("detect", "offline", now)
                 self.camera_fps.value = 0
                 if can_restart:
                     self.logger.info(
@@ -523,10 +619,18 @@ class CameraWatchdog(threading.Thread):
             else:
                 # process is running normally
                 self.detect_status.send("online", now)
+                if (
+                    self.last_frame_value > 0
+                    and self.last_frame_value != previous_frame
+                ):
+                    self._health("detect", "online", now)
+                elif self.health.get("detect", ("", 0))[0] == "offline":
+                    self._health("detect", "offline", now)
                 self.fps_overflow_count = 0
 
             for p in self.ffmpeg_other_processes:
                 poll = p["process"].poll()
+                self._observe_record_health(p["roles"], poll is None, now, now_utc)
 
                 recorded_streams = self._recorded_streams(p["roles"])
 
@@ -584,6 +688,7 @@ class CameraWatchdog(threading.Thread):
                         p["logpipe"],
                         ffmpeg_process=p["process"],
                     )
+                    self._grant_restart_grace(recorded_streams, now_utc)
                     last_restart_time = now
 
             if self.detect_process_records_sub and self.config.record.stream_enabled(
@@ -602,6 +707,7 @@ class CameraWatchdog(threading.Thread):
                         f"{stale_reason} for {self.config.name} (sub, shared with detect) in the last {self.record_stale_threshold[STREAM_TYPE_SUB]}s. Restarting ffmpeg..."
                     )
                     self.record_status[STREAM_TYPE_SUB].send("offline", now)
+                    self._health("detect", "disabled", now)
                     self.reset_capture_thread()
                     last_restart_time = now
 
@@ -651,6 +757,9 @@ class CameraWatchdog(threading.Thread):
         detect_cmd = [c for c in self.config.ffmpeg_cmds if "detect" in c["roles"]][0]
         ffmpeg_cmd = detect_cmd["cmd"]
         self.detect_process_records_sub = "record_sub" in detect_cmd["roles"]
+        self.detect_record_roles = detect_cmd["roles"]
+        self.last_frame_value = 0.0
+        self.last_frame_change = time.monotonic()
         self.ffmpeg_detect_process = start_or_restart_ffmpeg(
             ffmpeg_cmd, self.logger, self.logpipe, self.frame_size
         )
