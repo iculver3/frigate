@@ -32,12 +32,12 @@ test.describe("Navigation — primary links @critical", () => {
     }
   });
 
-  test("logo links home on desktop", async ({ frigateApp }) => {
-    test.skip(frigateApp.isMobile, "Sidebar logo is desktop-only");
+  test("desktop sidebar has one link back to Live", async ({ frigateApp }) => {
+    test.skip(frigateApp.isMobile, "Desktop sidebar");
     await frigateApp.goto("/review");
-    await frigateApp.page
-      .getByRole("link", { name: "CameraAI", exact: true })
-      .click();
+    const liveLink = frigateApp.page.locator('aside a[href="/"]');
+    await expect(liveLink).toHaveCount(1);
+    await liveLink.click();
     await expect(frigateApp.page).toHaveURL(/\/$/);
   });
 
