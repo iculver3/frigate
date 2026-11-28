@@ -5,9 +5,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from frigate.alert_rules.store import (
     AUDIO_RULES,
     ENVIRONMENT_LABELS,
+    ZONE_FRAME_RULES,
     Rule,
     supports_audio_rule,
     supports_extended_inactivity,
+    supports_zone_rule,
 )
 from frigate.api.auth import require_role
 from frigate.api.defs.tags import Tags
@@ -32,6 +34,10 @@ def _validate(rule: Rule, request: Request):
     if rule.camera != "all" and rule.camera not in cameras:
         raise HTTPException(422, "Unknown camera")
     targets = list(cameras.values()) if rule.camera == "all" else [cameras[rule.camera]]
+    if rule.enabled and rule.rule_type in ZONE_FRAME_RULES:
+        if not any(supports_zone_rule(c, rule) for c in targets):
+            raise HTTPException(422, "zone_detection_unavailable")
+        return
     if rule.enabled and rule.rule_type in AUDIO_RULES:
         if not any(supports_audio_rule(c, rule.rule_type) for c in targets):
             raise HTTPException(422, "audio_detection_unavailable")

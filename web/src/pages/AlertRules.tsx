@@ -19,6 +19,7 @@ type Definition = {
   duration_seconds: number;
   minimum_confidence: number;
   audio_threshold_rms?: number | null;
+  permitted_hours?: { start: string; end: string; timezone: string } | null;
   schedule: string;
   cooldown_seconds: number;
   enabled: boolean;
@@ -85,6 +86,12 @@ export default function AlertRules() {
   const level = levelTypes.includes(draft.rule_type);
   const soundClass = soundClasses.includes(draft.rule_type);
   const objects = visualTypes.includes(draft.rule_type);
+  const zoneFrame = [
+    "zone_occupied",
+    "zone_vacant",
+    "zone_after_hours",
+  ].includes(draft.rule_type);
+  const hours = draft.permitted_hours;
   const environmental =
     draft.rule_type === "smoke_detected" || draft.rule_type === "fire_detected";
   const cams = Object.entries(config?.cameras ?? {}).filter(
@@ -118,6 +125,9 @@ export default function AlertRules() {
       await work();
     } catch (err) {
       switch (axios.isAxiosError(err) && err.response?.data?.detail) {
+        case "zone_detection_unavailable":
+          setNotice(t("zoneUnavailable"));
+          break;
         case "audio_detection_unavailable":
           setNotice(t("audioUnavailable"));
           break;
@@ -141,6 +151,16 @@ export default function AlertRules() {
     }
   }
   async function submit(validate = false) {
+    if (
+      draft.rule_type === "zone_after_hours" &&
+      (!hours?.start ||
+        !hours.end ||
+        !hours.timezone.trim() ||
+        hours.start === hours.end)
+    ) {
+      setNotice(t("invalidHours"));
+      return;
+    }
     if (
       !draft.rule_type ||
       !draft.name.trim() ||
@@ -235,6 +255,14 @@ export default function AlertRules() {
                 minimum_confidence:
                   useObjects || soundClasses.includes(v) ? 0.8 : 0,
                 audio_threshold_rms: levelTypes.includes(v) ? 1000 : undefined,
+                permitted_hours:
+                  v === "zone_after_hours"
+                    ? {
+                        start: "09:00",
+                        end: "17:00",
+                        timezone: config?.ui?.timezone || "UTC",
+                      }
+                    : undefined,
                 duration_seconds: defaultDurations[v] ?? 0,
                 repeat_while_active: false,
               });
@@ -247,6 +275,31 @@ export default function AlertRules() {
                 : t("fireHelp")}{" "}
               {t("environmentSafety")}
             </p>
+          )}
+          {zoneFrame && (
+            <p className="text-sm text-muted-foreground">
+              {t(`zoneHelp.${draft.rule_type}`)}
+            </p>
+          )}
+          {draft.rule_type === "zone_after_hours" && hours && (
+            <div className="grid gap-4 sm:grid-cols-3">
+              {(["start", "end", "timezone"] as const).map((key) => (
+                <label key={key} className="grid gap-1 text-sm">
+                  {t(`permittedHours.${key}`)}
+                  <input
+                    className={field}
+                    required
+                    type={key === "timezone" ? "text" : "time"}
+                    value={hours[key]}
+                    onChange={(e) =>
+                      update({
+                        permitted_hours: { ...hours, [key]: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
           )}
           {draft.rule_type === "possible_fall" && (
             <p className="text-sm text-muted-foreground">{t("fallHelp")}</p>
@@ -297,7 +350,7 @@ export default function AlertRules() {
               ["entire_frame", ...zones],
               (v) => update({ zone: v }),
               (v) => (v === "entire_frame" ? t(v) : v),
-              !objects,
+              !objects && !zoneFrame,
             )}
             {!environmental &&
               !level &&
@@ -309,7 +362,7 @@ export default function AlertRules() {
                 ["any", ...labels],
                 (v) => update({ object_type: v }),
                 (v) => (v === "any" ? t(v) : v),
-                !objects,
+                !objects && !zoneFrame,
               )}
             {select(
               "severity",

@@ -640,6 +640,7 @@ def process_frames(
                     motion_boxes,
                     regions,
                     person_masks,
+                    camera_config.detect.enabled,
                 )
             )
             camera_metrics.detection_fps.value = object_detector.fps.eps()

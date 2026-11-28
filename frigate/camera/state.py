@@ -330,6 +330,8 @@ class CameraState:
         # boxes don't leak through end-callbacks
         current_shape = self.camera_config.frame_shape_yuv
         if current_shape != self._last_frame_shape:
+            for callback in self.callbacks["zone_reset"]:
+                callback()
             logger.debug(
                 f"{self.name}: detect resolution changed {self._last_frame_shape} -> {current_shape}, dropping tracked state"
             )
@@ -362,8 +364,11 @@ class CameraState:
         motion_boxes: list[tuple[int, int, int, int]],
         regions: list[tuple[int, int, int, int]],
         person_masks: tuple[PersonMask, ...] | None = None,
+        detection_enabled: bool = False,
     ) -> None:
         if self._discard_stale_resolution_state(current_detections):
+            for callback in self.callbacks["zone_reset"]:
+                callback()
             return
 
         current_frame = self.frame_manager.get(
@@ -646,6 +651,14 @@ class CameraState:
                 self.quiet_since = frame_time
 
             self.previous_frame_id = frame_name
+
+        for callback in self.callbacks["zone_frame"]:
+            callback(
+                frame_time,
+                tracked_objects,
+                detection_enabled and current_frame is not None,
+                frame_name,
+            )
 
     def send_mqtt_snapshot(self, new_obj: TrackedObject, object_type: str) -> None:
         for c in self.callbacks["snapshot"]:
