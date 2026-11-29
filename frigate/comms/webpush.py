@@ -23,7 +23,7 @@ from titlecase import titlecase
 from frigate.alert_rules.store import Rule
 from frigate.comms.base_communicator import Communicator
 from frigate.comms.config_updater import ConfigSubscriber
-from frigate.comms.smtp import SmtpSettings, SmtpWorker
+from frigate.comms.smtp import SmtpWorker, load_mail_settings
 from frigate.config import FrigateConfig
 from frigate.config.auth import AuthConfig
 from frigate.config.camera.notification import NOTIFICATION_TTL_SECONDS
@@ -200,7 +200,7 @@ class WebPushClient(Communicator):
         self.notification_queue: queue.Queue[PushNotification] = queue.Queue()
         self.notification_thread: threading.Thread | None = None
         self.suspension_thread: threading.Thread | None = None
-        smtp = SmtpSettings.load(Path(CONFIG_DIR) / "smtp.env")
+        smtp = load_mail_settings(Path(CONFIG_DIR) / "smtp.env")
         self.smtp = SmtpWorker(smtp, stop_event) if smtp else None
 
         if not self.config.notifications.email:
@@ -260,7 +260,7 @@ class WebPushClient(Communicator):
             # create new claim
             for endpoint in endpoints:
                 claim = {
-                    "sub": f"mailto:{self.config.notifications.email}",
+                    "sub": f"mailto:{(self.config.notifications.email or '').partition(',')[0]}",
                     "aud": endpoint,
                     "exp": self.refresh,
                 }
@@ -344,6 +344,7 @@ class WebPushClient(Communicator):
                     break
                 if config_topic == "config/notifications" and config_payload:
                     self.config.notifications = config_payload
+                    self.refresh = 0
                 elif config_topic == "config/auth":
                     if isinstance(config_payload, AuthConfig):
                         self.config.auth = config_payload

@@ -23,9 +23,8 @@ import {
   useState,
 } from "react";
 import { useForm } from "react-hook-form";
-import { LuCheck, LuChevronDown, LuExternalLink, LuX } from "react-icons/lu";
+import { LuCheck, LuChevronDown, LuX } from "react-icons/lu";
 import { ConfigFieldMessage } from "../ConfigFieldMessage";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { z } from "zod";
@@ -46,7 +45,6 @@ import { use24HourTime } from "@/hooks/use-date-utils";
 import FilterSwitch from "@/components/filter/FilterSwitch";
 import { useTranslation } from "react-i18next";
 import { useDateLocale } from "@/hooks/use-date-locale";
-import { useDocDomain } from "@/hooks/use-doc-domain";
 import { isPWA } from "@/utils/isPWA";
 import { isIOS } from "react-device-detect";
 import { CameraNameLabel } from "@/components/camera/FriendlyNameLabel";
@@ -76,7 +74,6 @@ export default function NotificationsSettingsExtras({
     "common",
     "components/filter",
   ]);
-  const { getLocaleDocUrl } = useDocDomain();
 
   // roles
   const isAdmin = useIsAdmin();
@@ -449,54 +446,7 @@ export default function NotificationsSettingsExtras({
     return <ActivityIndicator />;
   }
 
-  if (!("Notification" in window) || !window.isSecureContext) {
-    // iOS only exposes web push to apps installed to the Home Screen, so a
-    // secure-context iOS browser tab that isn't an installed PWA has no
-    // Notification API. Android supports web push in a normal tab, so it never
-    // reaches this case and keeps the generic secure-context message.
-    const requiresPwaInstall = isIOS && window.isSecureContext && !isPWA;
-
-    return (
-      <div className="scrollbar-container order-last mb-2 mt-2 flex h-full w-full flex-col overflow-y-auto pb-2 md:order-none">
-        <div className="w-full max-w-5xl">
-          <SettingsGroupCard
-            title={t("notification.notificationSettings.title")}
-          >
-            <div className="space-y-4">
-              <div className="flex flex-col gap-2 text-sm text-primary-variant">
-                <p>{t("notification.notificationSettings.desc")}</p>
-                <div className="flex items-center text-primary">
-                  <Link
-                    to={getLocaleDocUrl("configuration/notifications")}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline"
-                  >
-                    {t("readTheDocumentation", { ns: "common" })}
-                    <LuExternalLink className="ml-2 inline-flex size-3" />
-                  </Link>
-                </div>
-              </div>
-
-              <ConfigFieldMessage
-                messageKey={
-                  requiresPwaInstall
-                    ? "notification.notificationUnavailable.descPwa"
-                    : "notification.notificationUnavailable.desc"
-                }
-                severity="warning"
-                docLink={
-                  requiresPwaInstall
-                    ? "configuration/notifications"
-                    : "configuration/authentication"
-                }
-              />
-            </div>
-          </SettingsGroupCard>
-        </div>
-      </div>
-    );
-  }
+  const supportsPush = "Notification" in window && window.isSecureContext;
 
   return (
     <div className="flex size-full flex-col md:flex-row">
@@ -529,6 +479,8 @@ export default function NotificationsSettingsExtras({
                             <FormControl>
                               <Input
                                 id="notification-email"
+                                type="email"
+                                multiple
                                 className="w-full border border-input bg-background p-2 hover:bg-accent hover:text-accent-foreground dark:[color-scheme:dark] md:w-72"
                                 placeholder={t(
                                   "notification.email.placeholder",
@@ -638,67 +590,82 @@ export default function NotificationsSettingsExtras({
           <div className="space-y-6">
             <SettingsGroupCard title={t("notification.deviceSpecific")}>
               <div className={cn("space-y-2", isAdmin && "md:max-w-[50%]")}>
-                <Button
-                  aria-label={
-                    registration != null
-                      ? t("notification.unregisterDevice")
-                      : t("notification.registerDevice")
-                  }
-                  className="w-full md:w-auto"
-                  disabled={!shouldFetchPubKey || publicKey == undefined}
-                  onClick={() => {
-                    if (registration == null) {
-                      Notification.requestPermission().then((permission) => {
-                        if (permission === "granted") {
-                          navigator.serviceWorker
-                            .register(NOTIFICATION_SERVICE_WORKER, {
-                              updateViaCache: "none",
-                            })
-                            .then((workerRegistration) => {
-                              setRegistration(workerRegistration);
-
-                              if (workerRegistration.active) {
-                                subscribeToNotifications(workerRegistration);
-                              } else {
-                                setTimeout(
-                                  () =>
-                                    subscribeToNotifications(
-                                      workerRegistration,
-                                    ),
-                                  1000,
-                                );
-                              }
-                            });
-                        }
-                      });
-                    } else {
-                      registration.pushManager
-                        .getSubscription()
-                        .then((pushSubscription) => {
-                          pushSubscription?.unsubscribe();
-                          registration.unregister();
-                          setRegistration(null);
-                          removeMessage(
-                            "notification_settings",
-                            "registration",
-                          );
-                        });
+                {!supportsPush ? (
+                  <ConfigFieldMessage
+                    messageKey={
+                      isIOS && window.isSecureContext && !isPWA
+                        ? "notification.notificationUnavailable.descPwa"
+                        : "notification.notificationUnavailable.desc"
                     }
-                  }}
-                >
-                  {registration != null
-                    ? t("notification.unregisterDevice")
-                    : t("notification.registerDevice")}
-                </Button>
-                {isAdmin && registration != null && registration.active && (
+                    severity="warning"
+                    docLink="configuration/notifications"
+                  />
+                ) : (
                   <Button
+                    aria-label={
+                      registration != null
+                        ? t("notification.unregisterDevice")
+                        : t("notification.registerDevice")
+                    }
                     className="w-full md:w-auto"
-                    aria-label={t("notification.sendTestNotification")}
-                    onClick={() => sendTestNotification("notification_test")}
+                    disabled={!shouldFetchPubKey || publicKey == undefined}
+                    onClick={() => {
+                      if (registration == null) {
+                        Notification.requestPermission().then((permission) => {
+                          if (permission === "granted") {
+                            navigator.serviceWorker
+                              .register(NOTIFICATION_SERVICE_WORKER, {
+                                updateViaCache: "none",
+                              })
+                              .then((workerRegistration) => {
+                                setRegistration(workerRegistration);
+
+                                if (workerRegistration.active) {
+                                  subscribeToNotifications(workerRegistration);
+                                } else {
+                                  setTimeout(
+                                    () =>
+                                      subscribeToNotifications(
+                                        workerRegistration,
+                                      ),
+                                    1000,
+                                  );
+                                }
+                              });
+                          }
+                        });
+                      } else {
+                        registration.pushManager
+                          .getSubscription()
+                          .then((pushSubscription) => {
+                            pushSubscription?.unsubscribe();
+                            registration.unregister();
+                            setRegistration(null);
+                            removeMessage(
+                              "notification_settings",
+                              "registration",
+                            );
+                          });
+                      }
+                    }}
                   >
-                    {t("notification.sendTestNotification")}
+                    {registration != null
+                      ? t("notification.unregisterDevice")
+                      : t("notification.registerDevice")}
                   </Button>
                 )}
+                {isAdmin &&
+                  (config.notifications.enabled ||
+                    anyCameraNotificationsEnabled) &&
+                  config.notifications.email && (
+                    <Button
+                      className="w-full md:w-auto"
+                      aria-label={t("notification.sendTestNotification")}
+                      onClick={() => sendTestNotification("notification_test")}
+                    >
+                      {t("notification.sendTestNotification")}
+                    </Button>
+                  )}
               </div>
             </SettingsGroupCard>
 
