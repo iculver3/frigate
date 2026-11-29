@@ -901,6 +901,85 @@ paths:
       security:
         - frigateAdminAuth: []
       x-required-role: admin
+  /{camera_name}/clock:
+    get:
+      tags:
+        - Camera
+      summary: Get Camera Clock
+      description: |-
+        **Access:** Admin role required.
+
+        Read the Amcrest device clock and configured NTP server, not sync status.
+      operationId: get_camera_clock__camera_name__clock_get
+      parameters:
+        - name: camera_name
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Camera Name
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CameraClock'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+    put:
+      tags:
+        - Camera
+      summary: Update Camera Clock
+      description: |-
+        **Access:** Admin role required.
+
+        Set manual UTC time or an NTP server and read back the device settings.
+      operationId: update_camera_clock__camera_name__clock_put
+      parameters:
+        - name: camera_name
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Camera Name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/ManualClockUpdate'
+                - $ref: '#/components/schemas/NtpClockUpdate'
+              discriminator:
+                propertyName: mode
+                mapping:
+                  manual: '#/components/schemas/ManualClockUpdate'
+                  ntp: '#/components/schemas/NtpClockUpdate'
+              title: Update
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CameraClock'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
   /onvif/probe:
     get:
       tags:
@@ -8516,6 +8595,31 @@ components:
       required:
         - file
       title: Body_register_face_faces__name__register_post
+    CameraClock:
+      properties:
+        utc:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Utc
+        mode:
+          type: string
+          enum:
+            - manual
+            - ntp
+          title: Mode
+        ntp_server:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Ntp Server
+      type: object
+      required:
+        - utc
+        - mode
+        - ntp_server
+      title: CameraClock
     CameraSetBody:
       properties:
         value:
@@ -9767,6 +9871,22 @@ components:
         - total_alert
         - total_detection
       title: Last24HoursReview
+    ManualClockUpdate:
+      properties:
+        mode:
+          type: string
+          const: manual
+          title: Mode
+        utc:
+          type: string
+          format: date-time
+          title: Utc
+      additionalProperties: false
+      type: object
+      required:
+        - mode
+        - utc
+      title: ManualClockUpdate
     MediaSyncBody:
       properties:
         dry_run:
@@ -9967,6 +10087,21 @@ components:
         - status
       title: MotionSearchStatusResponse
       description: Response containing job status and results.
+    NtpClockUpdate:
+      properties:
+        mode:
+          type: string
+          const: ntp
+          title: Mode
+        ntp_server:
+          type: string
+          title: Ntp Server
+      additionalProperties: false
+      type: object
+      required:
+        - mode
+        - ntp_server
+      title: NtpClockUpdate
     PermittedHours:
       properties:
         start:
