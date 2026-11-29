@@ -50,12 +50,15 @@ test.describe("Auth — viewer restrictions @high", () => {
     });
   }
 
-  test("viewer sees cameras on /", async ({ frigateApp }) => {
-    await frigateApp.installDefaults({ profile: viewerProfile() });
+  test("an unassigned viewer sees no cameras on /", async ({ frigateApp }) => {
+    await frigateApp.installDefaults({
+      profile: viewerProfile({ allowed_cameras: [] }),
+    });
     await frigateApp.page.goto("/");
     await expect(
-      frigateApp.page.locator("[data-camera='front_door']"),
-    ).toBeVisible({ timeout: 10_000 });
+      frigateApp.page.getByText("No Cameras Available", { exact: true }),
+    ).toBeVisible();
+    await expect(frigateApp.page.locator("[data-camera]")).toHaveCount(0);
   });
 
   test("viewer sees severity tabs on /review", async ({ frigateApp }) => {

@@ -60,7 +60,9 @@ export default function AuthenticationView({
   const [isPasswordLoading, setIsPasswordLoading] = useState(false);
 
   const [selectedUser, setSelectedUser] = useState<string>();
-  const [selectedUserRole, setSelectedUserRole] = useState<string>();
+  const userForRoleChange = users?.find(
+    (user) => user.username === selectedUser,
+  );
 
   const [selectedRole, setSelectedRole] = useState<string>();
   const [currentRoleCameras, setCurrentRoleCameras] = useState<string[]>([]);
@@ -99,16 +101,18 @@ export default function AuthenticationView({
     [t],
   );
 
-  const onCreate = (user: string, password: string, role: string) => {
-    axios
-      .post("users", { username: user, password, role })
+  const onCreate = (
+    user: string,
+    password: string,
+    role: string,
+    groups: string[],
+  ) => {
+    return axios
+      .post("users", { username: user, password, role, camera_groups: groups })
       .then((response) => {
         if (response.status === 200 || response.status === 201) {
           setShowCreate(false);
-          mutateUsers((users) => {
-            users?.push({ username: user, role: role });
-            return users;
-          }, false);
+          mutateUsers();
           toast.success(t("users.toast.success.createUser", { user }), {
             position: "top-center",
           });
@@ -161,18 +165,24 @@ export default function AuthenticationView({
       });
   };
 
-  const onChangeRole = (user: string, newRole: string) => {
+  const onChangeRole = async (
+    user: string,
+    newRole: string,
+    groups: string[],
+  ) => {
     if (user === "admin") return;
 
-    axios
-      .put(`users/${user}/role`, { role: newRole })
+    await axios
+      .put(`users/${user}/role`, { role: newRole, camera_groups: groups })
       .then((response) => {
         if (response.status === 200) {
           setShowRoleChange(false);
           mutateUsers(
             (users) =>
               users?.map((u) =>
-                u.username === user ? { ...u, role: newRole } : u,
+                u.username === user
+                  ? { ...u, role: newRole, camera_groups: groups }
+                  : u,
               ),
             false,
           );
@@ -315,7 +325,9 @@ export default function AuthenticationView({
             mutateUsers(
               (users) =>
                 users?.map((u) =>
-                  u.role === role ? { ...u, role: "viewer" } : u,
+                  u.role === role
+                    ? { ...u, role: "viewer", camera_groups: [] }
+                    : u,
                 ),
               false,
             );
@@ -481,6 +493,12 @@ export default function AuthenticationView({
                             ns: "common",
                           })}
                         </Badge>
+                        {user.role === "viewer" && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {user.camera_groups?.join(", ") ||
+                              t("users.groups.none")}
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
                         <TooltipProvider>
@@ -492,11 +510,9 @@ export default function AuthenticationView({
                                     size="sm"
                                     variant="outline"
                                     className="h-8 px-2"
+                                    aria-label={t("users.table.changeRole")}
                                     onClick={() => {
                                       setSelectedUser(user.username);
-                                      setSelectedUserRole(
-                                        user.role || "viewer",
-                                      );
                                       setShowRoleChange(true);
                                     }}
                                   >
@@ -593,13 +609,17 @@ export default function AuthenticationView({
         onCreate={onCreate}
         onCancel={() => setShowCreate(false)}
       />
-      {selectedUser && selectedUserRole && (
+      {showRoleChange && userForRoleChange && (
         <RoleChangeDialog
           show={showRoleChange}
-          username={selectedUser}
-          currentRole={selectedUserRole}
+          username={userForRoleChange.username}
+          currentRole={userForRoleChange.role}
           availableRoles={availableRoles}
-          onSave={(role) => onChangeRole(selectedUser!, role)}
+          availableGroups={Object.keys(config.camera_groups ?? {})}
+          currentGroups={userForRoleChange.camera_groups ?? []}
+          onSave={(role, groups) =>
+            onChangeRole(userForRoleChange.username, role, groups)
+          }
           onCancel={() => setShowRoleChange(false)}
         />
       )}
@@ -657,7 +677,11 @@ export default function AuthenticationView({
                         {roleData.name}
                       </TableCell>
                       <TableCell>
-                        {roleData.cameras.length === 0 ? (
+                        {roleData.name === "viewer" ? (
+                          <span className="text-xs">
+                            {t("users.groups.perViewer")}
+                          </span>
+                        ) : roleData.cameras.length === 0 ? (
                           <Badge
                             variant="default"
                             className="bg-primary/20 text-xs text-primary hover:bg-primary/30"

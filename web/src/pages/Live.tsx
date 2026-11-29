@@ -21,16 +21,24 @@ function Live() {
   // selection
 
   const [selectedCameraName, setSelectedCameraName] = useHashState();
-  const [cameraGroup, setCameraGroup, loaded] = useUserPersistedOverlayState(
+  const [savedGroup, setCameraGroup, loaded] = useUserPersistedOverlayState(
     "cameraGroup",
     "default" as string,
   );
+  const cameraGroup =
+    savedGroup && config && Object.hasOwn(config.camera_groups, savedGroup)
+      ? savedGroup
+      : "default";
+
+  useEffect(() => {
+    if (config && loaded && savedGroup && savedGroup !== cameraGroup) {
+      setCameraGroup(cameraGroup, true);
+    }
+  }, [config, loaded, savedGroup, cameraGroup, setCameraGroup]);
 
   useSearchEffect("group", (cameraGroup) => {
     if (config && cameraGroup && loaded) {
-      const group = config.camera_groups[cameraGroup];
-
-      if (group) {
+      if (Object.hasOwn(config.camera_groups, cameraGroup)) {
         setCameraGroup(cameraGroup);
         // return false so that url cleanup doesn't occur here.
         // will be cleaned up by usePersistedOverlayState in the

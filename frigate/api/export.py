@@ -139,6 +139,7 @@ def _validate_export_case(export_case_id: str | None) -> JSONResponse | None:
 def _sanitize_existing_image(
     request: Request,
     image_path: str | None,
+    current_user: dict,
 ) -> tuple[str | None, JSONResponse | None]:
     if not image_path:
         return None, None
@@ -149,8 +150,9 @@ def _sanitize_existing_image(
     # to read the image.
     if existing_image is not None and deny_response_for_media_uri(
         f"/clips/{quote(os.path.relpath(existing_image, CLIPS_DIR))}",
-        request.headers.get("remote-role"),
+        current_user["role"],
         request.app.frigate_config,
+        current_user["username"],
     ):
         existing_image = None
 
@@ -311,6 +313,20 @@ def _export_case_to_dict(case: ExportCase) -> dict[str, object]:
     return case_dict
 
 
+def _visible_cases(viewer_cameras: list[str] | None):
+    """Only expose case descriptions if every member export is visible."""
+    query = ExportCase.select()
+    if viewer_cameras is not None:
+        members = Export.select(Export.export_case).where(
+            Export.export_case.is_null(False)
+        )
+        query = query.where(
+            ExportCase.id.in_(members.where(Export.camera.in_(viewer_cameras))),
+            ExportCase.id.not_in(members.where(Export.camera.not_in(viewer_cameras))),
+        )
+    return query
+
+
 @router.get(
     "/exports",
     response_model=ExportsResponse,
@@ -358,8 +374,14 @@ def get_exports(
     summary="Get export cases",
     description="Gets all export cases from the database.",
 )
-def get_export_cases():
-    cases = ExportCase.select().order_by(ExportCase.created_at.desc()).iterator()
+def get_export_cases(
+    current_user: dict = Depends(get_current_user),
+    allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+):
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    scope = allowed_cameras if current_user["role"] == "viewer" else None
+    cases = _visible_cases(scope).order_by(ExportCase.created_at.desc()).iterator()
     return JSONResponse(content=[_export_case_to_dict(case) for case in cases])
 
 
@@ -382,9 +404,16 @@ def create_export_case(body: ExportCaseCreateBody):
     summary="Get a single export case",
     description="Gets a specific export case by ID.",
 )
-def get_export_case(case_id: str):
+def get_export_case(
+    case_id: str,
+    current_user: dict = Depends(get_current_user),
+    allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+):
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    scope = allowed_cameras if current_user["role"] == "viewer" else None
     try:
-        case = ExportCase.get(ExportCase.id == case_id)
+        case = _visible_cases(scope).where(ExportCase.id == case_id).get()
         return JSONResponse(content=_export_case_to_dict(case))
     except DoesNotExist:
         return JSONResponse(
@@ -527,10 +556,14 @@ def _content_disposition(filename: str, ascii_fallback: str) -> str:
 def download_export_case(
     request: Request,
     case_id: str,
+    current_user: dict = Depends(get_current_user),
     allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
 ):
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    scope = allowed_cameras if current_user["role"] == "viewer" else None
     try:
-        case = ExportCase.get(ExportCase.id == case_id)
+        case = _visible_cases(scope).where(ExportCase.id == case_id).get()
     except DoesNotExist:
         return JSONResponse(
             content={"success": False, "message": "Export case not found"},
@@ -728,7 +761,7 @@ def export_recordings_batch(
     sanitized_images: list[str | None] = []
     for item in body.items:
         existing_image, image_validation_error = _sanitize_existing_image(
-            request, item.image_path
+            request, item.image_path, current_user
         )
         if image_validation_error is not None:
             return image_validation_error
@@ -877,7 +910,7 @@ def export_recording(
     playback_source = body.source
     friendly_name = body.name
     existing_image, image_validation_error = _sanitize_existing_image(
-        request, body.image_path
+        request, body.image_path, current_user
     )
     if image_validation_error is not None:
         return image_validation_error
@@ -1062,19 +1095,22 @@ def export_recording_custom(
     start_time: float,
     end_time: float,
     body: ExportRecordingsCustomBody,
+    current_user: dict = Depends(get_current_user),
 ):
+    if isinstance(current_user, JSONResponse):
+        return current_user
     camera_validation_error = _validate_camera_name(request, camera_name)
     if camera_validation_error is not None:
         return camera_validation_error
 
     # Validate user-provided ffmpeg args to prevent injection and add to cases.
     # Admin users are trusted and skip validation.
-    is_admin = request.headers.get("remote-role", "") == "admin"
+    is_admin = current_user["role"] == "admin"
 
     playback_source = body.source
     friendly_name = body.name
     existing_image, image_validation_error = _sanitize_existing_image(
-        request, body.image_path
+        request, body.image_path, current_user
     )
     if image_validation_error is not None:
         return image_validation_error
@@ -1183,7 +1219,11 @@ async def get_export(export_id: str, request: Request):
     try:
         export = Export.get(Export.id == export_id)
         await require_camera_access(export.camera, request=request)
-        return JSONResponse(content=model_to_dict(export))
+        return JSONResponse(
+            content=model_to_dict(
+                export, recurse=request.headers.get("remote-role") != "viewer"
+            )
+        )
     except DoesNotExist:
         return JSONResponse(
             content={"success": False, "message": "Export not found"},

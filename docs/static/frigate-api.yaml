@@ -441,7 +441,7 @@ paths:
       description: |-
         **Access:** Admin role required.
 
-        Returns a list of all users with their usernames and roles. Requires admin role. Each user object contains the username and assigned role.
+        Lists usernames, roles and assigned camera groups. Requires admin role.
       operationId: get_users_users_get
       responses:
         '200':
@@ -8246,6 +8246,11 @@ components:
             - type: 'null'
           title: Role
           default: viewer
+        camera_groups:
+          items:
+            type: string
+          type: array
+          title: Camera Groups
       type: object
       required:
         - username
@@ -8270,6 +8275,11 @@ components:
         role:
           type: string
           title: Role
+        camera_groups:
+          items:
+            type: string
+          type: array
+          title: Camera Groups
       type: object
       required:
         - role

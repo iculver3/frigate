@@ -1044,6 +1044,12 @@
     "br": "Bottom right"
   },
   "users": {
+    "groups": {
+      "title": "Camera groups",
+      "hint": "Select the camera groups this viewer can access. With no groups assigned, the viewer has no camera access.",
+      "none": "No camera groups assigned",
+      "perViewer": "Assigned per viewer"
+    },
     "title": "Users",
     "management": {
       "title": "User Management",
@@ -1145,7 +1151,7 @@
           "admin": "Admin",
           "adminDesc": "Full access to all features.",
           "viewer": "Viewer",
-          "viewerDesc": "Limited to Live dashboards, Review, Explore, and Exports only.",
+          "viewerDesc": "Camera access is limited to groups assigned to this user.",
           "customDesc": "Custom role with specific camera access."
         }
       }
@@ -1172,8 +1178,8 @@
         "createRole": "Role {{role}} created successfully",
         "updateCameras": "Cameras updated for role {{role}}",
         "deleteRole": "Role {{role}} deleted successfully",
-        "userRolesUpdated_one": "{{count}} user assigned to this role has been updated to 'viewer', which has access to all cameras.",
-        "userRolesUpdated_other": "{{count}} users assigned to this role have been updated to 'viewer', which has access to all cameras."
+        "userRolesUpdated_one": "{{count}} user changed to viewer with no camera groups assigned.",
+        "userRolesUpdated_other": "{{count}} users changed to viewer with no camera groups assigned."
       },
       "error": {
         "createRoleFailed": "Failed to create role: {{errorMessage}}",
@@ -1193,7 +1199,7 @@
       },
       "deleteRole": {
         "title": "Delete Role",
-        "desc": "This action cannot be undone. This will permanently delete the role and assign any users with this role to the 'viewer' role, which will give viewer access to all cameras.",
+        "desc": "This action cannot be undone. Users with this role will become viewers with no camera access until you assign camera groups.",
         "warn": "Are you sure you want to delete <strong>{{role}}</strong>?",
         "deleting": "Deleting..."
       },

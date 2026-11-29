@@ -40,7 +40,12 @@ from frigate.api.defs.response.chat_response import (
 )
 from frigate.api.defs.tags import Tags
 from frigate.api.event import _build_attribute_filter_clause, events
-from frigate.api.export import _build_export_job, _validate_export_source
+from frigate.api.export import (
+    _build_export_job,
+    _validate_export_source,
+    _visible_cases,
+)
+from frigate.api.object_names import observed_object_names
 from frigate.config import FrigateConfig
 from frigate.config.classification import SemanticSearchModelEnum
 from frigate.genai.prompts import (
@@ -403,7 +408,7 @@ async def _execute_find_similar_objects(
         return {"error": "missing_event_id", "message": "event_id is required."}
 
     try:
-        anchor = Event.get(Event.id == event_id)
+        anchor = Event.get(Event.id == event_id, Event.camera.in_(allowed_cameras))
     except Event.DoesNotExist:
         return {
             "error": "anchor_not_found",
@@ -419,7 +424,7 @@ async def _execute_find_similar_objects(
         # Respect RBAC: intersect with the user's allowed cameras.
         cameras = [c for c in cameras if c in allowed_cameras]
     else:
-        cameras = list(allowed_cameras) if allowed_cameras else None
+        cameras = allowed_cameras
 
     labels = arguments.get("labels") or [anchor.label]
     sub_labels = arguments.get("sub_labels")
@@ -483,13 +488,11 @@ async def _execute_find_similar_objects(
         }
 
     # 5. Apply structured filters, intersected with vec hits.
-    clauses = [Event.id.in_(list(vec_ids))]
+    clauses = [Event.id.in_(list(vec_ids)), Event.camera.in_(cameras)]
     if after is not None:
         clauses.append(Event.start_time >= after)
     if before is not None:
         clauses.append(Event.start_time <= before)
-    if cameras:
-        clauses.append(Event.camera.in_(cameras))
     if labels:
         clauses.append(Event.label.in_(labels))
     if sub_labels:
@@ -756,7 +759,11 @@ def _execute_get_categorized_object_names(
     request: Request,
     allowed_cameras: list[str],
 ) -> dict[str, Any]:
-    names = get_categorized_object_names(request.app.frigate_config, allowed_cameras)
+    names = (
+        observed_object_names(allowed_cameras)
+        if request.headers.get("remote-role") == "viewer"
+        else get_categorized_object_names(request.app.frigate_config, allowed_cameras)
+    )
 
     if not names:
         return {
@@ -767,7 +774,9 @@ def _execute_get_categorized_object_names(
     return {"names": names}
 
 
-def _execute_get_export_cases(allowed_cameras: list[str]) -> dict[str, Any]:
+def _execute_get_export_cases(
+    allowed_cameras: list[str], *, viewer: bool = False
+) -> dict[str, Any]:
     """List export cases with how many accessible exports each one holds."""
     from peewee import fn
 
@@ -780,7 +789,9 @@ def _execute_get_export_cases(allowed_cameras: list[str]) -> dict[str, Any]:
     counts = {case_id: count for case_id, count in count_rows}
 
     cases: list[dict[str, Any]] = []
-    for case in ExportCase.select().order_by(ExportCase.created_at.desc()):
+    for case in _visible_cases(allowed_cameras if viewer else None).order_by(
+        ExportCase.created_at.desc()
+    ):
         created_at = case.created_at
         cases.append(
             {
@@ -1006,7 +1017,9 @@ async def _execute_tool_internal(
     elif tool_name == "get_recap":
         return _execute_get_recap(arguments, allowed_cameras)
     elif tool_name == "get_export_cases":
-        return _execute_get_export_cases(allowed_cameras)
+        return _execute_get_export_cases(
+            allowed_cameras, viewer=request.headers.get("remote-role") == "viewer"
+        )
     elif tool_name == "create_export":
         return await _execute_create_export(request, arguments, allowed_cameras)
     elif tool_name == "get_event_image":
@@ -1898,7 +1911,7 @@ async def get_vlm_monitor(request: Request) -> JSONResponse:
 
     # Admin and the job's creator always see the job. Other users only see it
     # if they have access to the camera being watched; otherwise hide it.
-    if role != "admin" and username != job.username:
+    if role == "viewer" or (role != "admin" and username != job.username):
         try:
             await require_camera_access(job.camera, request=request)
         except HTTPException:

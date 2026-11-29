@@ -228,11 +228,14 @@ export default function Events() {
 
   useSearchEffect("group", (reviewGroup) => {
     if (config && reviewGroup && reviewGroup != "default") {
+      if (!Object.hasOwn(config.camera_groups, reviewGroup)) {
+        return true;
+      }
       const group = config.camera_groups[reviewGroup];
       const isBirdseyeOnly =
         group.cameras.length == 1 && group.cameras[0] == "birdseye";
 
-      if (group && !isBirdseyeOnly) {
+      if (!isBirdseyeOnly) {
         setReviewFilter({
           ...reviewFilter,
           cameras: group.cameras,
@@ -342,7 +345,7 @@ export default function Events() {
   }, []);
 
   const getKey = useCallback(() => {
-    if (!timezone) {
+    if (!timezone || !reviewCamerasParam) {
       return null;
     }
 
@@ -462,7 +465,7 @@ export default function Events() {
   // review summary
 
   const { data: reviewSummary, mutate: updateSummary } = useSWR<ReviewSummary>(
-    timezone
+    timezone && reviewCamerasParam
       ? [
           "review/summary",
           {
@@ -489,7 +492,7 @@ export default function Events() {
 
   const { data: recordingsSummary, mutate: updateRecordingsSummary } =
     useSWR<RecordingsSummary>(
-      timezone
+      timezone && reviewCamerasParam
         ? [
             "recordings/summary",
             {

@@ -54,6 +54,13 @@ class TestHttpApp(BaseTestHttp):
         self.minimal_config["cameras"]["faces"] = self.minimal_config["cameras"].pop(
             "front_door"
         )
+        self.minimal_config["camera_groups"] = {"permitted": {"cameras": ["faces"]}}
+        User.create(
+            username="viewer",
+            role="viewer",
+            password_hash="",
+            camera_groups=["permitted"],
+        )
         app = super().create_app(enforce_default_admin=True)
         viewer = {"remote-user": "viewer", "remote-role": "viewer"}
 
@@ -113,6 +120,15 @@ class TestHttpApp(BaseTestHttp):
             assert mqtt["password"] == REDACTED_CREDENTIAL_SENTINEL
 
     def test_config_response_hides_notification_email_from_viewers(self):
+        self.minimal_config["camera_groups"] = {
+            "permitted": {"cameras": ["front_door"]}
+        }
+        User.create(
+            username="viewer",
+            role="viewer",
+            password_hash="",
+            camera_groups=["permitted"],
+        )
         self.minimal_config["notifications"] = {"email": "{FRIGATE_TEST_EMAIL}"}
 
         recipients = "me@example.com, alerts@example.com"

@@ -1,14 +1,17 @@
 import os
+import time
 from unittest.mock import patch
 
 from fastapi import HTTPException, Request
 from fastapi.testclient import TestClient
+from joserfc.jwk import OctKey
 
 from frigate.api.auth import (
+    create_encoded_jwt,
     get_allowed_cameras_for_filter,
     get_current_user,
 )
-from frigate.models import Event, Recordings, ReviewSegment
+from frigate.models import Event, Recordings, ReviewSegment, User
 from frigate.test.http_api.base_http_test import AuthTestClient, BaseTestHttp
 
 # Minimal multi-camera config used by go2rtc stream access tests.
@@ -37,6 +40,110 @@ _MULTI_CAMERA_CONFIG = {
         },
     },
 }
+
+
+class TestViewerGroupAccess(BaseTestHttp):
+    def setUp(self):
+        super().setUp([User, Event, Recordings, ReviewSegment])
+        self.minimal_config = {
+            **_MULTI_CAMERA_CONFIG,
+            "camera_groups": {
+                "front": {"cameras": ["front_door"]},
+                "back": {"cameras": ["back_door"]},
+                "both": {"cameras": ["front_door", "back_door"]},
+            },
+        }
+        self.app = self.create_app()
+        self.app.dependency_overrides.pop(get_allowed_cameras_for_filter)
+        self.app.jwt_token = OctKey.import_key(os.urandom(32))
+        for name, groups in (
+            ("alice", ["front"]),
+            ("bob", ["back", "both"]),
+            ("empty", []),
+        ):
+            User.create(
+                username=name,
+                role="viewer",
+                camera_groups=groups,
+                password_hash="unused",
+                notification_tokens=[],
+            )
+            self.app.user_sessions[name] = ("viewer", None)
+        self.insert_mock_event("outside", camera="back_door")
+        self.insert_mock_event("inside", camera="front_door")
+
+    def test_profile_events_and_single_event_are_scoped_by_account(self):
+        with TestClient(self.app) as client:
+            for name, cameras, event_ids in (
+                ("alice", {"front_door"}, {"inside"}),
+                ("bob", {"back_door", "front_door"}, {"inside", "outside"}),
+                ("empty", set(), set()),
+            ):
+                with self.subTest(name=name):
+                    headers = {"remote-role": "viewer", "remote-user": name}
+                    self.assertEqual(
+                        set(
+                            client.get("/profile", headers=headers).json()[
+                                "allowed_cameras"
+                            ]
+                        ),
+                        cameras,
+                    )
+                    events = client.get("/events", headers=headers)
+                    self.assertEqual(events.status_code, 200)
+                    self.assertEqual({e["id"] for e in events.json()}, event_ids)
+                    self.assertEqual(
+                        client.get("/events/outside", headers=headers).status_code,
+                        200 if "outside" in event_ids else 403,
+                    )
+
+    def test_media_uses_verified_identity_and_rechecks_grants(self):
+        token = create_encoded_jwt(
+            "alice", "viewer", int(time.time()) + 3600, self.app.jwt_token
+        )
+        headers = {"authorization": f"Bearer {token}", "remote-user": "bob"}
+        with TestClient(self.app) as client:
+
+            def decision(camera):
+                return client.get(
+                    "/auth",
+                    headers={
+                        **headers,
+                        "x-original-url": f"/clips/thumbs/{camera}/event.webp",
+                    },
+                ).status_code
+
+            self.assertEqual(decision("front_door"), 202)
+            self.assertEqual(decision("back_door"), 403)
+            self.app.frigate_config.camera_groups["front"].cameras = ["back_door"]
+            self.assertEqual(decision("front_door"), 403)
+            self.assertEqual(decision("back_door"), 202)
+            User.update(camera_groups=[]).where(User.username == "alice").execute()
+            self.assertEqual(decision("back_door"), 403)
+
+    def test_recording_segments_are_checked_before_the_shared_vod_cache(self):
+        token = create_encoded_jwt(
+            "alice", "viewer", int(time.time()) + 3600, self.app.jwt_token
+        )
+        with TestClient(self.app) as client:
+            for path, status in (
+                ("/vod/front_door/start/10/end/20/master.m3u8", 202),
+                ("/vod/front_door/main/start/10/end/20/seg-1-v1.m4s", 202),
+                ("/vod/back_door/start/10/end/20/master.m3u8", 403),
+                ("/vod/2026-11/29/10/back_door/UTC/index.m3u8", 403),
+                ("/vod/event/inside/init-v1.mp4", 202),
+                ("/vod/event/outside/init-v1.mp4", 403),
+                ("/vod/event/unknown/master.m3u8", 403),
+            ):
+                with self.subTest(path=path):
+                    response = client.get(
+                        "/auth",
+                        headers={
+                            "authorization": f"Bearer {token}",
+                            "x-original-url": path,
+                        },
+                    )
+                    self.assertEqual(response.status_code, status)
 
 
 class TestCameraAccessEventReview(BaseTestHttp):
@@ -297,9 +404,8 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
             resp = client.get("/go2rtc/streams/front_door")
         assert resp.status_code == 401, f"Expected 401, got {resp.status_code}"
 
-    def test_unconfigured_role_can_access_any_stream(self):
-        """When no camera restrictions are configured for a role the user
-        should have access to all streams (no roles_dict entry ⇒ no restriction)."""
+    def test_unconfigured_role_cannot_access_streams(self):
+        """An unrecognized role does not grant stream access."""
         no_roles_config = {
             "mqtt": {"host": "mqtt"},
             "cameras": {
@@ -323,13 +429,9 @@ class TestGo2rtcStreamAccess(BaseTestHttp):
         }
         app = self._make_app(no_roles_config)
 
-        # "myuser" role is not listed in roles_dict — should be allowed everywhere
         for stream in ("front_door", "back_door"):
             resp = self._get_stream(app, stream, role="myuser")
-            assert resp.status_code not in (401, 403), (
-                f"Unconfigured role should not be blocked on '{stream}'; "
-                f"got {resp.status_code}"
-            )
+            assert resp.status_code == 403
 
     def test_restricted_role_can_access_allowed_camera(self):
         """limited_user role (restricted to front_door) can access front_door stream."""
@@ -540,7 +642,7 @@ class TestReviewSummaryAccess(BaseTestHttp):
     """
 
     def setUp(self):
-        super().setUp([Event, ReviewSegment, Recordings])
+        super().setUp([Event, ReviewSegment, Recordings, User])
         self.minimal_config = _MULTI_CAMERA_CONFIG
         self.app = super().create_app()
 
@@ -568,8 +670,7 @@ class TestReviewSummaryAccess(BaseTestHttp):
         assert self._summarize([]).status_code == 403
 
     def test_full_camera_access_allowed(self):
-        # Covers admin and viewer, which always resolve to every camera, and a
-        # custom role whose list happens to name them all.
+        # The effective camera set must cover every configured camera.
         self._assert_allowed(self._summarize(["front_door", "back_door"]))
 
     def _summarize_as_role(self, role: str):
@@ -581,9 +682,8 @@ class TestReviewSummaryAccess(BaseTestHttp):
                 headers={"remote-user": "test", "remote-role": role},
             )
 
-    def test_viewer_role_allowed(self):
-        # viewer is never camera restricted, so it resolves to every camera.
-        self._assert_allowed(self._summarize_as_role("viewer"))
+    def test_viewer_without_assignments_is_denied(self):
+        assert self._summarize_as_role("viewer").status_code == 403
 
     def test_admin_role_allowed(self):
         self._assert_allowed(self._summarize_as_role("admin"))

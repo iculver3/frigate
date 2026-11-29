@@ -33,12 +33,12 @@ from frigate.config.camera.updater import (
     CameraConfigUpdateEnum,
     CameraConfigUpdateTopic,
 )
-from frigate.models import User
 from frigate.util.builtin import (
     clean_camera_user_pass,
     clear_orphaned_comments,
     get_record_segment_time,
 )
+from frigate.util.camera_access import allowed_cameras, restricted
 from frigate.util.camera_cleanup import cleanup_camera_db, cleanup_camera_files
 from frigate.util.config import find_config_file
 from frigate.util.env import UnknownVariableError, substitute_frigate_vars
@@ -100,19 +100,22 @@ async def go2rtc_streams(request: Request):
     # Roles with an explicit camera list see only streams owned by an allowed
     # camera. Admin and full-access roles (no list / empty list) see all streams.
     current_user = await get_current_user(request)
-    if not isinstance(current_user, JSONResponse):
-        role = current_user["role"]
-        roles_dict = request.app.frigate_config.auth.roles
-        if role != "admin" and roles_dict.get(role):
-            all_camera_names = set(request.app.frigate_config.cameras.keys())
-            allowed_cameras = set(
-                User.get_allowed_cameras(role, roles_dict, all_camera_names)
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    role = current_user["role"]
+    config = request.app.frigate_config
+    if restricted(config, role):
+        visible = set(allowed_cameras(config, role, current_user["username"]))
+        stream_data = {
+            name: data
+            for name, data in stream_data.items()
+            if (owners := _get_stream_owner_cameras(request, name))
+            and (
+                (name != "birdseye" and owners <= visible)
+                if role == "viewer"
+                else bool(owners & visible)
             )
-            stream_data = {
-                name: data
-                for name, data in stream_data.items()
-                if _get_stream_owner_cameras(request, name) & allowed_cameras
-            }
+        }
 
     for data in stream_data.values():
         for producer in data.get("producers") or []:

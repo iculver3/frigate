@@ -1,6 +1,8 @@
 """Tests for WebSocket authorization checks."""
 
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from frigate.comms.ws import _check_ws_authorization
 from frigate.const import INSERT_MANY_RECORDINGS, UPDATE_CAMERA_ACTIVITY
@@ -11,15 +13,17 @@ class TestCheckWsAuthorization(unittest.TestCase):
 
     DEFAULT_SEPARATOR = ","
 
-    # admin/viewer are reserved and always map to all cameras (empty list);
-    # custom roles map to a specific set of cameras.
+    # Built-in roles are always present in the parsed configuration.
     ROLES_CONFIG = {
         "admin": [],
         "viewer": [],
         "yard": ["front_door", "backyard"],
         "garage_only": ["garage"],
     }
-    CAMERA_NAMES = {"front_door", "backyard", "garage"}
+    CONFIG = SimpleNamespace(
+        auth=SimpleNamespace(roles=ROLES_CONFIG),
+        cameras=dict.fromkeys(["front_door", "backyard", "garage"]),
+    )
 
     # --- IPC topic blocking (unconditional, regardless of role) ---
 
@@ -187,17 +191,18 @@ class TestCheckWsAuthorization(unittest.TestCase):
 
     # --- Camera-scoped PTZ access (non-admin with camera access) ---
 
-    def test_viewer_can_ptz_camera_with_access(self):
-        # viewer maps to all cameras, so PTZ is allowed
-        self.assertTrue(
-            _check_ws_authorization(
-                "front_door/ptz",
-                "viewer",
-                self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
-            )
-        )
+    def test_viewer_ptz_uses_current_user_assignment(self):
+        with patch(
+            "frigate.comms.ws.allowed_cameras", side_effect=[["front_door"], []]
+        ) as scope:
+            for expected in (True, False):
+                self.assertEqual(
+                    _check_ws_authorization(
+                        "front_door/ptz", "viewer", ",", self.CONFIG, "alice"
+                    ),
+                    expected,
+                )
+            scope.assert_called_with(self.CONFIG, "viewer", "alice")
 
     def test_custom_role_can_ptz_assigned_camera(self):
         self.assertTrue(
@@ -205,8 +210,7 @@ class TestCheckWsAuthorization(unittest.TestCase):
                 "front_door/ptz",
                 "yard",
                 self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
+                self.CONFIG,
             )
         )
 
@@ -216,8 +220,7 @@ class TestCheckWsAuthorization(unittest.TestCase):
                 "garage/ptz",
                 "yard",
                 self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
+                self.CONFIG,
             )
         )
 
@@ -228,8 +231,7 @@ class TestCheckWsAuthorization(unittest.TestCase):
                 "garage/ptz",
                 "yard,garage_only",
                 self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
+                self.CONFIG,
             )
         )
 
@@ -239,20 +241,17 @@ class TestCheckWsAuthorization(unittest.TestCase):
                 "front_door/ptz",
                 "nonexistent",
                 self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
+                self.CONFIG,
             )
         )
 
-    def test_no_role_header_treated_as_viewer_for_ptz(self):
-        # proxy-only / auth-disabled setups default to the viewer role
-        self.assertTrue(
+    def test_no_role_header_denied_for_ptz(self):
+        self.assertFalse(
             _check_ws_authorization(
                 "front_door/ptz",
                 None,
                 self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
+                self.CONFIG,
             )
         )
 
@@ -263,8 +262,7 @@ class TestCheckWsAuthorization(unittest.TestCase):
                 "front_door/detect/set",
                 "yard",
                 self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
+                self.CONFIG,
             )
         )
 
@@ -275,8 +273,7 @@ class TestCheckWsAuthorization(unittest.TestCase):
                 "front_door/ptz_autotracker/set",
                 "viewer",
                 self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
+                self.CONFIG,
             )
         )
 
@@ -286,8 +283,7 @@ class TestCheckWsAuthorization(unittest.TestCase):
                 "garage/ptz",
                 "admin",
                 self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
+                self.CONFIG,
             )
         )
 
@@ -298,8 +294,7 @@ class TestCheckWsAuthorization(unittest.TestCase):
                 UPDATE_CAMERA_ACTIVITY,
                 "viewer",
                 self.DEFAULT_SEPARATOR,
-                self.ROLES_CONFIG,
-                self.CAMERA_NAMES,
+                self.CONFIG,
             )
         )
 

@@ -104,6 +104,28 @@ class TestBodyMask(unittest.TestCase):
         self.assertEqual(image.shape[0], 40)
         self.assertLessEqual(image.max(), 1)  # JPEG can round solid black to 1.
 
+    def test_running_viewer_feed_stops_before_next_revoked_frame(self):
+        processor = Mock()
+        processor.get_current_frame.return_value = self.source
+        request = SimpleNamespace(
+            headers={"remote-user": "alice", "remote-role": "viewer"},
+            app=SimpleNamespace(frigate_config=Mock()),
+        )
+        with (
+            patch.object(media.time, "sleep"),
+            patch.object(
+                media, "check_camera_access", side_effect=[True, False]
+            ) as access,
+        ):
+            frames = media.imagestream(processor, "front", 5, 40, {}, request)
+            self.assertTrue(next(frames).startswith(b"--frame"))
+            with self.assertRaises(StopIteration):
+                next(frames)
+        processor.get_current_frame.assert_called_once_with("front", {})
+        access.assert_called_with(
+            "viewer", "front", request.app.frigate_config, "alice"
+        )
+
     def test_new_person_is_covered_before_tracking_initializes(self):
         self.assertEqual(
             snapshot_person_masks([], 1.0, [self.person.body]),

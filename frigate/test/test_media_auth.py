@@ -298,11 +298,9 @@ class TestDenyResponseForMediaUri(unittest.TestCase):
             self._deny("/recordings/2026-05-11/14/back_door/00.00.mp4", "admin")
         )
 
-    def test_unrestricted_role_allowed(self):
-        # "viewer" role has no entry in roles_dict → full access (matches the
-        # behavior of require_camera_access).
-        self.assertIsNone(self._deny("/clips/back_door-1.jpg", "viewer"))
-        self.assertIsNone(self._deny("/clips/", "viewer"))
+    def test_viewer_without_identity_cannot_access_media(self):
+        self.assertEqual(self._deny("/clips/back_door-1.jpg", "viewer"), 403)
+        self.assertEqual(self._deny("/clips/", "viewer"), 403)
 
     def test_restricted_role_allowed_camera(self):
         self.assertIsNone(self._deny("/clips/front_door-1.jpg", "limited_user"))
@@ -389,7 +387,7 @@ class TestDenyResponseForMediaUri(unittest.TestCase):
         # nginx returns 404 if the file doesn't exist on disk anyway, and we
         # don't want a stale DB to lock out admins.
         self.assertIsNone(self._deny("/clips/nonexistent-1.jpg", "admin"))
-        self.assertIsNone(self._deny("/clips/nonexistent-1.jpg", "viewer"))
+        self.assertEqual(self._deny("/clips/nonexistent-1.jpg", "viewer"), 403)
 
     def test_repeated_slashes_resolve_to_owning_camera(self):
         # nginx merges repeated slashes before matching the media locations

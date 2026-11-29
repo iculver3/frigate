@@ -71,9 +71,9 @@ export default function SetupAccount({
   );
 
   const handleCreateUser = useCallback(
-    (username: string, password: string, role: string) =>
+    (username: string, password: string, role: string, groups: string[]) =>
       axios
-        .post("users", { username, password, role })
+        .post("users", { username, password, role, camera_groups: groups })
         .then(() => {
           setShowCreate(false);
           mutateUsers();
