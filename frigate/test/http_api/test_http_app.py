@@ -6,7 +6,7 @@ import frigate.genai
 from frigate.config import GenAIProviderEnum
 from frigate.const import MODEL_CACHE_DIR, REDACTED_CREDENTIAL_SENTINEL
 from frigate.genai import GenAIClient
-from frigate.models import Event, Recordings, ReviewSegment
+from frigate.models import Event, Recordings, ReviewSegment, User
 from frigate.stats.emitter import StatsEmitter
 from frigate.test.http_api.base_http_test import AuthTestClient, BaseTestHttp
 from frigate.util.env import FRIGATE_ENV_VARS
@@ -14,7 +14,7 @@ from frigate.util.env import FRIGATE_ENV_VARS
 
 class TestHttpApp(BaseTestHttp):
     def setUp(self):
-        super().setUp([Event, Recordings, ReviewSegment])
+        super().setUp([Event, Recordings, ReviewSegment, User])
         self.app = super().create_app()
 
     ####################################################################################################################
@@ -115,10 +115,11 @@ class TestHttpApp(BaseTestHttp):
     def test_config_response_hides_notification_email_from_viewers(self):
         self.minimal_config["notifications"] = {"email": "{FRIGATE_TEST_EMAIL}"}
 
-        with patch.dict(FRIGATE_ENV_VARS, {"FRIGATE_TEST_EMAIL": "me@example.com"}):
+        recipients = "me@example.com, alerts@example.com"
+        with patch.dict(FRIGATE_ENV_VARS, {"FRIGATE_TEST_EMAIL": recipients}):
             app = super().create_app()
 
-        assert app.frigate_config.notifications.email == "me@example.com"
+        assert app.frigate_config.notifications.email == recipients
 
         with AuthTestClient(app) as client:
             response = client.get(
@@ -134,7 +135,7 @@ class TestHttpApp(BaseTestHttp):
             )
 
             response = client.get("/config")
-            assert response.json()["notifications"]["email"] == "me@example.com"
+            assert response.json()["notifications"]["email"] == recipients
 
     def test_config_response_keeps_plus_model_reference(self):
         model_id = "test_plus_reference"

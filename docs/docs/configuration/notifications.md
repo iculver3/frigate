@@ -44,7 +44,7 @@ Notifications will be prevented if either:
 <TabItem value="ui">
 
 1. Navigate to <NavPath path="Settings > Notifications" />.
-   - Set **Email** to your email address
+   - Set **Email** to one address or several addresses separated by commas. The first address is also the contact for browser push.
    - Enable notifications for the desired cameras
 
 </TabItem>
@@ -59,6 +59,20 @@ notifications:
 
 </TabItem>
 </ConfigTabs>
+
+#### Sending email with SendGrid
+
+Use a verified sender and a SendGrid API key restricted to **Mail Send**. Set the following entries in the server's private `/config/smtp.env`, readable by the CameraAI service account. Keep the key out of `config.yml`, the browser, and source control.
+
+```dotenv
+EMAIL_PROVIDER=sendgrid
+SENDGRID_API_KEY=<your-private-mail-send-key>
+SENDGRID_FROM_EMAIL=alerts@example.com
+```
+
+Restart CameraAI after changing this file. Existing SMTP installations can leave `EMAIL_PROVIDER` unset. Only one provider sends a given message. Each recipient receives the alert without seeing the other addresses.
+
+Save the recipient addresses, enable notifications for at least one camera, and use **Send a test notification**. Email does not require a registered browser. A queued alert has not necessarily reached SendGrid; an HTTP 202 means SendGrid accepted it, not that it reached the inbox. Check SendGrid Email Activity for final delivery.
 
 #### Per-camera notifications
 

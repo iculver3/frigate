@@ -1,6 +1,7 @@
+import re
 from enum import Enum
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from frigate.util.env import EnvString
 
@@ -47,3 +48,24 @@ class NotificationConfig(FrigateBaseModel):
         title="Original notifications state",
         description="Indicates whether notifications were enabled in the original static configuration.",
     )
+
+    @field_validator("email")
+    @classmethod
+    def validate_recipients(cls, value: str | None) -> str | None:
+        """Normalize resolved mailbox addresses while keeping the legacy scalar field."""
+        if value is None or value == "":
+            return None
+        addresses: dict[str, str] = {}
+        for entry in value.split(","):
+            address = entry.strip(" ")
+            if len(address) > 254 or not re.fullmatch(
+                r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
+                r"@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+                r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*",
+                address,
+            ):
+                raise ValueError("Enter email addresses separated by commas")
+            addresses.setdefault(address.casefold(), address)
+        if len(addresses) > 1000:
+            raise ValueError("At most 1000 email recipients are supported")
+        return ", ".join(addresses.values())

@@ -1230,8 +1230,8 @@
     },
     "email": {
       "title": "Email",
-      "placeholder": "e.g. example@email.com",
-      "desc": "A valid email is required and will be used to notify you if there are any issues with the push service."
+      "placeholder": "alex@example.com, sam@example.com",
+      "desc": "Separate email addresses with commas. Alerts go to each recipient when SMTP or SendGrid is configured. The first address is also the contact for browser push."
     },
     "cameras": {
       "title": "Cameras",
