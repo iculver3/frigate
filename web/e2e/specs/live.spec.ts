@@ -181,12 +181,9 @@ test.describe("Live Single Camera — desktop controls @critical", () => {
     const live = new LivePage(frigateApp.page, true);
     await expect(live.backButton).toBeVisible({ timeout: 10_000 });
 
-    // The gear icon button is the last button-like element in the
-    // single-camera header. Clicking it opens a Radix dropdown.
-    const gearButtons = frigateApp.page.locator("button:has(svg)");
-    const count = await gearButtons.count();
-    expect(count).toBeGreaterThan(0);
-    await gearButtons.last().click();
+    await frigateApp.page
+      .getByRole("button", { name: "Streaming Settings", exact: true })
+      .click();
 
     const menu = frigateApp.page
       .locator('[role="menu"], [data-radix-menu-content]')
@@ -331,8 +328,12 @@ test.describe("Amcrest ONVIF toolbar", () => {
       ["Move PTZ camera to the right", "MOVE_RIGHT"],
       ["Move PTZ camera up", "MOVE_UP"],
       ["Move PTZ camera down", "MOVE_DOWN"],
-      ["Zoom PTZ camera in", "ZOOM_IN"],
-      ["Zoom PTZ camera out", "ZOOM_OUT"],
+      ...(app.isMobile
+        ? [
+            ["Zoom PTZ camera in", "ZOOM_IN"],
+            ["Zoom PTZ camera out", "ZOOM_OUT"],
+          ]
+        : []),
     ]) {
       await group.getByRole("button", { name: label, exact: true }).click();
       expected.push(command, "STOP");
@@ -347,6 +348,45 @@ test.describe("Amcrest ONVIF toolbar", () => {
     }
   });
 
+  test("existing desktop PTZ zoom controls share the crop without moving the camera", async ({
+    frigateApp: app,
+  }) => {
+    test.skip(app.isMobile, "Desktop area zoom");
+    await installWsFrameCapture(app.page);
+    await open(app, "Amcrest", ["pt", "zoom"]);
+    const plus = app.page.getByRole("button", { name: "Zoom in on an area" });
+    const minus = app.page.getByRole("button", {
+      name: "Zoom out to the previous view",
+    });
+    const toolbar = app.page.getByRole("group", { name, exact: true });
+    await expect(plus).toHaveCount(2);
+    await expect(minus).toHaveCount(2);
+    await toolbar.getByRole("button", { name: "Zoom in on an area" }).click();
+    await expect(plus.last()).toHaveAttribute("aria-pressed", "true");
+    const region = app.page.getByRole("region", { name: /drag a box/i });
+    const box = (await region.boundingBox())!;
+    await app.page.mouse.move(
+      box.x + box.width * 0.25,
+      box.y + box.height * 0.25,
+    );
+    await app.page.mouse.down();
+    await app.page.mouse.move(
+      box.x + box.width * 0.6,
+      box.y + box.height * 0.6,
+    );
+    await app.page.mouse.up();
+    await expect(region).toHaveCount(0);
+    await minus.last().click();
+    await expect(
+      toolbar.getByRole("button", { name: "Zoom out to the previous view" }),
+    ).toBeDisabled();
+    expect(
+      (await readWsFrames(app.page))
+        .map((f) => JSON.parse(f))
+        .filter((f) => f.topic === `${PTZ_CAMERA}/ptz`),
+    ).toEqual([]);
+  });
+
   test("motorized zoom alone does not expose pan or tilt", async ({
     frigateApp: app,
   }) => {
@@ -359,7 +399,9 @@ test.describe("Amcrest ONVIF toolbar", () => {
     });
     await expect(group.getByRole("button")).toHaveCount(2);
     await expect(
-      group.getByRole("button", { name: "Zoom PTZ camera in" }),
+      group.getByRole("button", {
+        name: app.isMobile ? "Zoom PTZ camera in" : "Zoom in on an area",
+      }),
     ).toBeVisible();
   });
 

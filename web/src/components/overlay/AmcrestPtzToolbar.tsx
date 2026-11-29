@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FaAngleDown,
@@ -17,6 +17,9 @@ import {
 import { CameraPtzInfo } from "@/types/ptz";
 import TooltipButton from "@/views/button/TooltipButton";
 
+import AreaZoomButtons from "./AreaZoomButtons";
+import type { AreaZoom } from "@/hooks/use-area-zoom";
+
 const actions = [
   ["pt", "MOVE_LEFT", "ptz.move.left.label", FaAngleLeft],
   ["pt", "MOVE_RIGHT", "ptz.move.right.label", FaAngleRight],
@@ -29,11 +32,18 @@ const actions = [
 type Props = {
   camera: string;
   compact: boolean;
+  areaZoom?: AreaZoom;
   send: (command: string) => void;
 };
 
-export default function AmcrestPtzToolbar({ camera, compact, send }: Props) {
+export default function AmcrestPtzToolbar({
+  camera,
+  compact,
+  send,
+  areaZoom,
+}: Props) {
   const { t } = useTranslation("views/live");
+  const [open, setOpen] = useState(false);
   const { data, error } = useSWR<CameraPtzInfo>(`${camera}/ptz/info`);
   if (
     error ||
@@ -45,7 +55,25 @@ export default function AmcrestPtzToolbar({ camera, compact, send }: Props) {
   }
 
   const label = t("ptz.controls");
-  const buttons = <NudgeButtons features={data.features} send={send} />;
+  const buttons = (
+    <>
+      <NudgeButtons
+        features={
+          areaZoom
+            ? data.features.filter((feature) => feature !== "zoom")
+            : data.features
+        }
+        send={send}
+      />
+      {areaZoom && data.features.includes("zoom") && (
+        <AreaZoomButtons
+          zoom={areaZoom}
+          className="size-8 rounded-lg p-0 text-secondary-foreground"
+          onAction={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
   if (!compact) {
     return (
       <div role="group" aria-label={label} className="flex gap-1">
@@ -54,7 +82,7 @@ export default function AmcrestPtzToolbar({ camera, compact, send }: Props) {
     );
   }
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button size="icon" className="size-8 rounded-lg" aria-label={label}>
           <MdOpenWith className="size-5" />

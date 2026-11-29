@@ -11,6 +11,7 @@ import {
 } from "@/api/ws";
 import CameraFeatureToggle from "@/components/dynamic/CameraFeatureToggle";
 import FilterSwitch from "@/components/filter/FilterSwitch";
+import { useAreaZoom } from "@/hooks/use-area-zoom";
 import DesktopAreaZoom from "@/components/player/DesktopAreaZoom";
 import LivePlayer from "@/components/player/LivePlayer";
 import MaskedLivePlayer from "@/components/player/MaskedLivePlayer";
@@ -316,6 +317,9 @@ export default function LiveCameraView({
   // click-to-move / drag-to-zoom overlay for PTZ cameras
 
   const [clickOverlay, setClickOverlay] = useState(false);
+  const zoom = useAreaZoom(
+    isDesktop && !clickOverlay && cameraEnabled && !debug,
+  );
   const clickOverlayRef = useRef<HTMLDivElement>(null);
   const { send: sendPtz } = usePtzCommand(camera.name);
 
@@ -811,6 +815,7 @@ export default function LiveCameraView({
                 key={camera.name}
                 camera={camera.name}
                 compact={windowWidth < 1024}
+                areaZoom={isDesktop ? zoom : undefined}
                 send={sendPtz}
               />
             )}
@@ -986,7 +991,7 @@ export default function LiveCameraView({
                   <DesktopAreaZoom
                     key={camera.name}
                     aspectRatio={cameraAspectRatio}
-                    disabled={clickOverlay || !cameraEnabled}
+                    zoom={zoom}
                   >
                     {player}
                   </DesktopAreaZoom>
@@ -1022,12 +1027,16 @@ export default function LiveCameraView({
           </TransformComponent>
         )}
       </div>
-      {camera.onvif.host != "" && (
+      {(camera.onvif.host || (isDesktop && cameraEnabled && !debug)) && (
         <div className="flex flex-col items-center justify-center">
           <PtzControlPanel
-            className={debug && isMobile ? "bottom-auto top-[25%]" : ""}
+            className={cn(
+              debug && isMobile && "bottom-auto top-[25%]",
+              fullscreen && isDesktop && "fixed z-40",
+            )}
             camera={camera.name}
-            enabled={cameraEnabled}
+            enabled={cameraEnabled && Boolean(camera.onvif.host)}
+            areaZoom={isDesktop && !debug && cameraEnabled ? zoom : undefined}
             clickOverlay={clickOverlay}
             setClickOverlay={setClickOverlay}
           />
@@ -1409,7 +1418,7 @@ function FrigateCameraFeatures({
         />
         {!fullscreen && (
           <DropdownMenu>
-            <DropdownMenuTrigger>
+            <DropdownMenuTrigger aria-label={t("streamingSettings")}>
               <div
                 className={cn(
                   "flex flex-col items-center justify-center rounded-lg bg-secondary p-2 text-secondary-foreground md:p-0",
