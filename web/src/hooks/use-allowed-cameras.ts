@@ -10,10 +10,11 @@ export function useAllowedCameras() {
     revalidateOnFocus: false,
   });
 
+  if (auth.isLoading) return [];
+
   if (
-    auth.user?.role === "viewer" ||
     auth.user?.role === "admin" ||
-    !auth.isAuthenticated // anonymous internal port
+    (!auth.isAuthenticated && !auth.user) // anonymous internal port
   ) {
     // return all cameras, excluding replay cameras
     return config?.cameras

@@ -17,13 +17,16 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { LuShield, LuUser } from "react-icons/lu";
+import ViewerGroupPicker from "./ViewerGroupPicker";
 
 type RoleChangeDialogProps = {
   show: boolean;
   username: string;
   currentRole: string;
   availableRoles: string[];
-  onSave: (role: string) => void;
+  availableGroups: string[];
+  currentGroups: string[];
+  onSave: (role: string, groups: string[]) => Promise<void>;
   onCancel: () => void;
 };
 
@@ -32,15 +35,24 @@ export default function RoleChangeDialog({
   username,
   currentRole,
   availableRoles,
+  availableGroups,
+  currentGroups,
   onSave,
   onCancel,
 }: RoleChangeDialogProps) {
   const { t } = useTranslation(["views/settings"]);
   const [selectedRole, setSelectedRole] = useState<string>(currentRole);
+  const [groups, setGroups] = useState(() =>
+    currentGroups.filter((group) => availableGroups.includes(group)),
+  );
+  const [saving, setSaving] = useState(false);
+  const groupsUnchanged =
+    groups.length === currentGroups.length &&
+    groups.every((group) => currentGroups.includes(group));
 
   return (
     <Dialog open={show} onOpenChange={onCancel}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="max-h-dvh overflow-y-auto sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="text-xl">
             {t("users.dialog.changeRole.title")}
@@ -117,6 +129,13 @@ export default function RoleChangeDialog({
           </Select>
         </div>
 
+        {selectedRole === "viewer" && (
+          <ViewerGroupPicker
+            groups={availableGroups}
+            selected={groups}
+            onChange={setGroups}
+          />
+        )}
         <DialogFooter>
           <Button
             aria-label={t("button.cancel", { ns: "common" })}
@@ -128,9 +147,21 @@ export default function RoleChangeDialog({
           <Button
             variant="select"
             aria-label={t("button.save", { ns: "common" })}
-            onClick={() => onSave(selectedRole)}
+            onClick={async () => {
+              setSaving(true);
+              try {
+                await onSave(
+                  selectedRole,
+                  selectedRole === "viewer" ? groups : [],
+                );
+              } finally {
+                setSaving(false);
+              }
+            }}
             type="button"
-            disabled={selectedRole === currentRole}
+            disabled={
+              saving || (selectedRole === currentRole && groupsUnchanged)
+            }
           >
             {t("button.save", { ns: "common" })}
           </Button>

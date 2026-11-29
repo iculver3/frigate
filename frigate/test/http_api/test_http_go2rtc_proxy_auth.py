@@ -68,7 +68,11 @@ class TestGo2rtcProxyAuth(BaseTestHttp):
         resp = self._auth("admin", f"/live/mse/api/ws?src={_AD_HOC_SRC}")
         assert resp.status_code == 403
 
-    def test_viewer_camera_stream_allowed(self):
+    def test_viewer_uses_revocable_streams(self):
         resp = self._auth("viewer", "/live/mse/api/ws?src=front_door")
+        assert resp.status_code == 403
+
+    def test_admin_camera_stream_allowed(self):
+        resp = self._auth("admin", "/live/mse/api/ws?src=front_door")
         assert resp.status_code == 202
-        assert resp.headers["remote-role"] == "viewer"
+        assert resp.headers["remote-role"] == "admin"

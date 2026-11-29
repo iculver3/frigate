@@ -89,6 +89,7 @@ from frigate.notices.registry import NoticeRegistry
 from frigate.object_detection.base import ObjectDetectProcess
 from frigate.object_detection.util import detection_frame_size
 from frigate.output.output import OutputProcess
+from frigate.output.ws_auth import SharedCameraGroups
 from frigate.ptz.autotrack import PtzAutoTracker
 from frigate.ptz.onvif import OnvifController
 from frigate.record.cleanup import RecordingCleanup
@@ -134,6 +135,8 @@ class FrigateApp:
         self.processes: dict[str, int] = {}
         self.embeddings: EmbeddingsContext | None = None
         self.config_holder = ConfigHolder(config)
+        self.viewer_groups = SharedCameraGroups(config, manager)
+        self.config_holder.subscribe(self.viewer_groups.install)
 
     @property
     def config(self) -> FrigateConfig:
@@ -568,7 +571,9 @@ class FrigateApp:
         self.detected_frames_processor.start()
 
     def start_video_output_processor(self) -> None:
-        output_processor = OutputProcess(self.config, self.stop_event)
+        output_processor = OutputProcess(
+            self.config, self.stop_event, self.viewer_groups
+        )
         self.output_processor = output_processor
         output_processor.start()
         logger.info(f"Output process started: {output_processor.pid}")
@@ -667,7 +672,7 @@ class FrigateApp:
             (
                 "output_processor",
                 "output",
-                lambda: OutputProcess(self.config, self.stop_event),
+                lambda: OutputProcess(self.config, self.stop_event, self.viewer_groups),
             ),
             (
                 "audio_process",

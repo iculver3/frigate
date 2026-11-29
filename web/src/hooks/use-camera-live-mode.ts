@@ -1,6 +1,7 @@
 import { CameraConfig, FrigateConfig } from "@/types/frigateConfig";
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { useCallback, useContext, useEffect, useState, useMemo } from "react";
 import useSWR from "swr";
+import { AuthContext } from "@/context/auth-context";
 import { LivePlayerMode } from "@/types/live";
 import useDeferredStreamMetadata from "./use-deferred-stream-metadata";
 import { detectCameraAudioFeatures } from "@/utils/cameraUtil";
@@ -42,11 +43,13 @@ export default function useCameraLiveMode(
   activeStreams?: { [cameraName: string]: string },
   preferredModes?: { [cameraName: string]: LivePlayerMode | undefined },
 ) {
+  const { auth } = useContext(AuthContext);
+  const viewer = auth.user?.role === "viewer";
   const { data: config } = useSWR<FrigateConfig>("config");
 
   // Compute which streams need metadata (restreamed streams only)
   const restreamedStreamNames = useMemo(() => {
-    if (!cameras || !config) return [];
+    if (viewer || !cameras || !config) return [];
 
     const streamNames = new Set<string>();
     cameras.forEach((camera) => {
@@ -69,7 +72,7 @@ export default function useCameraLiveMode(
     });
 
     return Array.from(streamNames);
-  }, [cameras, config, activeStreams]);
+  }, [viewer, cameras, config, activeStreams]);
 
   // Fetch stream metadata with deferred loading (doesn't block initial render)
   const streamMetadata = useDeferredStreamMetadata(restreamedStreamNames);
@@ -122,7 +125,8 @@ export default function useCameraLiveMode(
     cameras.forEach((camera) => {
       const selectedStreamName =
         activeStreams?.[camera.name] ?? Object.values(camera.live.streams)[0];
-      const isRestreamed = isRestreamedStream(config, selectedStreamName);
+      const isRestreamed =
+        !viewer && isRestreamedStream(config, selectedStreamName);
 
       newIsRestreamedStates[camera.name] = isRestreamed ?? false;
 
@@ -161,6 +165,7 @@ export default function useCameraLiveMode(
     cameras,
     config,
     windowVisible,
+    viewer,
     streamMetadata,
     webRTCUsableStates,
     preferredModes,
@@ -176,7 +181,8 @@ export default function useCameraLiveMode(
         (cameraConfig
           ? Object.values(cameraConfig.live.streams)[0]
           : cameraName);
-      const isRestreamed = isRestreamedStream(config, selectedStreamName);
+      const isRestreamed =
+        !viewer && isRestreamedStream(config, selectedStreamName);
 
       setPreferredLiveModes((prevModes) => ({
         ...prevModes,
@@ -188,7 +194,14 @@ export default function useCameraLiveMode(
         ),
       }));
     },
-    [activeStreams, cameras, config, webRTCUsableStates, preferredModes],
+    [
+      activeStreams,
+      cameras,
+      config,
+      webRTCUsableStates,
+      preferredModes,
+      viewer,
+    ],
   );
 
   return {

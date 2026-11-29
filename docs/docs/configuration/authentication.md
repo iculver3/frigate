@@ -343,7 +343,11 @@ CameraAI+ supports user roles to control access to certain features in the UI an
 
 ### Custom Roles and Camera Access
 
-The viewer role provides read-only access to all cameras in the UI and API. Custom roles allow admins to limit read-only access to specific cameras. Each role specifies an array of allowed camera names. If a user is assigned a custom role, their account is like the **viewer** role - they can only view Live, Review/History, Explore, and Export for the designated cameras. Backend API endpoints enforce this server-side (e.g., returning 403 for unauthorized cameras), and the frontend UI filters content accordingly (e.g., camera dropdowns show only permitted options).
+In **Settings → Users**, select one or more camera groups for each **viewer** account. A viewer sees only the assigned groups and the cameras currently in them. Two viewers can have different assignments. Adding a camera to a group grants access to its viewers; removing it revokes access unless another assigned group still includes it. For proxy-authenticated viewers, the trusted username must match a local viewer account with assignments.
+
+**On upgrade, existing viewers start with no assigned groups and cannot see any cameras until an admin assigns groups.** New viewers also start with no access. Admins retain access to every group and camera, including ungrouped cameras. Camera groups do not change the existing camera lists for custom roles.
+
+Viewer live playback uses Frigate-managed streams so permissions can be rechecked while a stream is open. Birdseye composites and direct go2rtc MSE/WebRTC playback are not available to viewers.
 
 ### Role Configuration Example
 
@@ -377,7 +381,7 @@ auth:
 </TabItem>
 </ConfigTabs>
 
-If you want to provide access to all cameras to a specific user, just use the **viewer** role.
+For a viewer who needs every camera, assign groups covering all of those cameras.
 
 ### Managing User Roles
 

@@ -2,6 +2,8 @@ import { useAllowedCameras } from "@/hooks/use-allowed-cameras";
 import useSWR from "swr";
 import { FrigateConfig } from "@/types/frigateConfig";
 import { isReplayCamera } from "@/utils/cameraUtil";
+import { useContext } from "react";
+import { AuthContext } from "@/context/auth-context";
 
 /**
  * Returns true if the current user has access to all cameras.
@@ -9,12 +11,14 @@ import { isReplayCamera } from "@/utils/cameraUtil";
  * all cameras should also be able to see the birdseye view.
  */
 export function useHasFullCameraAccess() {
+  const { auth } = useContext(AuthContext);
   const allowedCameras = useAllowedCameras();
   const { data: config } = useSWR<FrigateConfig>("config", {
     revalidateOnFocus: false,
   });
 
-  if (!config?.cameras) return false;
+  // A viewer's /config is already scoped, so it cannot prove composite access.
+  if (!config?.cameras || auth.user?.role === "viewer") return false;
 
   const enabledCameraNames = Object.entries(config.cameras)
     .filter(([name, cam]) => cam.enabled_in_config && !isReplayCamera(name))

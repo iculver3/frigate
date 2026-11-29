@@ -36,6 +36,7 @@ from frigate.api.defs.query.media_query_parameters import (
     MediaMjpegFeedQueryParams,
 )
 from frigate.api.defs.tags import Tags
+from frigate.api.media_auth import check_camera_access
 from frigate.camera.state import CameraState
 from frigate.config import FrigateConfig
 from frigate.config.camera.snapshots import SnapshotsConfig
@@ -47,7 +48,10 @@ from frigate.const import (
     STREAM_TYPE_SUB,
 )
 from frigate.models import Event, Previews, Recordings, Regions, ReviewSegment
-from frigate.output.preview import get_most_recent_preview_frame
+from frigate.output.preview import (
+    get_most_recent_preview_frame,
+    is_camera_preview_frame,
+)
 from frigate.track.object_processing import TrackedObjectProcessor
 from frigate.util.ffmpeg import terminate_ffmpeg_stream
 from frigate.util.file import (
@@ -132,8 +136,10 @@ async def mjpeg_feed(
                 params.fps,
                 params.height,
                 draw_options,
+                request,
             ),
             media_type="multipart/x-mixed-replace;boundary=frame",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
         )
     else:
         return JSONResponse(
@@ -161,6 +167,7 @@ async def body_mask_feed(request: Request, camera_name: str):
             min(5, max(1, camera.detect.fps)),
             min(720, camera.detect.height or 360),
             {"person_bodies": True},
+            request,
         ),
         media_type="multipart/x-mixed-replace;boundary=frame",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
@@ -173,10 +180,21 @@ def imagestream(
     fps: int,
     height: int,
     draw_options: dict[str, Any],
+    request: Request,
 ):
+    role = request.headers.get("remote-role")
+    username = request.headers.get("remote-user")
     while True:
         # max out at specified FPS
         time.sleep(1 / fps)
+        if request.headers.get("remote-auth-native") == "1":
+            session = request.app.user_sessions.get(username)
+            if session is None or session[0] != role:
+                return
+        if role == "viewer" and not check_camera_access(
+            role, camera_name, request.app.frigate_config, username
+        ):
+            return
         frame = detected_frames_processor.get_current_frame(camera_name, draw_options)
         if frame is None:
             frame = np.zeros((height, int(height * 16 / 9), 3), np.uint8)
@@ -1350,7 +1368,10 @@ async def event_snapshot_clean(request: Request, event_id: str, download: bool =
                     request.app.detected_frames_processor.get_camera_states()
                 )
                 for camera_state in camera_states:
-                    if event_id in camera_state.tracked_objects:
+                    if (
+                        camera_state.name == event.camera
+                        and event_id in camera_state.tracked_objects
+                    ):
                         tracked_obj = camera_state.tracked_objects.get(event_id)
                         if tracked_obj is not None:
                             webp_bytes = tracked_obj.get_clean_webp()
@@ -1616,7 +1637,7 @@ async def preview_gif(
         camera_files = [
             entry.name
             for entry in os.scandir(preview_dir)
-            if entry.name.startswith(file_start)
+            if is_camera_preview_frame(entry.name, camera_name)
         ]
         camera_files.sort()
 
@@ -1807,7 +1828,7 @@ async def preview_mp4(
         camera_files = [
             entry.name
             for entry in os.scandir(preview_dir)
-            if entry.name.startswith(file_start)
+            if is_camera_preview_frame(entry.name, camera_name)
         ]
         camera_files.sort()
 

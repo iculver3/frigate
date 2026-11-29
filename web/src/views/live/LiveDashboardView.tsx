@@ -121,15 +121,14 @@ export default function LiveDashboardView({
       .join(",");
   }, [cameras, cameraGroup, config, includeBirdseye, allowedCameras]);
 
-  const { data: allEvents, mutate: updateEvents } = useSWR<ReviewSegment[]>([
-    "review",
-    {
-      limit: 10,
-      severity: "alert",
-      reviewed: 0,
-      cameras: alertCameras,
-    },
-  ]);
+  const { data: allEvents, mutate: updateEvents } = useSWR<ReviewSegment[]>(
+    alertCameras
+      ? [
+          "review",
+          { limit: 10, severity: "alert", reviewed: 0, cameras: alertCameras },
+        ]
+      : null,
+  );
 
   useEffect(() => {
     if (!eventUpdate) {

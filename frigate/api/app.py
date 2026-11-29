@@ -27,6 +27,7 @@ from frigate.api.auth import (
     allow_any_authenticated,
     allow_public,
     get_allowed_cameras_for_filter,
+    get_current_user,
     require_role,
 )
 from frigate.api.config_util import (
@@ -40,6 +41,7 @@ from frigate.api.defs.request.app_body import (
     MediaSyncBody,
 )
 from frigate.api.defs.tags import Tags
+from frigate.api.object_names import observed_object_names
 from frigate.config import FrigateConfig, GenAIConfig, GenAIProviderEnum
 from frigate.config.camera.updater import (
     CameraConfigUpdateEnum,
@@ -67,6 +69,7 @@ from frigate.util.builtin import (
     split_config_key_path,
     update_yaml_file_bulk,
 )
+from frigate.util.camera_access import allowed_cameras, allowed_groups
 from frigate.util.config import (
     apply_section_update,
     find_config_file,
@@ -128,11 +131,14 @@ def version():
 def stats(
     request: Request,
     allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+    current_user: dict = Depends(get_current_user),
 ):
+    if isinstance(current_user, JSONResponse):
+        return current_user
     stats_data = request.app.stats_emitter.get_latest_stats()
 
     # Admins see the full snapshot
-    if request.headers.get("remote-role") == "admin":
+    if current_user["role"] == "admin":
         return JSONResponse(content=stats_data)
 
     allowed_set = set(allowed_cameras)
@@ -161,6 +167,28 @@ def stats(
             for pid, usage in cpu_usages.items()
         }
 
+    if current_user["role"] == "viewer":
+        # Global process and enrichment statistics can reveal activity on
+        # cameras outside the viewer's groups. Return scoped metrics only.
+        camera_stats = filtered.get("cameras", {})
+        filtered = {
+            "cameras": camera_stats,
+            "service": {
+                key: value
+                for key, value in stats_data.get("service", {}).items()
+                if key in {"uptime", "version", "last_updated"}
+            },
+            "bandwidth_usages": filtered.get("bandwidth_usages", {}),
+            **{
+                field: round(sum(cam.get(field, 0) for cam in camera_stats.values()), 2)
+                for field in (
+                    "camera_fps",
+                    "process_fps",
+                    "skipped_fps",
+                    "detection_fps",
+                )
+            },
+        }
     return JSONResponse(content=filtered)
 
 
@@ -173,8 +201,14 @@ def stats_history(request: Request, keys: str = None):
 
 
 @router.get("/metrics", dependencies=[Depends(allow_any_authenticated())])
-def metrics(request: Request):
+def metrics(request: Request, current_user: dict = Depends(get_current_user)):
     """Expose Prometheus metrics endpoint and update metrics with latest stats"""
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    if current_user["role"] == "viewer":
+        return JSONResponse(
+            content={"message": "Global metrics are not available"}, status_code=403
+        )
     # Retrieve the latest statistics and update the Prometheus metrics
     stats = request.app.stats_emitter.get_latest_stats()
     # query DB for count of events by camera, label
@@ -312,13 +346,20 @@ async def genai_probe(request: Request, body: GenAIProbeBody):
 
 
 @router.get("/config", dependencies=[Depends(allow_any_authenticated())])
-def config(request: Request):
+def config(request: Request, current_user: dict = Depends(get_current_user)):
+    if isinstance(current_user, JSONResponse):
+        return current_user
     config_obj: FrigateConfig = request.app.frigate_config
     config: dict[str, dict[str, Any]] = config_obj.model_dump(
         mode="json", warnings="none", exclude_none=True
     )
 
-    is_admin = request.headers.get("remote-role") == "admin"
+    is_admin = current_user["role"] == "admin"
+    is_viewer = current_user["role"] == "viewer"
+    if is_viewer:
+        visible = set(allowed_cameras(config_obj, "viewer", current_user["username"]))
+        groups = set(allowed_groups(config_obj, "viewer", current_user["username"]))
+        _scope_viewer_config(config, visible, groups)
 
     # hide environment_vars and the notification email from non-admin users
     if not is_admin:
@@ -336,8 +377,8 @@ def config(request: Request):
         if isinstance(genai_cfg, dict):
             redact_credential(genai_cfg, "api_key")
 
-    for camera_name, camera in request.app.frigate_config.cameras.items():
-        camera_dict = config["cameras"][camera_name]
+    for camera_name, camera_dict in config["cameras"].items():
+        camera = config_obj.cameras[camera_name]
 
         # redact onvif credentials
         onvif_dict = camera_dict.get("onvif", {})
@@ -391,10 +432,7 @@ def config(request: Request):
             )
 
     # remove go2rtc stream passwords
-    go2rtc: dict[str, Any] = config_obj.go2rtc.model_dump(
-        mode="json", warnings="none", exclude_none=True
-    )
-    for stream_name, stream in go2rtc.get("streams", {}).items():
+    for stream_name, stream in config["go2rtc"].get("streams", {}).items():
         if stream is None:
             continue
         if isinstance(stream, str):
@@ -433,6 +471,67 @@ def config(request: Request):
             model_dict["plus"] = load_plus_model_info(os.path.basename(model.path))
 
     return JSONResponse(content=config)
+
+
+def _scope_viewer_config(config: dict, cameras: set[str], groups: set[str]) -> None:
+    """Project the serialized configuration without changing the running config."""
+    stream_owners: dict[str, set[str]] = {}
+    for name, camera in config["cameras"].items():
+        for stream in {name, *camera.get("live", {}).get("streams", {}).values()}:
+            stream_owners.setdefault(stream, set()).add(name)
+    streams = {
+        name
+        for name, owners in stream_owners.items()
+        if name != "birdseye" and owners <= cameras
+    }
+    config["cameras"] = {
+        name: camera for name, camera in config["cameras"].items() if name in cameras
+    }
+    for camera in config["cameras"].values():
+        live = camera.get("live", {})
+        live["streams"] = {
+            label: name
+            for label, name in live.get("streams", {}).items()
+            if name in streams
+        }
+    config["camera_groups"] = {
+        name: {
+            **group,
+            "cameras": [
+                cam
+                for cam in (
+                    [part.strip() for part in group["cameras"].split(",")]
+                    if isinstance(group["cameras"], str)
+                    else group["cameras"]
+                )
+                if cam in cameras
+            ],
+        }
+        for name, group in config["camera_groups"].items()
+        if name in groups
+    }
+    config["auth"]["roles"] = {"viewer": []}
+    config.get("lpr", {}).pop("known_plates", None)
+    for camera in config["cameras"].values():
+        camera.get("lpr", {}).pop("known_plates", None)
+    config["birdseye"]["enabled"] = False
+    config["birdseye"]["restream"] = False
+    # go2rtc supports arbitrary sections and URLs referencing other streams.
+    # The UI needs stream names, not upstream addresses.
+    config["go2rtc"] = {
+        "streams": {
+            name: [] for name in config["go2rtc"].get("streams", {}) if name in streams
+        },
+    }
+    config.get("live", {}).pop("streams", None)
+    config.get("ffmpeg", {}).pop("inputs", None)
+    for name, model in list(config.get("classification", {}).get("custom", {}).items()):
+        if state := model.get("state_config"):
+            state["cameras"] = {
+                cam: crop for cam, crop in state["cameras"].items() if cam in cameras
+            }
+            if not state["cameras"]:
+                del config["classification"]["custom"][name]
 
 
 def _redact_go2rtc_credentials(go2rtc: dict[str, Any]) -> None:
@@ -1612,7 +1711,12 @@ def categorized_object_names(
     request: Request,
     object_type: str | None = None,
     allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+    current_user: dict = Depends(get_current_user),
 ):
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    if current_user["role"] == "viewer":
+        return JSONResponse(content=observed_object_names(allowed_cameras, object_type))
     return JSONResponse(
         content=get_categorized_object_names(
             request.app.frigate_config, allowed_cameras, object_type
@@ -1621,7 +1725,9 @@ def categorized_object_names(
 
 
 @router.get("/audio_labels", dependencies=[Depends(allow_any_authenticated())])
-def get_audio_labels(request: Request):
+def get_audio_labels(request: Request, current_user: dict = Depends(get_current_user)):
+    if isinstance(current_user, JSONResponse):
+        return current_user
     labels = load_labels("/audio-labelmap.txt", prefill=521)
 
     # configured overrides group several audio classes under one label, and the
@@ -1630,8 +1736,13 @@ def get_audio_labels(request: Request):
     config: FrigateConfig = request.app.frigate_config
     labels.update(config.audio.labelmap)
 
-    for camera in config.cameras.values():
-        labels.update(camera.audio.labelmap)
+    cameras = (
+        allowed_cameras(config, "viewer", current_user["username"])
+        if current_user["role"] == "viewer"
+        else config.cameras
+    )
+    for name in cameras:
+        labels.update(config.cameras[name].audio.labelmap)
 
     return JSONResponse(content=labels)
 

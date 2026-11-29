@@ -214,15 +214,17 @@ export function CameraGroupSelector({ className }: CameraGroupSelectorProps) {
 
   return (
     <>
-      <NewGroupDialog
-        open={addGroup}
-        setOpen={setAddGroup}
-        currentGroups={groups}
-        activeGroup={group}
-        setGroup={setGroup}
-        deleteGroup={deleteGroup}
-        isAdmin={isAdmin}
-      />
+      {isAdmin && (
+        <NewGroupDialog
+          open={addGroup}
+          setOpen={setAddGroup}
+          currentGroups={groups}
+          activeGroup={group}
+          setGroup={setGroup}
+          deleteGroup={deleteGroup}
+          isAdmin={isAdmin}
+        />
+      )}
       {isDesktop ? (
         <div
           className={cn(

@@ -688,12 +688,14 @@ export default function DraggableGridLayout({
           className="no-scrollbar my-2 select-none overflow-x-hidden pb-8"
           ref={attachGridContainer}
         >
-          <EditGroupDialog
-            open={editGroup}
-            setOpen={setEditGroup}
-            currentGroups={groups}
-            activeGroup={group}
-          />
+          {isAdmin && (
+            <EditGroupDialog
+              open={editGroup}
+              setOpen={setEditGroup}
+              currentGroups={groups}
+              activeGroup={group}
+            />
+          )}
           <Responsive
             className="grid-layout"
             width={availableWidth || window.innerWidth}
