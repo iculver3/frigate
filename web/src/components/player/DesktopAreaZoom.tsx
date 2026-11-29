@@ -1,11 +1,8 @@
-import { useEffect, useState, type PointerEvent, type ReactNode } from "react";
+import { useState, type PointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { MdZoomIn, MdZoomOut } from "react-icons/md";
-import { Button } from "@/components/ui/button";
+import type { AreaZoom } from "@/hooks/use-area-zoom";
 
 type Point = { x: number; y: number };
-type Crop = Point & { size: number };
-const fullFrame: Crop = { x: 0, y: 0, size: 1 };
 const clamp = (value: number, max = 1) => Math.max(0, Math.min(value, max));
 
 function point(event: PointerEvent<HTMLDivElement>): Point {
@@ -19,30 +16,15 @@ function point(event: PointerEvent<HTMLDivElement>): Point {
 export default function DesktopAreaZoom({
   children,
   aspectRatio,
-  disabled,
+  zoom,
 }: {
   children: ReactNode;
   aspectRatio: number;
-  disabled: boolean;
+  zoom: AreaZoom;
 }) {
   const { t } = useTranslation("views/live");
-  const [history, setHistory] = useState<Crop[]>([]);
-  const [selecting, setSelecting] = useState(false);
+  const { crop, selecting } = zoom;
   const [drag, setDrag] = useState<{ start: Point; end: Point } | null>(null);
-  const crop = disabled ? fullFrame : (history.at(-1) ?? fullFrame);
-  useEffect(() => {
-    if (!selecting) return;
-    const cancel = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        setSelecting(false);
-        setDrag(null);
-      }
-    };
-    window.addEventListener("keydown", cancel, true);
-    return () => window.removeEventListener("keydown", cancel, true);
-  }, [selecting]);
 
   function finish(event: PointerEvent<HTMLDivElement>) {
     if (!drag || !event.currentTarget.hasPointerCapture(event.pointerId))
@@ -64,8 +46,7 @@ export default function DesktopAreaZoom({
       crop.y + (crop.size * (drag.start.y + end.y)) / 2 - size / 2,
       1 - size,
     );
-    setHistory((steps) => [...steps, { x, y, size }]);
-    setSelecting(false);
+    zoom.apply({ x, y, size });
   }
 
   return (
@@ -78,7 +59,7 @@ export default function DesktopAreaZoom({
       >
         {children}
       </div>
-      {!disabled && selecting && (
+      {selecting && (
         <div
           role="region"
           aria-label={t("areaZoom.select")}
@@ -113,38 +94,6 @@ export default function DesktopAreaZoom({
               }}
             />
           )}
-        </div>
-      )}
-      {!disabled && (
-        <div className="absolute right-2 top-2 z-30 flex gap-1">
-          <Button
-            size="icon"
-            className="size-8"
-            aria-label={t("areaZoom.in")}
-            title={t("areaZoom.select")}
-            aria-pressed={selecting}
-            disabled={crop.size <= 1 / 8}
-            onClick={() => {
-              setSelecting(!selecting);
-              setDrag(null);
-            }}
-          >
-            <MdZoomIn />
-          </Button>
-          <Button
-            size="icon"
-            className="size-8"
-            aria-label={t("areaZoom.out")}
-            title={t("areaZoom.out")}
-            disabled={!history.length}
-            onClick={() => {
-              setSelecting(false);
-              setDrag(null);
-              setHistory((steps) => steps.slice(0, -1));
-            }}
-          >
-            <MdZoomOut />
-          </Button>
         </div>
       )}
     </div>

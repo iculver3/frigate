@@ -35,16 +35,21 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import TooltipButton from "@/views/button/TooltipButton";
 
+import AreaZoomButtons from "./AreaZoomButtons";
+import type { AreaZoom } from "@/hooks/use-area-zoom";
+
 export default function PtzControlPanel({
   className,
   camera,
   enabled,
+  areaZoom,
   clickOverlay,
   setClickOverlay,
 }: {
   className?: string;
   camera: string;
   enabled: boolean;
+  areaZoom?: AreaZoom;
   clickOverlay: boolean;
   setClickOverlay: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
@@ -82,6 +87,7 @@ export default function PtzControlPanel({
       "9",
     ],
     (key, modifiers) => {
+      if (!enabled) return false;
       if (modifiers.repeat || !key) {
         return true;
       }
@@ -200,39 +206,43 @@ export default function PtzControlPanel({
           </TooltipButton>
         </>
       )}
-      {ptz?.features?.includes("zoom") && (
-        <>
-          <TooltipButton
-            label={t("ptz.zoom.in.label")}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              sendPtz("ZOOM_IN");
-            }}
-            onTouchStart={(e) => {
-              e.preventDefault();
-              sendPtz("ZOOM_IN");
-            }}
-            onMouseUp={onStop}
-            onTouchEnd={onStop}
-          >
-            <MdZoomIn />
-          </TooltipButton>
-          <TooltipButton
-            label={t("ptz.zoom.out.label")}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              sendPtz("ZOOM_OUT");
-            }}
-            onTouchStart={(e) => {
-              e.preventDefault();
-              sendPtz("ZOOM_OUT");
-            }}
-            onMouseUp={onStop}
-            onTouchEnd={onStop}
-          >
-            <MdZoomOut />
-          </TooltipButton>
-        </>
+      {areaZoom ? (
+        <AreaZoomButtons zoom={areaZoom} />
+      ) : (
+        ptz?.features?.includes("zoom") && (
+          <>
+            <TooltipButton
+              label={t("ptz.zoom.in.label")}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                sendPtz("ZOOM_IN");
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                sendPtz("ZOOM_IN");
+              }}
+              onMouseUp={onStop}
+              onTouchEnd={onStop}
+            >
+              <MdZoomIn />
+            </TooltipButton>
+            <TooltipButton
+              label={t("ptz.zoom.out.label")}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                sendPtz("ZOOM_OUT");
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                sendPtz("ZOOM_OUT");
+              }}
+              onMouseUp={onStop}
+              onTouchEnd={onStop}
+            >
+              <MdZoomOut />
+            </TooltipButton>
+          </>
+        )
       )}
       {ptz?.features?.includes("focus") && (
         <>
