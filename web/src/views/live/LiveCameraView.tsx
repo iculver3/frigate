@@ -11,6 +11,7 @@ import {
 } from "@/api/ws";
 import CameraFeatureToggle from "@/components/dynamic/CameraFeatureToggle";
 import FilterSwitch from "@/components/filter/FilterSwitch";
+import DesktopAreaZoom from "@/components/player/DesktopAreaZoom";
 import LivePlayer from "@/components/player/LivePlayer";
 import MaskedLivePlayer from "@/components/player/MaskedLivePlayer";
 import StreamTechnologySelect from "@/components/player/StreamTechnologySelect";
@@ -663,11 +664,51 @@ export default function LiveCameraView({
     [t],
   );
 
+  const player = maskBodies ? (
+    <MaskedLivePlayer
+      key={camera.name}
+      camera={camera.name}
+      enabled={cameraEnabled}
+      stream={preferencesLoaded ? (streamName ?? "") : ""}
+      mode={preferredLiveMode}
+      audio={Boolean(audio && supportsAudioOutput)}
+      mic={mic}
+      playInBackground={playInBackground ?? false}
+      onError={handleError}
+      onMicrophoneError={handleMicrophoneError}
+    />
+  ) : (
+    <LivePlayer
+      key={camera.name}
+      className={fullscreen ? "rounded-none" : ""}
+      windowVisible
+      showStillWithoutActivity={false}
+      alwaysShowCameraName={false}
+      cameraConfig={camera}
+      playAudio={audio}
+      playInBackground={playInBackground ?? false}
+      showStats={showStats}
+      micEnabled={mic}
+      iOSCompatFullScreen={isIOS}
+      preferredLiveMode={preferredLiveMode}
+      autoLive={preferencesLoaded}
+      useWebGL={true}
+      streamName={streamName ?? ""}
+      pip={pip}
+      containerRef={containerRef}
+      setFullResolution={setFullResolution}
+      onError={handleError}
+      onHealthSample={autoSelected ? onHealthSample : undefined}
+      streamAuto={autoSelected}
+      onMicrophoneError={handleMicrophoneError}
+    />
+  );
+
   return (
     <TransformWrapper
       minScale={1.0}
       wheel={{ smoothStep: 0.005 }}
-      disabled={debug || clickOverlay}
+      disabled={isDesktop || debug || clickOverlay}
       panning={{ disabled: clickOverlay }}
     >
       <Toaster position="top-center" closeButton={true} />
@@ -941,44 +982,16 @@ export default function LiveCameraView({
                     </Stage>
                   </div>
                 )}
-                {maskBodies ? (
-                  <MaskedLivePlayer
+                {isDesktop ? (
+                  <DesktopAreaZoom
                     key={camera.name}
-                    camera={camera.name}
-                    enabled={cameraEnabled}
-                    stream={preferencesLoaded ? (streamName ?? "") : ""}
-                    mode={preferredLiveMode}
-                    audio={Boolean(audio && supportsAudioOutput)}
-                    mic={mic}
-                    playInBackground={playInBackground ?? false}
-                    onError={handleError}
-                    onMicrophoneError={handleMicrophoneError}
-                  />
+                    aspectRatio={cameraAspectRatio}
+                    disabled={clickOverlay || !cameraEnabled}
+                  >
+                    {player}
+                  </DesktopAreaZoom>
                 ) : (
-                  <LivePlayer
-                    key={camera.name}
-                    className={fullscreen ? "rounded-none" : ""}
-                    windowVisible
-                    showStillWithoutActivity={false}
-                    alwaysShowCameraName={false}
-                    cameraConfig={camera}
-                    playAudio={audio}
-                    playInBackground={playInBackground ?? false}
-                    showStats={showStats}
-                    micEnabled={mic}
-                    iOSCompatFullScreen={isIOS}
-                    preferredLiveMode={preferredLiveMode}
-                    autoLive={preferencesLoaded}
-                    useWebGL={true}
-                    streamName={streamName ?? ""}
-                    pip={pip}
-                    containerRef={containerRef}
-                    setFullResolution={setFullResolution}
-                    onError={handleError}
-                    onHealthSample={autoSelected ? onHealthSample : undefined}
-                    streamAuto={autoSelected}
-                    onMicrophoneError={handleMicrophoneError}
-                  />
+                  player
                 )}
               </div>
             </TransformComponent>

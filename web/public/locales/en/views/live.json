@@ -1,4 +1,9 @@
 {
+  "areaZoom": {
+    "in": "Zoom in on an area",
+    "select": "Drag a box on the video to zoom in. Press Escape to cancel.",
+    "out": "Zoom out to the previous view"
+  },
   "documentTitle": {
     "default": "Live - CameraAI",
     "withCamera": "{{camera}} - Live - CameraAI"

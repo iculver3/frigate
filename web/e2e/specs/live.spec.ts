@@ -23,6 +23,60 @@ import {
 const PTZ_CAMERA = "front_door";
 const PRESET_NAMES = ["home", "driveway", "front_porch"];
 
+test("live area zoom restores each previous crop @mobile", async ({
+  frigateApp: app,
+}) => {
+  await app.page.route("**/api/backyard/body-mask.mjpeg", (route) =>
+    route.fulfill({ contentType: "image/png", body: PLACEHOLDER_PNG }),
+  );
+  await app.goto("/#backyard");
+  await app.page.getByRole("checkbox", { name: "Mask", exact: true }).check();
+  const player = app.page.getByRole("img", {
+    name: "Live view with person bodies masked",
+  });
+  await expect(player).toBeVisible();
+  const zoomIn = app.page.getByRole("button", { name: "Zoom in on an area" });
+  const undo = app.page.getByRole("button", {
+    name: "Zoom out to the previous view",
+  });
+  if (app.isMobile) {
+    await expect(zoomIn).toHaveCount(0);
+    await expect(undo).toHaveCount(0);
+    return;
+  }
+  const initial = await player.boundingBox();
+  await expect(undo).toBeDisabled();
+  async function select() {
+    await zoomIn.click();
+    const region = app.page.getByRole("region", { name: /drag a box/i });
+    const box = (await region.boundingBox())!;
+    await app.page.mouse.move(
+      box.x + box.width * 0.75,
+      box.y + box.height * 0.8,
+    );
+    await app.page.mouse.down();
+    await app.page.mouse.move(
+      box.x + box.width * 0.25,
+      box.y + box.height * 0.3,
+    );
+    await app.page.mouse.up();
+    await expect(region).toHaveCount(0);
+  }
+  await zoomIn.click();
+  await app.page.keyboard.press("Escape");
+  await expect(undo).toBeDisabled();
+  await select();
+  const first = await player.boundingBox();
+  expect(first!.width / initial!.width).toBeCloseTo(2, 1);
+  await select();
+  expect((await player.boundingBox())!.width / first!.width).toBeCloseTo(2, 1);
+  await undo.click();
+  expect(await player.boundingBox()).toEqual(first);
+  await undo.click();
+  expect(await player.boundingBox()).toEqual(initial);
+  await expect(undo).toBeDisabled();
+});
+
 test.describe("Live Dashboard @critical", () => {
   test("every configured camera renders on the dashboard", async ({
     frigateApp,
