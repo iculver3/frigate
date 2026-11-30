@@ -33,7 +33,7 @@ Enable notifications and fill out the required fields.
 
 Optionally, change the default cooldown period for notifications. The cooldown can also be overridden at the camera level.
 
-Notifications will be prevented if either:
+For Review alerts, notifications will be prevented if either:
 
 - The global cooldown period hasn't elapsed since any camera's last notification
 - The camera-specific cooldown period hasn't elapsed for the specific camera
@@ -110,7 +110,7 @@ Each registration is attached to the CameraAI+ user account you are signed in as
 
 ## Supported Notifications
 
-Currently notifications are only supported for review alerts. More notifications will be supported in the future.
+CameraAI+ sends notifications for Review alerts and for enabled [Alert Rules](/usage/alert_rules). Review alerts follow the camera's Review configuration. Alert Rules have their own conditions, schedules, per-rule cooldowns, and choice of email, push, or both. For example, a camera-offline rule can notify even when there is no Review item.
 
 :::note
 
@@ -172,7 +172,7 @@ Push notifications involve CameraAI+, your browser, and your browser vendor's pu
    - `Notifications for <camera> are currently suspended` means notifications were suspended from <NavPath path="Settings > Notifications" /> or MQTT.
    - `Notification endpoint expired for <user>, received 410` means that device's subscription is no longer valid and it must be re-registered.
    - `Failed to send notification to <user> :: <status>` means the push service rejected the message. A `401` or `403` usually points at a VAPID or `email` problem, and a `5xx` is a problem on the push service's end.
-   - If you see no messages at all when an alert occurs, the notification was never queued. Confirm an actual **alert** was created (notifications are not sent for detections), and that notifications are enabled both globally and for that camera.
+   - For a Review notification, confirm an actual **alert** was created (Review detections alone do not send one), and that notifications are enabled for that camera. For a rule notification, check **Recent matches** in [Alert Rules](/usage/alert_rules#manage-rules-and-check-delivery).
 
 2. Verify the basics that most reports come down to:
    - CameraAI+ must be reached over `https` with a certificate your device trusts. Browsers silently refuse to register a service worker otherwise, and a self-signed certificate that is not installed as trusted on the device will fail.
@@ -201,7 +201,7 @@ Unregister and re-register the affected device from <NavPath path="Settings > No
 
 Work through these in order:
 
-- Notifications are only sent for **alerts**. If the camera is producing detections instead, adjust the camera's `review > alerts > labels` so the objects you care about are classified as alerts.
+- For **Review** notifications, if the camera is producing detections instead of alerts, adjust `review > alerts > labels` so the objects you care about are classified as alerts. For an **Alert Rule**, check the rule's own condition and camera selection instead.
 - Confirm notifications are enabled for that camera in <NavPath path="Settings > Camera configuration > Notifications" />.
 - Check the camera's `cooldown` value, and remember that the global cooldown applies across all cameras. A busy camera can consume the global cooldown and suppress a quieter one.
 - If [authentication](/configuration/authentication) is enabled with roles, users only receive notifications for the cameras their role grants access to.

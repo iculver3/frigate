@@ -8,6 +8,7 @@ const sidebars: SidebarsConfig = {
     Usage: [
       "usage/live",
       "usage/review",
+      "usage/alert_rules",
       "usage/history",
       "usage/explore",
       "usage/exports",
