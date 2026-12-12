@@ -47,7 +47,7 @@ import {
 } from "react";
 import { isDesktop, isMobile, isMobileOnly } from "react-device-detect";
 import { LuFolderCheck, LuFolderX } from "react-icons/lu";
-import { MdCircle } from "react-icons/md";
+import { MdCircle, MdSelectAll } from "react-icons/md";
 import { FiMoreVertical } from "react-icons/fi";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import useSWR from "swr";
@@ -375,6 +375,10 @@ export default function EventView({
 
   const motionPreviewsOpen =
     severity === "significant_motion" && motionPreviewsCamera != null;
+  const showSelectAll =
+    isAdmin &&
+    severityToggle !== "significant_motion" &&
+    !selectedReviews.length;
 
   useEffect(() => {
     if (severity !== "significant_motion") {
@@ -444,7 +448,7 @@ export default function EventView({
       </AlertDialog>
       {!motionPreviewsOpen && (
         <div className="relative mb-2 flex h-11 items-center justify-between pl-2 pr-2 md:pl-3">
-          {isMobile && (
+          {isMobile && !showSelectAll && (
             <Logo className="absolute inset-x-1/2 h-8 -translate-x-1/2" />
           )}
           <ToggleGroup
@@ -540,6 +544,29 @@ export default function EventView({
             </ToggleGroupItem>
           </ToggleGroup>
 
+          {showSelectAll && (
+            <Button
+              size="sm"
+              className="ml-auto mr-2 gap-2"
+              aria-label={t("recordings.selectAll")}
+              title={t("recordings.selectAll")}
+              disabled={
+                severity !== severityToggle ||
+                !currentReviewItems?.some((item) => item.end_time != null)
+              }
+              onClick={() =>
+                setSelectedReviews(
+                  currentReviewItems?.filter((item) => item.end_time != null) ??
+                    [],
+                )
+              }
+            >
+              <MdSelectAll className="size-5" />
+              <span className="hidden md:inline">
+                {t("recordings.selectAll")}
+              </span>
+            </Button>
+          )}
           {selectedReviews.length <= 0 ? (
             <ReviewFilterGroup
               filters={

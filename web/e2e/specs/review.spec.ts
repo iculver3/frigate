@@ -71,6 +71,11 @@ test.describe("Review recording deletion @critical @mobile", () => {
   test.use({
     expectedErrors: [/500.*Internal Server Error|500.*reviews\/delete/],
   });
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/genai/roles", (route) =>
+      route.fulfill({ json: {} }),
+    );
+  });
 
   const start = Math.floor(Date.now() / 1000) - 600;
   const reviews = ["front_door", "backyard", "garage"].map((camera, index) => ({
@@ -183,10 +188,49 @@ test.describe("Review recording deletion @critical @mobile", () => {
     expect(requests).toEqual([batch, batch]);
   });
 
+  test("Select all deletes completed recordings only in the current tab", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    await frigateApp.installDefaults({
+      reviews: [
+        ...reviews,
+        { ...reviews[0], id: "other-tab", severity: "detection" },
+      ],
+    });
+    const requests: { ids: string[] }[] = [];
+    await page.route("**/api/reviews/delete", (route) => {
+      requests.push(route.request().postDataJSON());
+      return route.fulfill({ json: { success: true } });
+    });
+    await frigateApp.goto("/review");
+    const selectAll = page.getByRole("button", {
+      name: "Select all",
+      exact: true,
+    });
+    await selectAll.click();
+    await expect(page.getByText("2 selected", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog).toContainText("2 review items");
+    expect(requests).toEqual([]);
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(selectAll).toBeDisabled();
+    expect(requests).toEqual([
+      { ids: ["review-front_door", "review-backyard"] },
+    ]);
+  });
+
   test("viewers have no recording delete action", async ({ frigateApp }) => {
-    await frigateApp.installDefaults({ reviews, profile: viewerProfile() });
+    await frigateApp.installDefaults({
+      reviews,
+      profile: viewerProfile({ allowed_cameras: ["front_door"] }),
+    });
     await frigateApp.goto("/review");
     await expect(frigateApp.page.locator(".review-item").first()).toBeVisible();
+    await expect(
+      frigateApp.page.getByRole("button", { name: "Select all", exact: true }),
+    ).toHaveCount(0);
     await expect(
       frigateApp.page.locator(".review-item").getByRole("checkbox"),
     ).toHaveCount(0);
