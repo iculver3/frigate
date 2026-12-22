@@ -158,11 +158,15 @@ class User(Model):
     password_hash = CharField(null=False, max_length=120)
     password_changed_at = DateTimeField(null=True)
     notification_tokens = JSONField()
+    camera_groups = JSONField(default=list)
 
     @classmethod
     def get_allowed_cameras(
         cls, role: str, roles_dict: dict[str, list[str]], all_camera_names: set[str]
     ) -> list[str]:
+        if role == "viewer":
+            # Viewer grants require an account and current group membership.
+            return []
         if role not in roles_dict:
             return []  # Invalid role grants no access
         allowed = roles_dict[role]

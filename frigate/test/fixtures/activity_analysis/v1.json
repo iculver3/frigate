@@ -1,0 +1,42 @@
+{
+  "track": {
+    "source_kind": "upload",
+    "source_id": "synthetic-job",
+    "track_id": "person-1",
+    "source_time_s": 0.4,
+    "box_xyxy_px": [12, 22, 16, 26],
+    "crop_to_frame_transform": [1, 0, 10, 0, 1, 20],
+    "crop_shape_hwc": [8, 8, 3]
+  },
+  "pose_window": [
+    {
+      "source_time_s": 0.2,
+      "joints_xy_px": [[14,22],[13,22],[15,22],[12,22],[16,22],[13,23],[15,23],[12,24],[16,24],[12,25],[16,25],[13,24],[15,24],[13,25],[15,25],[13,26],[15,26]],
+      "confidences": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+      "valid_mask": [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true]
+    },
+    {
+      "source_time_s": 0.4,
+      "joints_xy_px": [[14,23],[13,23],[15,23],[12,23],[16,23],[13,24],[15,24],[12,25],[16,25],[12,26],[16,26],[13,25],[15,25],[13,26],[15,26],[13,27],[0,0]],
+      "confidences": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+      "valid_mask": [true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false]
+    }
+  ],
+  "accepted": {"id": "synthetic-job", "status": "queued"},
+  "result": {
+    "id": "synthetic-job",
+    "status": "success",
+    "progress_percent": 100.0,
+    "classifiers": [
+      {"action": "possible_fall", "verdict": "positive", "model_version": "fixture-fall", "evidence_score": 0.8, "onset_s": 0.2, "recovery_s": null},
+      {"action": "possible_slip", "verdict": "unvalidated", "model_version": null, "evidence_score": null, "onset_s": null, "recovery_s": null}
+    ],
+    "coverage": {"seen": 3, "analyzed": 2, "dropped": 1},
+    "objects": {"detector_ran": false, "sampled_frames": 0, "labels": [], "truncated": false},
+    "incidents": [
+      {"schema_version": 1, "incident_id": "synthetic-incident", "source_kind": "upload", "source_id": "synthetic-job", "track_id": "person-1", "action": "possible_fall", "onset_s": 0.2, "decision_s": 0.4, "end_s": null, "status": "active", "evidence_score": 0.8, "model_version": "fixture-fall"}
+    ],
+    "error_code": null,
+    "schema_version": 1
+  }
+}

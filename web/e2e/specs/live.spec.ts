@@ -7,9 +7,14 @@
  * now-deleted ptz-overlay.spec.ts.
  */
 
-import { test, expect } from "../fixtures/frigate-test";
+import { test, expect, type FrigateApp } from "../fixtures/frigate-test";
 import { LivePage } from "../pages/live.page";
-import { installWsFrameCapture, waitForWsFrame } from "../helpers/ws-frames";
+import { PLACEHOLDER_PNG } from "../helpers/api-mocker";
+import {
+  installWsFrameCapture,
+  readWsFrames,
+  waitForWsFrame,
+} from "../helpers/ws-frames";
 import {
   expectBodyInteractive,
   waitForBodyInteractive,
@@ -17,6 +22,60 @@ import {
 
 const PTZ_CAMERA = "front_door";
 const PRESET_NAMES = ["home", "driveway", "front_porch"];
+
+test("live area zoom restores each previous crop @mobile", async ({
+  frigateApp: app,
+}) => {
+  await app.page.route("**/api/backyard/body-mask.mjpeg", (route) =>
+    route.fulfill({ contentType: "image/png", body: PLACEHOLDER_PNG }),
+  );
+  await app.goto("/#backyard");
+  await app.page.getByRole("checkbox", { name: "Mask", exact: true }).check();
+  const player = app.page.getByRole("img", {
+    name: "Live view with person bodies masked",
+  });
+  await expect(player).toBeVisible();
+  const zoomIn = app.page.getByRole("button", { name: "Zoom in on an area" });
+  const undo = app.page.getByRole("button", {
+    name: "Zoom out to the previous view",
+  });
+  if (app.isMobile) {
+    await expect(zoomIn).toHaveCount(0);
+    await expect(undo).toHaveCount(0);
+    return;
+  }
+  const initial = await player.boundingBox();
+  await expect(undo).toBeDisabled();
+  async function select() {
+    await zoomIn.click();
+    const region = app.page.getByRole("region", { name: /drag a box/i });
+    const box = (await region.boundingBox())!;
+    await app.page.mouse.move(
+      box.x + box.width * 0.75,
+      box.y + box.height * 0.8,
+    );
+    await app.page.mouse.down();
+    await app.page.mouse.move(
+      box.x + box.width * 0.25,
+      box.y + box.height * 0.3,
+    );
+    await app.page.mouse.up();
+    await expect(region).toHaveCount(0);
+  }
+  await zoomIn.click();
+  await app.page.keyboard.press("Escape");
+  await expect(undo).toBeDisabled();
+  await select();
+  const first = await player.boundingBox();
+  expect(first!.width / initial!.width).toBeCloseTo(2, 1);
+  await select();
+  expect((await player.boundingBox())!.width / first!.width).toBeCloseTo(2, 1);
+  await undo.click();
+  expect(await player.boundingBox()).toEqual(first);
+  await undo.click();
+  expect(await player.boundingBox()).toEqual(initial);
+  await expect(undo).toBeDisabled();
+});
 
 test.describe("Live Dashboard @critical", () => {
   test("every configured camera renders on the dashboard", async ({
@@ -122,12 +181,9 @@ test.describe("Live Single Camera — desktop controls @critical", () => {
     const live = new LivePage(frigateApp.page, true);
     await expect(live.backButton).toBeVisible({ timeout: 10_000 });
 
-    // The gear icon button is the last button-like element in the
-    // single-camera header. Clicking it opens a Radix dropdown.
-    const gearButtons = frigateApp.page.locator("button:has(svg)");
-    const count = await gearButtons.count();
-    expect(count).toBeGreaterThan(0);
-    await gearButtons.last().click();
+    await frigateApp.page
+      .getByRole("button", { name: "Streaming Settings", exact: true })
+      .click();
 
     const menu = frigateApp.page
       .locator('[role="menu"], [data-radix-menu-content]')
@@ -163,6 +219,200 @@ test.describe("Live Context Menu (desktop) @critical", () => {
     await waitForBodyInteractive(frigateApp.page);
     await expectBodyInteractive(frigateApp.page);
   });
+});
+
+test.describe("Amcrest ONVIF toolbar", () => {
+  const name = "Pan, tilt, and zoom";
+
+  async function open(
+    app: FrigateApp,
+    manufacturer: string | null,
+    features: string[],
+  ) {
+    await app.api.install({
+      config: { cameras: { [PTZ_CAMERA]: { onvif: { host: "10.0.0.50" } } } },
+    });
+    await app.page.route(`**/api/${PTZ_CAMERA}/ptz/info`, (route) =>
+      route.fulfill({
+        json: {
+          name: PTZ_CAMERA,
+          manufacturer,
+          features,
+          presets: PRESET_NAMES,
+          profiles: [],
+        },
+      }),
+    );
+    await app.goto(`/#${PTZ_CAMERA}`);
+    // The unchanged overlay confirms the camera's capabilities have arrived.
+    await expect(
+      app.page.getByRole("button", { name: /PTZ camera presets/i }),
+    ).toBeVisible();
+  }
+
+  test("Mask sits before Pan and switches only the live picture @mobile", async ({
+    frigateApp: app,
+  }) => {
+    await app.page.route(`**/api/${PTZ_CAMERA}/body-mask.mjpeg`, (route) =>
+      route.fulfill({ contentType: "image/png", body: PLACEHOLDER_PNG }),
+    );
+    await open(app, "Amcrest", ["pt", "zoom"]);
+    const mask = app.page.getByRole("checkbox", { name: "Mask", exact: true });
+    const pan = app.page.getByRole(app.isMobile ? "button" : "group", {
+      name,
+      exact: true,
+    });
+    const player = app.page.locator("#player-container");
+    const normal = player.locator(`div[data-camera="${PTZ_CAMERA}"]`);
+    await expect(normal).toBeAttached();
+    await expect(mask).not.toBeChecked();
+    const checkboxRect = await mask.boundingBox();
+    const panRect = await pan.boundingBox();
+    expect(checkboxRect!.x + checkboxRect!.width).toBeLessThanOrEqual(
+      panRect!.x,
+    );
+    await mask.focus();
+    await app.page.keyboard.press("Space");
+    await expect(mask).toBeChecked();
+    await expect(normal).not.toBeAttached();
+    await expect(
+      player.getByRole("img", { name: "Live view with person bodies masked" }),
+    ).toBeVisible();
+    await expect(
+      player.locator("video, canvas, img[src*='/latest.']"),
+    ).toHaveCount(0);
+    await expect(pan).toBeVisible();
+    await app.page.keyboard.press("Space");
+    await expect(mask).not.toBeChecked();
+    await expect(normal).toBeAttached();
+    await expect(
+      player.locator("img[src*='body-mask.mjpeg']"),
+    ).not.toBeAttached();
+  });
+
+  test("Mask on a fixed camera never falls back to raw video on error @mobile", async ({
+    frigateApp: app,
+  }) => {
+    await app.page.route("**/api/backyard/body-mask.mjpeg", (route) =>
+      route.fulfill({ contentType: "text/plain", body: "not an image" }),
+    );
+    await app.goto("/#backyard");
+    const mask = app.page.getByRole("checkbox", { name: "Mask", exact: true });
+    await mask.check();
+    await expect(
+      app.page.getByText(
+        "Masked view unavailable. No unmasked video is shown.",
+      ),
+    ).toBeVisible();
+    await expect(
+      app.page.locator("#player-container").locator("img, video, canvas"),
+    ).toHaveCount(0);
+    await expect(mask).toBeChecked();
+  });
+
+  test("advertised controls send camera-specific movement followed by STOP", async ({
+    frigateApp: app,
+  }) => {
+    await installWsFrameCapture(app.page);
+    await open(app, " AMCREST Technologies ", ["pt", "zoom"]);
+    if (app.isMobile)
+      await app.page.getByRole("button", { name, exact: true }).click();
+    const group = app.page.getByRole(app.isMobile ? "dialog" : "group", {
+      name,
+      exact: true,
+    });
+    await expect(group.getByRole("button")).toHaveCount(6);
+    const expected: string[] = [];
+    for (const [label, command] of [
+      ["Move PTZ camera to the left", "MOVE_LEFT"],
+      ["Move PTZ camera to the right", "MOVE_RIGHT"],
+      ["Move PTZ camera up", "MOVE_UP"],
+      ["Move PTZ camera down", "MOVE_DOWN"],
+      ...(app.isMobile
+        ? [
+            ["Zoom PTZ camera in", "ZOOM_IN"],
+            ["Zoom PTZ camera out", "ZOOM_OUT"],
+          ]
+        : []),
+    ]) {
+      await group.getByRole("button", { name: label, exact: true }).click();
+      expected.push(command, "STOP");
+      await expect
+        .poll(async () =>
+          (await readWsFrames(app.page))
+            .map((f) => JSON.parse(f))
+            .filter((f) => f.topic === `${PTZ_CAMERA}/ptz`)
+            .map((f) => f.payload),
+        )
+        .toEqual(expected);
+    }
+  });
+
+  test("existing desktop PTZ zoom controls share the crop without moving the camera", async ({
+    frigateApp: app,
+  }) => {
+    test.skip(app.isMobile, "Desktop area zoom");
+    await installWsFrameCapture(app.page);
+    await open(app, "Amcrest", ["pt", "zoom"]);
+    const plus = app.page.getByRole("button", { name: "Zoom in on an area" });
+    const minus = app.page.getByRole("button", {
+      name: "Zoom out to the previous view",
+    });
+    const toolbar = app.page.getByRole("group", { name, exact: true });
+    await expect(plus).toHaveCount(2);
+    await expect(minus).toHaveCount(2);
+    await toolbar.getByRole("button", { name: "Zoom in on an area" }).click();
+    await expect(plus.last()).toHaveAttribute("aria-pressed", "true");
+    const region = app.page.getByRole("region", { name: /drag a box/i });
+    const box = (await region.boundingBox())!;
+    await app.page.mouse.move(
+      box.x + box.width * 0.25,
+      box.y + box.height * 0.25,
+    );
+    await app.page.mouse.down();
+    await app.page.mouse.move(
+      box.x + box.width * 0.6,
+      box.y + box.height * 0.6,
+    );
+    await app.page.mouse.up();
+    await expect(region).toHaveCount(0);
+    await minus.last().click();
+    await expect(
+      toolbar.getByRole("button", { name: "Zoom out to the previous view" }),
+    ).toBeDisabled();
+    expect(
+      (await readWsFrames(app.page))
+        .map((f) => JSON.parse(f))
+        .filter((f) => f.topic === `${PTZ_CAMERA}/ptz`),
+    ).toEqual([]);
+  });
+
+  test("motorized zoom alone does not expose pan or tilt", async ({
+    frigateApp: app,
+  }) => {
+    await open(app, "Amcrest", ["zoom"]);
+    if (app.isMobile)
+      await app.page.getByRole("button", { name, exact: true }).click();
+    const group = app.page.getByRole(app.isMobile ? "dialog" : "group", {
+      name,
+      exact: true,
+    });
+    await expect(group.getByRole("button")).toHaveCount(2);
+    await expect(
+      group.getByRole("button", {
+        name: app.isMobile ? "Zoom PTZ camera in" : "Zoom in on an area",
+      }),
+    ).toBeVisible();
+  });
+
+  for (const manufacturer of ["Dahua", null]) {
+    test(`no new toolbar for ${manufacturer ?? "unknown manufacturer"}`, async ({
+      frigateApp: app,
+    }) => {
+      await open(app, manufacturer, ["pt", "zoom"]);
+      await expect(app.page.getByLabel(name, { exact: true })).toHaveCount(0);
+    });
+  }
 });
 
 test.describe("Live PTZ preset dropdown @critical", () => {

@@ -74,6 +74,7 @@ from .classification import (
     SemanticSearchModelEnum,
 )
 from .database import DatabaseConfig
+from .fall_detection import CameraFallDetectionConfig, FallDetectionConfig
 from .logger import LoggerConfig
 from .mqtt import MqttConfig
 from .network import NetworkingConfig
@@ -546,14 +547,14 @@ class FrigateConfig(FrigateBaseModel):
     safe_mode: bool = Field(
         default=False,
         title="Safe mode",
-        description="When enabled, start Frigate in safe mode with reduced features for troubleshooting.",
+        description="When enabled, start CameraAI in safe mode with reduced features for troubleshooting.",
     )
 
     # Fields that install global state should be defined first, so that their validators run first.
     environment_vars: EnvVars = Field(
         default_factory=dict,
         title="Environment variables",
-        description="Key/value pairs of environment variables to set for the Frigate process in Home Assistant OS. Non-HAOS users must use Docker environment variable configuration instead.",
+        description="Key/value pairs of environment variables to set for the CameraAI process in Home Assistant OS. Non-HAOS users must use Docker environment variable configuration instead.",
     )
     logger: LoggerConfig = Field(
         default_factory=LoggerConfig,
@@ -571,7 +572,7 @@ class FrigateConfig(FrigateBaseModel):
     database: DatabaseConfig = Field(
         default_factory=DatabaseConfig,
         title="Database",
-        description="Settings for the SQLite database used by Frigate to store tracked object and recording metadata.",
+        description="Settings for the SQLite database used by CameraAI to store tracked object and recording metadata.",
     )
     go2rtc: RestreamConfig = Field(
         default_factory=RestreamConfig,
@@ -590,12 +591,12 @@ class FrigateConfig(FrigateBaseModel):
     networking: NetworkingConfig = Field(
         default_factory=NetworkingConfig,
         title="Networking",
-        description="Network-related settings such as IPv6 enablement for Frigate endpoints.",
+        description="Network-related settings such as IPv6 enablement for CameraAI endpoints.",
     )
     proxy: ProxyConfig = Field(
         default_factory=ProxyConfig,
         title="Proxy",
-        description="Settings for integrating Frigate behind a reverse proxy that passes authenticated user headers.",
+        description="Settings for integrating CameraAI behind a reverse proxy that passes authenticated user headers.",
     )
     telemetry: TelemetryConfig = Field(
         default_factory=TelemetryConfig,
@@ -605,7 +606,7 @@ class FrigateConfig(FrigateBaseModel):
     tls: TlsConfig = Field(
         default_factory=TlsConfig,
         title="TLS",
-        description="TLS settings for Frigate's web endpoints (port 8971).",
+        description="TLS settings for CameraAI's web endpoints (port 8971).",
     )
     ui: UIConfig = Field(
         default_factory=UIConfig,
@@ -705,6 +706,11 @@ class FrigateConfig(FrigateBaseModel):
         default_factory=FaceRecognitionConfig,
         title="Face recognition",
         description="Settings for face detection and recognition for all cameras; can be overridden per-camera.",
+    )
+    fall_detection: FallDetectionConfig = Field(
+        default_factory=FallDetectionConfig,
+        title="Person activity analysis",
+        description="Local advisory fall and slip analysis. Camera sampling and delivery settings can be overridden per camera.",
     )
     lpr: LicensePlateRecognitionConfig = Field(
         default_factory=LicensePlateRecognitionConfig,
@@ -1119,6 +1125,7 @@ class FrigateConfig(FrigateBaseModel):
                 "audio_transcription": ...,
                 "birdseye": ...,
                 "face_recognition": ...,
+                "fall_detection": ...,
                 "lpr": ...,
                 "record": ...,
                 "snapshots": ...,
@@ -1142,6 +1149,7 @@ class FrigateConfig(FrigateBaseModel):
             # only populate some fields down to the camera level for specific keys
             allowed_fields_map = {
                 "face_recognition": ["enabled", "min_area"],
+                "fall_detection": list(CameraFallDetectionConfig.model_fields),
                 "lpr": ["enabled", "expire_time", "min_area", "enhancement"],
                 "audio_transcription": ["enabled", "live_enabled"],
                 # transcode is camera-level only
@@ -1162,6 +1170,14 @@ class FrigateConfig(FrigateBaseModel):
             camera_config: CameraConfig = CameraConfig.model_validate(
                 {"name": name, **merged_config}
             )
+            if camera_config.fall_detection.enabled:
+                unknown = set(camera_config.fall_detection.required_zones) - set(
+                    camera_config.zones
+                )
+                if unknown:
+                    raise ValueError(
+                        f"Camera {name} has undefined fall_detection zones: {sorted(unknown)}"
+                    )
 
             camera_model = self._resolve_camera_model(name, camera_config.detect.scene)
             self._camera_models[name] = camera_model

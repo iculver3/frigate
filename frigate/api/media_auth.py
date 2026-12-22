@@ -17,11 +17,12 @@ import re
 from enum import Enum
 from urllib.parse import unquote
 
-from peewee import DoesNotExist, Field
+from peewee import DoesNotExist
 
 from frigate.config import FrigateConfig
-from frigate.const import CLIPS_DIR, EXPORT_DIR, SUB_CACHE_TAG
-from frigate.models import Export, User
+from frigate.const import EXPORT_DIR
+from frigate.models import Event, Export
+from frigate.util.camera_access import allowed_cameras, restricted
 
 logger = logging.getLogger(__name__)
 
@@ -137,12 +138,11 @@ def _resolve_recording(
     # /recordings/{date}                   → neutral
     # /recordings/{date}/{hour}            → multi-camera listing
     # /recordings/{date}/{hour}/{cam}/...  → camera
-    # /recordings/{date}/{hour}/{cam}@sub/... → camera (sub stream)
     if len(parts) <= 2:
         return MediaAuthResolution.LISTING_NEUTRAL, None
     if len(parts) == 3:
         return MediaAuthResolution.LISTING_MULTI_CAMERA, None
-    return MediaAuthResolution.CAMERA, parts[3].removesuffix(SUB_CACHE_TAG)
+    return MediaAuthResolution.CAMERA, parts[3]
 
 
 def _resolve_clip(
@@ -151,9 +151,7 @@ def _resolve_clip(
     # /clips                                          → multi-camera listing
     # /clips/thumbs/{cam}/...                         → camera
     # /clips/previews/{cam}/...                       → camera
-    # /clips/triggers/{cam}/...                       → camera
     # /clips/review/thumb-{cam}-{review_id}.webp      → camera (parsed)
-    # /clips/export/{export_id}.{ext}                 → camera (DB lookup)
     # /clips/faces/...                                → admin-only
     # /clips/genai-requests/...                       → admin-only
     # /clips/preview_restart_cache/...                → admin-only
@@ -165,7 +163,7 @@ def _resolve_clip(
 
     second = parts[1]
 
-    if second in ("thumbs", "previews", "triggers"):
+    if second in ("thumbs", "previews"):
         if len(parts) == 2:
             return MediaAuthResolution.LISTING_MULTI_CAMERA, None
         return MediaAuthResolution.CAMERA, parts[2]
@@ -177,11 +175,6 @@ def _resolve_clip(
         if camera:
             return MediaAuthResolution.CAMERA, camera
         return MediaAuthResolution.UNRESOLVED_MEDIA, None
-
-    if second == "export" and len(parts) == 3:
-        return _export_camera(
-            Export.thumb_path, os.path.join(CLIPS_DIR, "export", parts[2])
-        )
 
     if second in ("faces", "genai-requests", "preview_restart_cache"):
         return MediaAuthResolution.ADMIN_ONLY, None
@@ -242,49 +235,67 @@ def _resolve_export(
     if len(parts) != 2:
         return MediaAuthResolution.UNRESOLVED_MEDIA, None
 
-    return _export_camera(Export.video_path, os.path.join(EXPORT_DIR, parts[1]))
-
-
-def _export_camera(
-    field: Field, full_path: str
-) -> tuple[MediaAuthResolution, str | None]:
+    filename = parts[1]
+    full_path = os.path.join(EXPORT_DIR, filename)
     try:
-        export = Export.get(field == full_path)
+        export = Export.get(Export.video_path == full_path)
         return MediaAuthResolution.CAMERA, export.camera
     except DoesNotExist:
         return MediaAuthResolution.UNRESOLVED_MEDIA, None
     except Exception as e:
-        logger.warning("Export DB lookup failed for %s: %s", full_path, e)
+        logger.warning("Export DB lookup failed for %s: %s", filename, e)
         return MediaAuthResolution.UNRESOLVED_MEDIA, None
 
 
-def check_camera_access(role: str, camera: str, frigate_config: FrigateConfig) -> bool:
-    """Return True iff `role` may access `camera`.
-
-    Mirrors the gating logic in `require_camera_access`: admin and any role
-    without a non-empty allow-list bypass the check.
-    """
-    if role == "admin":
-        return True
-
-    roles_dict = frigate_config.auth.roles
-    if not roles_dict.get(role):
-        return True
-
-    all_camera_names = set(frigate_config.cameras.keys())
-    allowed = User.get_allowed_cameras(role, roles_dict, all_camera_names)
-    return camera in allowed
+def check_camera_access(
+    role: str, camera: str, frigate_config: FrigateConfig, username: str | None = None
+) -> bool:
+    """Authorize camera content using the authenticated account and current grants."""
+    return not restricted(frigate_config, role) or camera in allowed_cameras(
+        frigate_config, role, username
+    )
 
 
 def is_role_restricted(role: str, frigate_config: FrigateConfig) -> bool:
-    """True if `role` has a non-empty allow-list (i.e. not full-access)."""
-    if role == "admin":
-        return False
-    return bool(frigate_config.auth.roles.get(role))
+    """Return whether media must be scoped to the account's allowed cameras."""
+    return restricted(frigate_config, role)
+
+
+def _vod_camera(path: str) -> str | None:
+    """Resolve a viewer's public HLS playlist or segment to its owning camera."""
+    # Match the mapping routes in api/media.py, excluding the HLS filename.
+    parts = path.strip("/").split("/")
+    if not re.fullmatch(r"[\w.-]+\.(?:m3u8|m4s|mp4|ts)", parts[-1]):
+        return None
+    match parts[1:-1]:
+        case ["event", event_id]:
+            return Event.select(Event.camera).where(Event.id == event_id).scalar()
+        case ["clip", camera, "start", _, "end", _]:
+            return camera
+        case [camera, "start", _, "end", _] | [
+            camera,
+            ("main" | "sub"),
+            "start",
+            _,
+            "end",
+            _,
+        ]:
+            return camera
+        case [month, day, hour, camera, *timezone] if (
+            re.fullmatch(r"\d{4}-\d{2}", month)
+            and day.isdigit()
+            and hour.isdigit()
+            and len(timezone) <= 1
+        ):
+            return camera
+    return None
 
 
 def deny_response_for_media_uri(
-    original_url: str | None, role: str | None, frigate_config: FrigateConfig
+    original_url: str | None,
+    role: str | None,
+    frigate_config: FrigateConfig,
+    username: str | None = None,
 ) -> int | None:
     """Decide whether the current role should be blocked from `original_url`.
 
@@ -302,9 +313,24 @@ def deny_response_for_media_uri(
     if path is None:
         normalized = normalize_request_path(split_request_uri(original_url)[0])
         first = normalized.lstrip("/").split("/", 1)[0]
-        if first in ("clips", "recordings", "exports"):
+        if first in ("clips", "recordings", "exports") or (
+            role == "viewer" and first in ("vod", "stream")
+        ):
             return 403
         return None
+
+    if role == "viewer":
+        if path.startswith("/stream/"):
+            # Files served directly from /tmp/stream have no camera ownership.
+            return 403
+        if path.startswith("/vod/"):
+            camera = _vod_camera(path)
+            return (
+                None
+                if camera
+                and check_camera_access(role, camera, frigate_config, username)
+                else 403
+            )
 
     resolution, camera = resolve_media_uri(path, frigate_config)
     if resolution == MediaAuthResolution.UNKNOWN:
@@ -312,9 +338,6 @@ def deny_response_for_media_uri(
 
     if not role or role == "admin":
         return None
-
-    if resolution == MediaAuthResolution.ADMIN_ONLY:
-        return 403
 
     if not is_role_restricted(role, frigate_config):
         return None
@@ -324,12 +347,13 @@ def deny_response_for_media_uri(
 
     if resolution in (
         MediaAuthResolution.LISTING_MULTI_CAMERA,
+        MediaAuthResolution.ADMIN_ONLY,
         MediaAuthResolution.UNRESOLVED_MEDIA,
     ):
         return 403
 
     if resolution == MediaAuthResolution.CAMERA:
-        if camera and check_camera_access(role, camera, frigate_config):
+        if camera and check_camera_access(role, camera, frigate_config, username):
             return None
         return 403
 

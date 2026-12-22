@@ -173,7 +173,7 @@ def _usable_reason() -> str | None:
     if service_is_granular_root("frigate") and is_runtime_user_writable(str(base)):
         return (
             f"{base} is writable by the unprivileged user while "
-            "FRIGATE_ROOT_SERVICES runs frigate as root"
+            "FRIGATE_ROOT_SERVICES runs CameraAI as root"
         )
 
     return None

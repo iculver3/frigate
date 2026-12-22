@@ -3,7 +3,7 @@
   "noPreviewFoundFor": "Aucun aperçu trouvé pour {{cameraName}}",
   "noPreviewFound": "Aucun aperçu trouvé",
   "submitFrigatePlus": {
-    "title": "Soumettre cette image à Frigate+ ?",
+    "title": "Soumettre cette image à Plus ?",
     "submit": "Soumettre",
     "previewError": "Impossible de télécharger le snapshot. L'enregistrement ne pas disponible sur cette période."
   },
@@ -36,11 +36,11 @@
   },
   "toast": {
     "error": {
-      "submitFrigatePlusFailed": "Échec de la soumission de l'image à Frigate+",
+      "submitFrigatePlusFailed": "Échec de la soumission de l'image à Plus",
       "playRecordingsFailed": "Échec de la lecture des enregistrements (erreur {{code}}) : {{message}}"
     },
     "success": {
-      "submittedFrigatePlus": "Image soumise avec succès à Frigate+"
+      "submittedFrigatePlus": "Image soumise avec succès à Plus"
     }
   },
   "cameraOff": "La camera est éteinte",

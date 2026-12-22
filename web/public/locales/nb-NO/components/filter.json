@@ -12,8 +12,8 @@
   "features": {
     "hasVideoClip": "Har et videoklipp",
     "submittedToFrigatePlus": {
-      "label": "Sendt til Frigate+",
-      "tips": "Du må først filtrere på sporede objekter som har et stillbilde.<br /><br />Sporede objekter uten et stillbilde kan ikke sendes til Frigate+."
+      "label": "Sendt til Plus",
+      "tips": "Du må først filtrere på sporede objekter som har et stillbilde.<br /><br />Sporede objekter uten et stillbilde kan ikke sendes til Plus."
     },
     "label": "Funksjoner",
     "hasSnapshot": "Har et stillbilde"

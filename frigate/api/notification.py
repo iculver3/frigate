@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from py_vapid import Vapid01, utils
 
-from frigate.api.auth import allow_any_authenticated
+from frigate.api.auth import allow_any_authenticated, get_current_user
 from frigate.api.defs.tags import Tags
 from frigate.comms.webpush import validate_push_endpoint
 from frigate.const import CONFIG_DIR
@@ -81,11 +81,17 @@ def get_vapid_pub_key(request: Request):
     Returns a success message or an error if the subscription is not provided.
     """,
 )
-def register_notifications(request: Request, body: dict = None):
-    if request.app.frigate_config.auth.enabled:
-        # FIXME: For FastAPI the remote-user is not being populated
-        username = request.headers.get("remote-user") or "admin"
-    else:
+def register_notifications(
+    request: Request, body: dict = None, current_user: dict = Depends(get_current_user)
+):
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    username = current_user["username"]
+    if (
+        not request.app.frigate_config.auth.enabled
+        and current_user["role"] == "admin"
+        and username == "anonymous"
+    ):
         username = "admin"
 
     json: dict[str, Any] = body or {}
@@ -108,9 +114,10 @@ def register_notifications(request: Request, body: dict = None):
             status_code=400,
         )
 
+    registration = {"owner": username, "subscription": sub}
     updated = (
-        User.update(notification_tokens=User.notification_tokens.append(sub))
-        .where(User.username == username)
+        User.update(notification_tokens=User.notification_tokens.append(registration))
+        .where(User.username == username, User.role == current_user["role"])
         .execute()
     )
 

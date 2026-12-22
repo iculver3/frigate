@@ -1,6 +1,6 @@
 {
   "exploreMore": "اكتشف المزيد من أجسام {{label}}",
-  "documentTitle": "اكتشف - فرايجيت",
+  "documentTitle": "اكتشف - CameraAI",
   "generativeAI": "ذكاء اصطناعي مولد",
   "exploreIsUnavailable": {
     "title": "المتصفح غير متاح",
@@ -16,7 +16,7 @@
       "finishingShortly": "سينتهي قريبًا"
     },
     "downloadingModels": {
-      "context": "تقوم Frigate بتنزيل نماذج التضمين اللازمة لدعم ميزة البحث الدلالي. قد يستغرق ذلك عدة دقائق حسب سرعة اتصالك بالإنترنت.",
+      "context": "تقوم CameraAI بتنزيل نماذج التضمين اللازمة لدعم ميزة البحث الدلالي. قد يستغرق ذلك عدة دقائق حسب سرعة اتصالك بالإنترنت.",
       "setup": {
         "visionModel": "نموذج الرؤية",
         "visionModelFeatureExtractor": "مستخرج ميزات نموذج الرؤية",

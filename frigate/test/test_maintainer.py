@@ -22,6 +22,7 @@ for name in _MOCKED_MODULES:
 
 # Now import the class under test
 from frigate.config import FrigateConfig, RetainModeEnum  # noqa: E402
+from frigate.const import UPDATE_CAMERA_HEALTH  # noqa: E402
 from frigate.models import ReviewSegment  # noqa: E402
 from frigate.record.maintainer import RecordingMaintainer, SegmentInfo  # noqa: E402
 
@@ -465,6 +466,40 @@ class TestMoveSegment(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(os.path.exists(self.cache_path))
         self.assertNotIn(self.cache_path, self.maintainer.end_time_cache)
 
+    async def test_storage_health_reports_only_attempted_moves(self):
+        self.maintainer.requestor = MagicMock()
+        self.maintainer._publish_storage_health([])
+        self.maintainer.requestor.send_data.assert_not_called()
+        result, _ = await self._move(returncode=1)
+        self.assertIsNone(result)
+        self.maintainer._publish_storage_health(
+            [
+                {"camera": "test_cam", "stream_type": "main"},
+                {"camera": "test_cam", "stream_type": "sub"},
+            ]
+        )
+        self.maintainer.requestor.send_data.assert_any_call(
+            UPDATE_CAMERA_HEALTH, ("test_cam", "storage", "main", "offline")
+        )
+        self.maintainer.requestor.send_data.assert_any_call(
+            UPDATE_CAMERA_HEALTH, ("test_cam", "storage", "sub", "online")
+        )
+        self.maintainer.failed_writes.clear()
+        result, _ = await self._move()
+        self.assertIsNotNone(result)
+        self.maintainer._publish_storage_health([result])
+        self.maintainer.requestor.send_data.assert_called_with(
+            UPDATE_CAMERA_HEALTH, ("test_cam", "storage", "main", "online")
+        )
+
+    async def test_unwritable_destination_is_failed_intended_save(self):
+        with patch(
+            "frigate.record.maintainer.os.makedirs", side_effect=PermissionError
+        ):
+            with self.assertRaises(PermissionError):
+                await self._move()
+        self.assertEqual(self.maintainer.failed_writes, {("test_cam", "main")})
+
     async def test_existing_destination_drops_cache_file(self):
         os.makedirs(os.path.dirname(self.dest_path))
         Path(self.dest_path).write_bytes(b"existing")
@@ -473,6 +508,7 @@ class TestMoveSegment(unittest.IsolatedAsyncioTestCase):
 
         self.assertIsNone(result)
         exec_mock.assert_not_awaited()
+        self.assertFalse(self.maintainer.failed_writes)
         self.assertFalse(os.path.exists(self.cache_path))
         self.assertNotIn(self.cache_path, self.maintainer.end_time_cache)
 

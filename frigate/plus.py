@@ -326,10 +326,10 @@ class PlusApi:
                     retry_after = parse_retry_after(r.headers.get("Retry-After"))
                     token_data = await r.json(content_type=None) if r.ok else None
         except (aiohttp.ClientError, TimeoutError) as err:
-            logger.warning("Unable to reach Frigate+ to validate API key: %s", err)
+            logger.warning("Unable to reach Plus to validate API key: %s", err)
             return PlusKeyStatus.unreachable
         except ValueError:
-            logger.warning("Invalid response validating Frigate+ API key")
+            logger.warning("Invalid response validating Plus API key")
             return PlusKeyStatus.unreachable
 
         if status in (401, 403):
@@ -340,15 +340,13 @@ class PlusApi:
             return PlusKeyStatus.rate_limited
 
         if status >= 400:
-            logger.warning(
-                "Unexpected response validating Frigate+ API key: %s", status
-            )
+            logger.warning("Unexpected response validating Plus API key: %s", status)
             return PlusKeyStatus.unreachable
 
         # Keep the cached token unless the reply is a usable one, so an
         # unexpected response can't break later Frigate+ requests
         if not _is_usable_token(token_data):
-            logger.warning("Invalid response validating Frigate+ API key")
+            logger.warning("Invalid response validating Plus API key")
             return PlusKeyStatus.unreachable
 
         self._token_data = token_data

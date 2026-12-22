@@ -159,7 +159,9 @@ test.describe("WebRTC availability gating @critical", () => {
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain("WebRTC unavailable 'not-configured'");
     expect(warnings[0]).toContain("go2rtc.webrtc");
-    expect(warnings[0]).toContain("docs.frigate.video");
+    expect(warnings[0]).toContain(
+      "/docs/configuration/live/#selecting-a-streaming-technology",
+    );
   });
 
   test("desktop: the WebRTC option reports the pending connectivity check", async ({

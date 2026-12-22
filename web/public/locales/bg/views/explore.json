@@ -34,7 +34,7 @@
   },
   "trackedObjectsCount_one": "{{count}} проследен обект ",
   "trackedObjectsCount_other": "{{count}} проследени обекта ",
-  "documentTitle": "Разгледай - Фригейт",
+  "documentTitle": "Разгледай - CameraAI",
   "generativeAI": "Генеративен Изкъствен Интелект",
   "itemMenu": {
     "downloadSnapshot": {
@@ -48,8 +48,8 @@
       "label": "Намери подобни"
     },
     "submitToPlus": {
-      "label": "Изпрати към Frigate+",
-      "aria": "Изпрати към Frigate Plus"
+      "label": "Изпрати към Plus",
+      "aria": "Изпрати към Plus"
     },
     "viewInHistory": {
       "label": "Виж в история",

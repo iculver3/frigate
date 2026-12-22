@@ -1,18 +1,18 @@
 {
   "restart": {
-    "title": "你确定要重启 Frigate?",
+    "title": "你确定要重启 CameraAI?",
     "button": "重启",
     "restarting": {
-      "title": "Frigate 正在重启",
+      "title": "CameraAI 正在重启",
       "content": "该页面将会在 {{countdown}} 秒后自动刷新。",
       "button": "强制刷新"
     },
-    "description": "Frigate 在重启期间将短暂停止运行。"
+    "description": "CameraAI 在重启期间将短暂停止运行。"
   },
   "explore": {
     "plus": {
       "submitToPlus": {
-        "label": "提交至 Frigate+",
+        "label": "提交至 Plus",
         "desc": "你不希望检测指定地点中的目标或物体不应被视为误报。若将其作为误报提交，可能会导致 AI 模型容易混淆相关目标或物体的识别。"
       },
       "review": {
@@ -20,13 +20,13 @@
           "submitted": "已提交"
         },
         "question": {
-          "label": "为 Frigate Plus 确认此标签",
+          "label": "为 Plus 确认此标签",
           "ask_a": "这个目标/物体是 <code>{{label}}</code> 吗？",
           "ask_an": "这个目标/物体是 <code>{{label}}</code> 吗？",
           "ask_full": "这个目标/物体是 <code>{{untranslatedLabel}}</code> ({{translatedLabel}}) 吗？"
         },
         "toast": {
-          "error": "提交至 Frigate+ 失败，请检查您的网络连接并重试。"
+          "error": "提交至 Plus 失败，请检查您的网络连接并重试。"
         }
       }
     },
@@ -81,8 +81,7 @@
       "placeholder": "选择合集",
       "newCaseOption": "创建新合集",
       "newCaseNamePlaceholder": "新合集名称",
-      "newCaseDescriptionPlaceholder": "合集描述",
-      "nameRequired": "合集名称为必填项"
+      "newCaseDescriptionPlaceholder": "合集描述"
     },
     "queueing": "正在加入导出队列…",
     "tabs": {
@@ -107,9 +106,7 @@
       "selectWithActivity": "包含追踪目标的摄像头",
       "selectGroup": "选择组",
       "noMatchingCameras": "没有匹配搜索的摄像头",
-      "selectedCount": "{{selected}} / {{total}} 个",
-      "noCamerasSelected": "选择至少一个摄像头",
-      "caseNameDefault": "多个摄像头导出 - {{date}}"
+      "selectedCount": "{{selected}} / {{total}} 个"
     },
     "multi": {
       "title_other": "导出 {{count}} 个核查",
@@ -123,15 +120,6 @@
         "partial": "已启动 {{total}} 个导出，其中 {{successful}} 个成功。失败项：{{failedItems}}",
         "failed": "启动导出失败（共 {{total}} 个）。失败项：{{failedItems}}"
       }
-    },
-    "stream": {
-      "label": "质量",
-      "auto": "自动",
-      "main": "原画",
-      "sub": "低",
-      "autoDesc": "使用主流，在主流不可用时回退到较低质量的子流。",
-      "mainDesc": "仅导出原画画质的主流。主流不可用时的时间范围将缺失。",
-      "subDesc": "仅导出低画质子流。子流不可用时的时间范围将缺失。"
     }
   },
   "streaming": {
@@ -177,22 +165,15 @@
       "export": "导出",
       "markAsReviewed": "标记为已核查",
       "deleteNow": "立即删除",
-      "markAsUnreviewed": "标记为未核查",
-      "generateDescription": "生成描述"
+      "markAsUnreviewed": "标记为未核查"
     },
     "shareTimestamp": {
       "label": "分享该时间片段",
       "title": "分享该时间片段",
-      "description": "分享带当前录制的播放时间的地址，或选择自定义时间。请注意，这不是公开的分享链接，只有具有 Frigate 和此摄像头访问权限的用户才能访问。",
+      "description": "分享带当前录制的播放时间的地址，或选择自定义时间。请注意，这不是公开的分享链接，只有具有 CameraAI 和此摄像头访问权限的用户才能访问。",
       "custom": "自定义时间",
       "button": "分享时间片段地址",
-      "shareTitle": "Frigate 核查时间：{{camera}}"
-    },
-    "genaiDescription": {
-      "toast": {
-        "success": "已为该核查项请求生成式 AI 描述。",
-        "error": "请求描述失败：{{error}}"
-      }
+      "shareTitle": "CameraAI 核查时间：{{camera}}"
     }
   },
   "imagePicker": {

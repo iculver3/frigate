@@ -1,3 +1,4 @@
+import { LiveActivityIncident } from "./event";
 import { ReviewSegment } from "./review";
 
 type FrigateObjectState = {
@@ -23,6 +24,7 @@ type FrigateObjectState = {
   has_clip: boolean;
   stationary: boolean;
   motionless_count: number;
+  activity_incidents?: LiveActivityIncident[];
   position_changes: number;
   attributes: {
     [key: string]: number;
@@ -102,13 +104,18 @@ export type EmbeddingsReindexProgressType = {
 export type ToggleableSetting = "ON" | "OFF";
 
 export type TrackedObjectUpdateType =
-  "description" | "lpr" | "transcription" | "face";
+  | "description"
+  | "lpr"
+  | "transcription"
+  | "face"
+  | "activity";
 
 export type TrackedObjectUpdateReturnType = {
   type: TrackedObjectUpdateType;
   id: string;
   camera: string;
   description?: string;
+  incident?: LiveActivityIncident;
   name?: string;
   plate?: string;
   score?: number;

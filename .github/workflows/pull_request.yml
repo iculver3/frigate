@@ -17,7 +17,7 @@ env:
 jobs:
   web_lint:
     name: Web - Lint
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,7 +36,7 @@ jobs:
 
   web_test:
     name: Web - Test
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -52,7 +52,7 @@ jobs:
 
   web_e2e:
     name: Web - E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,7 +82,7 @@ jobs:
           retention-days: 7
 
   python_checks:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     name: Python Checks
     steps:
       - name: Check out the repository
@@ -105,7 +105,7 @@ jobs:
           ruff check frigate migrations docker *.py
 
   python_tests:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, frigatecam-144]
     name: Python Tests
     steps:
       - name: Check out code
@@ -123,6 +123,8 @@ jobs:
         run: devcontainer build --workspace-folder .
       - name: Start devcontainer
         run: devcontainer up --workspace-folder .
+      - name: Check workflows use the local runner
+        run: devcontainer exec --workspace-folder . python3 .github/scripts/check_runners.py
       - name: Run mypy in devcontainer
         run: devcontainer exec --workspace-folder . bash -lc "python3 -u -m mypy --config-file frigate/mypy.ini frigate"
       - name: Check API spec is up to date

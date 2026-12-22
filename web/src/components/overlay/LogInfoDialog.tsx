@@ -107,6 +107,7 @@ export default function LogInfoDialog({
 
 function useHelpfulLinks(content: string | undefined) {
   const { getLocaleDocUrl } = useDocDomain();
+  const { t } = useTranslation("views/system");
   return useMemo(() => {
     if (!content) {
       return [];
@@ -118,7 +119,7 @@ function useHelpfulLinks(content: string | undefined) {
         link: getLocaleDocUrl(
           "configuration/record#will-frigate-delete-old-recordings-if-my-storage-runs-out",
         ),
-        text: "Frigate Automatic Storage Cleanup",
+        text: t("logs.storageCleanup"),
       });
     }
 
@@ -157,12 +158,12 @@ function useHelpfulLinks(content: string | undefined) {
     if (content.includes("The current SHM size of")) {
       links.push({
         link: getLocaleDocUrl(
-          "frigate/installation/#calculating-required-shm-size",
+          "troubleshooting/common_errors/#shared-memory-calculator",
         ),
         text: "Calculate Correct SHM Size",
       });
     }
 
     return links;
-  }, [content, getLocaleDocUrl]);
+  }, [content, getLocaleDocUrl, t]);
 }

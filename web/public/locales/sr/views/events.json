@@ -1,96 +1,64 @@
 {
-  "alerts": "Упозорења",
-  "detections": "Детекције",
+  "alerts": "Upozorenja",
+  "detections": "Detekcije",
   "motion": {
-    "label": "Кретање",
-    "only": "Само кретање"
+    "label": "Pokret",
+    "only": "Samo pokret"
   },
-  "allCameras": "Све камере",
+  "allCameras": "Sve Kamere",
   "empty": {
-    "alert": "Нема упозорења за преглед",
-    "detection": "Нема детекција за преглед",
-    "motion": "Нису пронађени подаци о кретању",
+    "alert": "Nema upozorenja za pregled",
+    "detection": "Nema detekcija za pregled",
+    "motion": "Nema podataka o pokretu",
     "recordingsDisabled": {
       "title": "Снимање мора бити омогућено",
-      "description": "Ставке за преглед се могу креирати за камеру само када је снимање омогућено за ту камеру."
+      "description": "Преглед ставки може бити креиран само за камеру када је омогућено снимање за њу."
     }
   },
   "timeline.aria": "Изаберите временску линију",
-  "zoomIn": "Увеличај",
-  "zoomOut": "Умањи",
+  "zoomIn": "Зумирање",
+  "zoomOut": "Одзумирање",
   "events": {
     "label": "Догађаји",
     "aria": "Изаберите догађаје",
-    "noFoundForTimePeriod": "Нема пронађених догађаја за овај временски период."
+    "noFoundForTimePeriod": "Нису пронађени догађају у овом периоду."
   },
   "detail": {
     "label": "Детаљ",
     "noDataFound": "Нема детаљних података за преглед",
-    "aria": "Укључи/искључи детаљан приказ",
-    "trackedObject_one": "{{count}} објекат",
+    "aria": "Промена детаљности прегледа",
+    "trackedObject_one": "{{count}} објеката",
     "trackedObject_other": "{{count}} објеката",
-    "noObjectDetailData": "Нема доступних детаљних података о објекту.",
-    "settings": "Подешавања детаљног приказа",
+    "noObjectDetailData": "Нема података о детаљима објекта.",
+    "settings": "Подешавање приказа детаља",
     "alwaysExpandActive": {
-      "title": "Увек прошири активно",
-      "desc": "Увек прошири детаље о објекту за активну ставку прегледа када су доступни."
+      "title": "Увек проширити активан",
+      "desc": "Увек прошири детаље кативног прегледа објекта, уколико су доступни."
     }
   },
   "objectTrack": {
     "trackedPoint": "Праћена тачка",
-    "clickToSeek": "Кликните да премотате на ово време"
+    "clickToSeek": "Кликните да претражите у ово време"
   },
-  "documentTitle": "Преглед - Frigate",
+  "documentTitle": "Преглед - CameraAI",
   "recordings": {
-    "documentTitle": "Снимци - Frigate",
-    "invalidSharedLink": "Није могуће отворити везу ка снимку са временском ознаком због грешке у парсирању.",
-    "invalidSharedCamera": "Није могуће отворити везу ка снимку са временском ознаком због непознате или неовлашћене камере."
+    "documentTitle": "Снимци - CameraAI"
   },
   "calendarFilter": {
-    "last24Hours": "Последња 24 сата"
+    "last24Hours": "Последња 24 часа"
   },
-  "markAsReviewed": "Означи као прегледано",
+  "markAsReviewed": "Означавање да је прегледано",
   "markTheseItemsAsReviewed": "Означи ове ставке као прегледане",
   "newReviewItems": {
-    "label": "Прикажи нове ставке за преглед",
+    "label": "Приказ нових ставки за прегледање",
     "button": "Нове ставке за преглед"
   },
-  "selected_one": "Изабрано: {{count}}",
-  "selected_other": "Изабрано: {{count}}",
+  "selected_one": "{{count}} изабрано",
+  "selected_other": "{{count}} изабрано",
   "select_all": "Све",
   "camera": "Камера",
   "detected": "детектовано",
   "normalActivity": "Нормално",
-  "needsReview": "Захтева преглед",
-  "securityConcern": "Безбедносни проблем",
-  "timeline": {
-    "label": "Временска линија"
-  },
-  "subOnlyQuality": "У овом временском опсегу доступни су само снимци нижег квалитета",
-  "motionSearch": {
-    "menuItem": "Претрага кретања",
-    "openMenu": "Опције камере"
-  },
-  "motionPreviews": {
-    "menuItem": "Прикажи прегледе кретања",
-    "title": "Прегледи кретања: {{camera}}",
-    "mobileSettingsTitle": "Подешавања прегледа кретања",
-    "mobileSettingsDesc": "Подесите брзину репродукције, затамњење и исецање, и изаберите датум за преглед исечака са кретањем.",
-    "dim": "Затамњење",
-    "dimAria": "Подесите интензитет затамњења",
-    "dimDesc": "Повећајте затамњење ради боље видљивости области кретања.",
-    "speed": "Брзина",
-    "speedAria": "Изаберите брзину репродукције прегледа",
-    "speedDesc": "Изаберите колико брзо се репродукују видео-записи прегледа.",
-    "back": "Назад",
-    "empty": "Нема доступних прегледа",
-    "noPreview": "Преглед није доступан",
-    "seekAria": "Премотај плејер камере {{camera}} на {{time}}",
-    "filter": "Филтер",
-    "filterDesc": "Изаберите области да бисте приказали само видео-записе са кретањем у тим регионима.",
-    "filterClear": "Очисти",
-    "crop": "Исеци према филтеру",
-    "cropAria": "Укључи/искључи исецање прегледа на филтриране области",
-    "cropDesc": "Зумирајте прегледе на изабране области филтера уместо приказивања целог кадра."
-  }
+  "needsReview": "Потребан је преглед",
+  "securityConcern": "Безбедносно питање"
 }

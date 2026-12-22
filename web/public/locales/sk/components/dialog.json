@@ -1,23 +1,23 @@
 {
   "restart": {
-    "title": "Ste si istý, že chcete reštartovať Frigate ?",
+    "title": "Ste si istý, že chcete reštartovať CameraAI ?",
     "button": "Reštart",
     "restarting": {
-      "title": "Frigate sa reštartuje",
+      "title": "CameraAI sa reštartuje",
       "content": "Táto stránka bude obnovená o {{countdown}} sekúnd.",
       "button": "Vynútiť opätovné načítanie teraz"
     },
-    "description": "Počas reštartu bude Frigate nakrátko zastavený."
+    "description": "Počas reštartu bude CameraAI nakrátko zastavený."
   },
   "explore": {
     "plus": {
       "submitToPlus": {
-        "label": "Odoslať do Frigate+",
+        "label": "Odoslať do Plus",
         "desc": "Objekty na miestach, ktorým sa chcete vyhnúť, nie sú falošne pozitívne. Ich odoslanie ako falošne pozitívnych výsledkov spôsobí zmätok v modeli."
       },
       "review": {
         "question": {
-          "label": "Potvrďte tento štítok pre Frigate Plus",
+          "label": "Potvrďte tento štítok pre Plus",
           "ask_a": "Je tento objekt typom <code>{{label}}</code>?",
           "ask_an": "Tento objekt je <code>{{label}}</code>?",
           "ask_full": "Je tento objekt typom <code>{{untranslatedLabel}}</code>{{translatedLabel}}?"
@@ -26,7 +26,7 @@
           "submitted": "Predložené"
         },
         "toast": {
-          "error": "Odoslanie do Frigate+ zlyhalo. Skontrolujte sieťové pripojenie a skúste znova."
+          "error": "Odoslanie do Plus zlyhalo. Skontrolujte sieťové pripojenie a skúste znova."
         }
       }
     },

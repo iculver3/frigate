@@ -77,7 +77,7 @@ class ModelConfig(BaseModel):
     path: str | None = Field(
         None,
         title="Custom object detector model path",
-        description="Path to a custom detection model file (or plus://<model_id> for Frigate+ models).",
+        description="Path to a custom detection model file (or plus://<model_id> for Plus models).",
     )
     labelmap_path: str | None = Field(
         None,
@@ -201,7 +201,7 @@ class ModelConfig(BaseModel):
                 r = requests.get(download_url)
             except requests.exceptions.ConnectionError as e:
                 raise ValueError(
-                    f"Unable to connect to Frigate+ to download model {model_id}"
+                    f"Unable to connect to Plus to download model {model_id}"
                 ) from e
             except PlusRateLimitError as e:
                 raise ValueError(_rate_limited_message(model_id, e)) from e
@@ -223,7 +223,7 @@ class ModelConfig(BaseModel):
                 model_info = plus_api.get_model_info(model_id)
             except requests.exceptions.ConnectionError as e:
                 raise ValueError(
-                    f"Unable to connect to Frigate+ to download model info for {model_id}"
+                    f"Unable to connect to Plus to download model info for {model_id}"
                 ) from e
             except PlusRateLimitError as e:
                 raise ValueError(_rate_limited_message(model_id, e)) from e

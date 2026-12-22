@@ -1,7 +1,7 @@
 {
   "time": {
     "untilForTime": "Till {{time}}",
-    "untilForRestart": "Tills Frigate startar om.",
+    "untilForRestart": "Tills CameraAI startar om.",
     "untilRestart": "Tills omstart",
     "ago": "{{timeAgo}} sedan",
     "justNow": "Just nu",
@@ -227,10 +227,10 @@
     "help": "Hjälp",
     "documentation": {
       "title": "Dokumentation",
-      "label": "Frigate-dokumentation"
+      "label": "CameraAI-dokumentation"
     },
     "uiPlayground": "Testmiljö för gränssnittet",
-    "restart": "Starta om Frigate",
+    "restart": "Starta om CameraAI",
     "review": "Granska",
     "languages": "Språk",
     "configurationEditor": "Konfigurationsredigerare",
@@ -257,16 +257,16 @@
   "accessDenied": {
     "title": "Åtkomst nekad",
     "desc": "Du har inte rättigheter att visa den här sidan.",
-    "documentTitle": "Åtkomst nekad – Frigate"
+    "documentTitle": "Åtkomst nekad – CameraAI"
   },
   "role": {
     "admin": "Administratör",
     "viewer": "Tittare",
-    "desc": "Administratörer har fullständig åtkomst till alla funktioner i Frigates gränssnitt. Tittare kan endast visa kameror, granska objekt och se historiskt videomaterial.",
+    "desc": "Administratörer har fullständig åtkomst till alla funktioner i CameraAIs gränssnitt. Tittare kan endast visa kameror, granska objekt och se historiskt videomaterial.",
     "title": "Roll"
   },
   "notFound": {
-    "documentTitle": "Sidan hittades inte – Frigate",
+    "documentTitle": "Sidan hittades inte – CameraAI",
     "desc": "Sidan hittades inte",
     "title": "404"
   },
@@ -320,7 +320,7 @@
   },
   "field": {
     "optional": "Valfritt",
-    "internalID": "Det interna ID som Frigate använder i konfigurationen och databasen"
+    "internalID": "Det interna ID som CameraAI använder i konfigurationen och databasen"
   },
   "no_items": "Inga objekt",
   "validation_errors": "Valideringsfel",

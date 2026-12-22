@@ -7,7 +7,7 @@
     "desc": "{{cameraName}} の <code>detect</code> ストリームでフレームが受信されていません。エラーログを確認してください"
   },
   "submitFrigatePlus": {
-    "title": "このフレームを Frigate+ に送信しますか？",
+    "title": "このフレームを Plus に送信しますか？",
     "submit": "送信",
     "previewError": "スナップショットのプレビューを読み込めませんでした。現在、この録画は利用できない可能性があります。"
   },
@@ -34,10 +34,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "フレームを Frigate+ に送信しました"
+      "submittedFrigatePlus": "フレームを Plus に送信しました"
     },
     "error": {
-      "submitFrigatePlusFailed": "フレームの Frigate+ への送信に失敗しました"
+      "submitFrigatePlusFailed": "フレームの Plus への送信に失敗しました"
     }
   },
   "cameraOff": "カメラはオフです"

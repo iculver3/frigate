@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.536
+Explore browses and searches every tracked object CameraAI+ has saved.
+
+00:00:04.656 --> 00:00:12.536
+If you just want to see what happened, Review is the faster tool, because it groups activity into review items and sorts them by severity.
+
+00:00:12.656 --> 00:00:19.339
+Reach for Explore when you need one specific object, found by label, time, zone, or description.
+
+00:00:19.459 --> 00:00:25.067
+The default view groups recent objects into rows by label, each row labeled with the type and a count.
+
+00:00:26.000 --> 00:00:28.694
+The search bar combines two things in one input.
+
+00:00:28.814 --> 00:00:38.392
+Typing a key colon gives suggestions, and a value becomes a removable filter chip, so you can chain camera, label, zone, and time filters together.
+
+00:00:38.512 --> 00:00:43.378
+Free text runs a semantic search over your objects when Semantic Search is enabled.
+
+00:00:43.498 --> 00:00:51.079
+Common tokens include cameras, labels, zones, before and after, time range, and minimum or maximum score.
+
+00:00:52.000 --> 00:00:57.747
+The Search Type setting controls whether your text is matched against each object's thumbnail or its description.
+
+00:00:57.867 --> 00:01:04.257
+Use thumbnail search when you want a particular object in the scene, and description search when you care about intent.
+
+00:01:04.377 --> 00:01:10.755
+Because of how the embeddings were trained, description matches usually rank first, so experiment with both.
+
+00:01:10.875 --> 00:01:15.179
+A query phrased as a full image caption works better than two or three keywords.
+
+00:01:16.000 --> 00:01:22.841
+Selecting an object opens the Tracked Object Details dialog, and the arrow keys step to the previous or next object.
+
+00:01:22.961 --> 00:01:28.501
+One tab shows the snapshot, the other shows Tracking Details when the object has a recording.
+
+00:01:28.621 --> 00:01:39.988
+Tracking Details lists each significant moment, such as detected, entered a zone, became stationary, or left, and clicking a moment plays that part of the recording with the box overlaid.
+
+00:01:40.108 --> 00:01:46.064
+The pane also shows label, scores, camera, timestamp, speed, and description.
+
+00:01:47.000 --> 00:01:57.909
+Right-clicking or long-pressing an object opens an actions menu with download options, view tracking details, find similar, add a trigger, view in History, and delete for admins.
+
+00:01:58.029 --> 00:02:04.472
+Control click or right-click to start a selection, then use the toolbar to select all, clear, or delete.
+
+00:02:04.592 --> 00:02:10.891
+Deleting a tracked object removes its snapshot and embeddings, but the recorded footage in History is not deleted.
+
+00:02:11.011 --> 00:02:15.814
+Add trigger sets up a per-camera automation that runs whenever a similar object appears.

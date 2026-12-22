@@ -20,7 +20,7 @@ from frigate.comms.inter_process import InterProcessRequestor
 from frigate.comms.review_updater import ReviewDataSubscriber
 from frigate.config import BirdseyeModeEnum, FfmpegConfig, FrigateConfig
 from frigate.const import BASE_DIR, BIRDSEYE_PIPE, INSTALL_DIR, UPDATE_BIRDSEYE_LAYOUT
-from frigate.output.ws_auth import ws_has_camera_access
+from frigate.output.ws_auth import send_camera_chunk
 from frigate.review.types import SeverityEnum
 from frigate.util.image import (
     SharedMemoryFrameManager,
@@ -275,9 +275,8 @@ class BroadcastThread(threading.Thread):
                     if (
                         not ws.terminated
                         and ws.environ["PATH_INFO"] == f"/{self.camera}"
-                        and ws_has_camera_access(ws, self.camera, self.config)
                     ):
-                        ws.send(buf, binary=True)
+                        send_camera_chunk(ws, self.camera, self.config, buf)
             elif self.converter.process.poll() is not None:
                 break
 
@@ -335,7 +334,7 @@ class BirdsEyeFrameManager:
                 x_offset : x_offset + transparent_layer.shape[1],
             ] = transparent_layer
         else:
-            logger.warning("Unable to read Frigate logo")
+            logger.warning("Unable to read CameraAI logo")
 
         self.frame[:] = self.blank_frame
 

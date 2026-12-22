@@ -11,7 +11,7 @@ from urllib.parse import quote_plus
 
 import httpx
 import requests
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from filelock import FileLock, Timeout
 from onvif import ONVIFCamera, ONVIFError
@@ -34,13 +34,21 @@ from frigate.config.camera.updater import (
     CameraConfigUpdateEnum,
     CameraConfigUpdateTopic,
 )
-from frigate.models import User
 from frigate.util.builtin import (
     clean_camera_user_pass,
     clear_orphaned_comments,
     get_record_segment_time,
 )
+from frigate.util.camera_access import allowed_cameras, restricted
 from frigate.util.camera_cleanup import cleanup_camera_db, cleanup_camera_files
+from frigate.util.camera_clock import (
+    CameraClock,
+    CameraClockError,
+    ManualClockUpdate,
+    NtpClockUpdate,
+    UnsupportedCameraClock,
+    camera_clock,
+)
 from frigate.util.config import find_config_file
 from frigate.util.env import UnknownVariableError, substitute_frigate_vars
 from frigate.util.image import run_ffmpeg_snapshot
@@ -118,19 +126,22 @@ async def go2rtc_streams(request: Request):
     # Roles with an explicit camera list see only streams owned by an allowed
     # camera. Admin and full-access roles (no list / empty list) see all streams.
     current_user = await get_current_user(request)
-    if not isinstance(current_user, JSONResponse):
-        role = current_user["role"]
-        roles_dict = request.app.frigate_config.auth.roles
-        if role != "admin" and roles_dict.get(role):
-            all_camera_names = set(request.app.frigate_config.cameras.keys())
-            allowed_cameras = set(
-                User.get_allowed_cameras(role, roles_dict, all_camera_names)
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    role = current_user["role"]
+    config = request.app.frigate_config
+    if restricted(config, role):
+        visible = set(allowed_cameras(config, role, current_user["username"]))
+        stream_data = {
+            name: data
+            for name, data in stream_data.items()
+            if (owners := _get_stream_owner_cameras(request, name))
+            and (
+                (name != "birdseye" and owners <= visible)
+                if role == "viewer"
+                else bool(owners & visible)
             )
-            stream_data = {
-                name: data
-                for name, data in stream_data.items()
-                if _get_stream_owner_cameras(request, name) & allowed_cameras
-            }
+        }
 
     return JSONResponse(
         content={
@@ -713,6 +724,49 @@ async def _connect_onvif_camera(
 
     # Both encodings failed authentication; surface the original fault.
     raise first_error
+
+
+async def _camera_clock_request(
+    request: Request,
+    camera_name: str,
+    update: ManualClockUpdate | NtpClockUpdate | None,
+) -> CameraClock:
+    camera = request.app.frigate_config.cameras.get(camera_name)
+    if camera is None:
+        raise HTTPException(404, "Camera not found")
+    if not camera.onvif.host:
+        raise HTTPException(409, "ONVIF is not configured for this camera")
+    try:
+        return await camera_clock(camera.onvif, update)
+    except UnsupportedCameraClock:
+        raise HTTPException(
+            409, "Clock settings are supported only on Amcrest cameras"
+        ) from None
+    except TimeoutError:
+        detail = (
+            "Camera timed out. Read the clock before retrying the update."
+            if update
+            else "Camera timed out"
+        )
+        raise HTTPException(504, detail) from None
+    except CameraClockError as err:
+        raise HTTPException(502, str(err)) from None
+
+
+@router.get("/{camera_name}/clock", dependencies=[Depends(require_role(["admin"]))])
+async def get_camera_clock(request: Request, camera_name: str) -> CameraClock:
+    """Read the Amcrest device clock and configured NTP server, not sync status."""
+    return await _camera_clock_request(request, camera_name, None)
+
+
+@router.put("/{camera_name}/clock", dependencies=[Depends(require_role(["admin"]))])
+async def update_camera_clock(
+    request: Request,
+    camera_name: str,
+    update: ManualClockUpdate | NtpClockUpdate = Body(discriminator="mode"),
+) -> CameraClock:
+    """Set manual UTC time or an NTP server and read back the device settings."""
+    return await _camera_clock_request(request, camera_name, update)
 
 
 def _supports_continuous_pan_tilt(nodes) -> bool:

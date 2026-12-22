@@ -39,8 +39,8 @@
     "hasSnapshot": "Té una instantània",
     "hasVideoClip": "Té un clip de vídeo",
     "submittedToFrigatePlus": {
-      "label": "Enviat a Frigate+",
-      "tips": "Primer heu de filtrar els objectes de seguiment que tenen una instantània.<br /><br />Els objectes de seguiment sense una instantània no es poden enviar a Frigate+."
+      "label": "Enviat a Plus",
+      "tips": "Primer heu de filtrar els objectes de seguiment que tenen una instantània.<br /><br />Els objectes de seguiment sense una instantània no es poden enviar a Plus."
     }
   },
   "sort": {

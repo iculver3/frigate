@@ -8,9 +8,12 @@ from typing import Any, cast
 
 from peewee import IntegrityError
 
+from frigate.alert_rules.engine import AlertRules
+from frigate.alert_rules.store import has_audio_input
 from frigate.camera import PTZMetrics
 from frigate.camera.activity_manager import AudioActivityManager, CameraActivityManager
 from frigate.comms.base_communicator import Communicator
+from frigate.comms.inter_process import InterProcessCommunicator
 from frigate.comms.mqtt import MqttClient
 from frigate.comms.runtime_state import RuntimeStatePersistence
 from frigate.comms.webpush import WebPushClient
@@ -32,11 +35,13 @@ from frigate.const import (
     INSERT_MANY_RECORDINGS,
     INSERT_PREVIEW,
     NOTIFICATION_TEST,
+    RECORD_STREAM_TYPES,
     REQUEST_REGION_GRID,
     UPDATE_AUDIO_ACTIVITY,
     UPDATE_AUDIO_TRANSCRIPTION_STATE,
     UPDATE_BIRDSEYE_LAYOUT,
     UPDATE_CAMERA_ACTIVITY,
+    UPDATE_CAMERA_HEALTH,
     UPDATE_EMBEDDINGS_REINDEX_PROGRESS,
     UPDATE_EVENT_DESCRIPTION,
     UPDATE_JOB_STATE,
@@ -122,9 +127,16 @@ class Dispatcher:
         self.web_push_client = next(
             (comm for comm in communicators if isinstance(comm, WebPushClient)), None
         )
+        self.alert_rules = next(
+            (comm for comm in communicators if isinstance(comm, AlertRules)), None
+        )
 
         for comm in self.comms:
-            comm.subscribe(self._receive)
+            comm.subscribe(
+                self._receive
+                if isinstance(comm, InterProcessCommunicator)
+                else self._receive_external
+            )
             comm.attach_dispatcher(self)
 
     def start_communicators(self) -> None:
@@ -234,6 +246,17 @@ class Dispatcher:
         if self.web_push_client is not None:
             self.web_push_client.set_suspension_broadcaster(self.publish)
 
+    def _receive_external(self, topic: str, payload: Any) -> Any | None:
+        """Worker observations are not client commands."""
+        if topic in {
+            "tracked_object_update",
+            UPDATE_CAMERA_HEALTH,
+            UPDATE_AUDIO_ACTIVITY,
+            EXPIRE_AUDIO_ACTIVITY,
+        }:
+            return None
+        return self._receive(topic, payload)
+
     def _receive(self, topic: str, payload: Any) -> Any | None:
         """Handle receiving of payload from communicators."""
 
@@ -315,8 +338,51 @@ class Dispatcher:
         def handle_update_camera_activity() -> None:
             self.camera_activity.update_activity(payload)
 
+        def handle_update_camera_health() -> None:
+            if (
+                self.alert_rules is None
+                or not isinstance(payload, (list, tuple))
+                or len(payload) != 4
+                or not all(isinstance(field, str) for field in payload)
+            ):
+                return
+            camera, source, stream, status = payload
+            config = self.config.cameras.get(camera)
+            if config is None or status not in ("online", "offline", "disabled"):
+                return
+            if source == "watchdog":
+                if stream not in ("detect", *RECORD_STREAM_TYPES):
+                    return
+            elif source == "storage":
+                if stream not in RECORD_STREAM_TYPES or status == "disabled":
+                    return
+            else:
+                return
+            if status != "disabled" and (
+                not config.enabled
+                or (stream != "detect" and not config.record.stream_enabled(stream))
+            ):
+                return
+            self.alert_rules.enqueue_health(camera, source, stream, status)
+
         def handle_update_audio_activity() -> None:
             self.audio_activity.update_activity(payload)
+            if self.alert_rules is None:
+                return
+            targets = self.alert_rules.store.audio_targets
+            for camera, chunk in payload.items():
+                if camera not in targets and "all" not in targets:
+                    continue
+                config = self.config.cameras.get(camera)
+                if config is None or not has_audio_input(config):
+                    continue
+                current = self.audio_activity.current_audio_detections.get(camera, {})
+                events = tuple(
+                    (label, score, current[label]["id"])
+                    for label, score in chunk.get("detections", ())
+                    if label in current and label in config.audio.listen
+                )
+                self.alert_rules.enqueue_audio(camera, chunk, events)
 
         def handle_expire_audio_activity() -> None:
             self.audio_activity.expire_all(payload)
@@ -427,6 +493,7 @@ class Dispatcher:
             UPSERT_REVIEW_SEGMENT: handle_upsert_review_segment,
             CLEAR_ONGOING_REVIEW_SEGMENTS: handle_clear_ongoing_review_segments,
             UPDATE_CAMERA_ACTIVITY: handle_update_camera_activity,
+            UPDATE_CAMERA_HEALTH: handle_update_camera_health,
             UPDATE_AUDIO_ACTIVITY: handle_update_audio_activity,
             EXPIRE_AUDIO_ACTIVITY: handle_expire_audio_activity,
             UPDATE_EVENT_DESCRIPTION: handle_update_event_description,

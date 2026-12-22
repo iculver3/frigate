@@ -37,17 +37,17 @@
     }
   },
   "documentTitle": {
-    "cameras": "Kameroiden tilastot - Frigate",
-    "storage": "Tallenteiden tilastot - Fgirage",
-    "general": "Yleiset tilastot - Frigate",
-    "enrichments": "Rikastetut tilastot - Frigate",
+    "cameras": "Kameroiden tilastot - CameraAI",
+    "storage": "Tallenteiden tilastot - CameraAI",
+    "general": "Yleiset tilastot - CameraAI",
+    "enrichments": "Rikastetut tilastot - CameraAI",
     "logs": {
-      "frigate": "Frigaten lokit - Frigate",
-      "go2rtc": "Go2RTC lokit - Frigate",
-      "nginx": "Nginx lokit - Frigate",
-      "websocket": "Viestilokit - Frigate"
+      "frigate": "CameraAIn lokit - CameraAI",
+      "go2rtc": "Go2RTC lokit - CameraAI",
+      "nginx": "Nginx lokit - CameraAI",
+      "websocket": "Viestilokit - CameraAI"
     },
-    "health": "Kunto - Frigate"
+    "health": "Kunto - CameraAI"
   },
   "title": "Järjestelmä",
   "metrics": "Järjestelmämittarit",
@@ -104,7 +104,7 @@
     "title": "Kunto",
     "notices": {
       "title": "Tiedotteet",
-      "empty": "Frigate asennuksesi on kunnossa",
+      "empty": "CameraAI asennuksesi on kunnossa",
       "acknowledge": "Hyväksy",
       "acknowledgeHint": "Pillota kunnes tapahtuu uudestaan",
       "mute": "Mykistä",
@@ -137,7 +137,7 @@
         "shm_too_low": "/dev/shm allokaatiota ({{total}} MB) pitäisi lisätä ainakin {{min}} MB",
         "failed_login_one": "Epäonnistunut kirjautuminen käyttäjälle {{user}}",
         "failed_login_other": "Epäonnistuneet kirjautumisyritykset käyttäjälle {{user}}",
-        "update_available": "Frigate {{version}} on saatavilla"
+        "update_available": "Alkuperäisen projektin versio {{version}} on saatavilla"
       },
       "streamPrefix": "Striimi {{index}}: {{message}}"
     }

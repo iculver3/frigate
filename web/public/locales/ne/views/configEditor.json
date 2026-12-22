@@ -1,8 +1,8 @@
 {
-  "documentTitle": "कन्फिग सम्पादक - फ्रिगेट",
+  "documentTitle": "कन्फिग सम्पादक - CameraAI",
   "configEditor": "कन्फिग सम्पादक",
   "safeConfigEditor": "कन्फिग सम्पादक (सुरक्षित मोड)",
-  "safeModeDescription": "कन्फिग प्रमाणीकरण त्रुटिको कारणले फ्रिगेट सुरक्षित मोडमा छ।",
+  "safeModeDescription": "कन्फिग प्रमाणीकरण त्रुटिको कारणले CameraAI सुरक्षित मोडमा छ।",
   "copyConfig": "कन्फिग प्रतिलिपि गर्नुहोस्",
   "saveAndRestart": "बचत गर्नुहोस् र पुन: सुरु गर्नुहोस्",
   "saveOnly": "बचत मात्र",

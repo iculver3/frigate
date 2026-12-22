@@ -16,7 +16,7 @@ router = APIRouter(tags=[Tags.analytics])
 
 @router.get("/analytics/preview", dependencies=[Depends(require_role(["admin"]))])
 def get_analytics_preview(request: Request) -> JSONResponse:
-    """Get the analytics report Frigate would send next, without sending it."""
+    """Get the analytics report CameraAI would send next, without sending it."""
     report = preview_report(
         request.app.frigate_config,
         request.app.stats_emitter,

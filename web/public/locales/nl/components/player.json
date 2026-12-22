@@ -23,7 +23,7 @@
     "streamAuto": "{{stream}} (automatisch)"
   },
   "submitFrigatePlus": {
-    "title": "Dit frame indienen bij Frigate+?",
+    "title": "Dit frame indienen bij Plus?",
     "submit": "Indienen",
     "previewError": "Het was niet mogelijk om de snapshot preview te laden. De opname is mogelijk niet beschikbaar op dit moment."
   },
@@ -36,10 +36,10 @@
   "livePlayerRequiredIOSVersion": "Voor dit type livestream is iOS 17.1 of hoger vereist.",
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Frame succesvol ingediend bij Frigate+"
+      "submittedFrigatePlus": "Frame succesvol ingediend bij Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Het is niet gelukt om een frame naar Frigate+ te sturen",
+      "submitFrigatePlusFailed": "Het is niet gelukt om een frame naar Plus te sturen",
       "playRecordingsFailed": "Kan opnames niet afspelen (fout {{code}}): {{message}}"
     }
   },

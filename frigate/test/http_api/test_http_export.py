@@ -11,13 +11,22 @@ from frigate.jobs.export import (
     reap_stale_exports,
     start_export_job,
 )
-from frigate.models import Export, ExportCase, Previews, Recordings
+from frigate.models import Export, ExportCase, Previews, Recordings, User
 from frigate.test.http_api.base_http_test import AuthTestClient, BaseTestHttp
 
 
 class TestHttpExport(BaseTestHttp):
     def setUp(self):
-        super().setUp([Export, ExportCase, Previews, Recordings])
+        super().setUp([Export, ExportCase, Previews, Recordings, User])
+        self.minimal_config["camera_groups"] = {
+            "permitted": {"cameras": ["front_door"]}
+        }
+        User.create(
+            username="viewer",
+            role="viewer",
+            password_hash="",
+            camera_groups=["permitted"],
+        )
         self.minimal_config["cameras"]["backyard"] = {
             "ffmpeg": {
                 "inputs": [{"path": "rtsp://10.0.0.2:554/video", "roles": ["detect"]}]
@@ -1129,11 +1138,20 @@ class TestHttpExport(BaseTestHttp):
         self._insert_recording("rec-front", "front_door", 100, 400)
         image_path = f"{CLIPS_DIR}/custom/thumb.jpg"
 
-        for role in ("admin", "viewer"):
+        self.app.frigate_config.auth.roles["all_cameras"] = []
+        for role in ("admin", "all_cameras"):
             response, start_export_job = self._batch_export_with_image(image_path, role)
 
             assert response.status_code == 202, role
             assert start_export_job.call_args.args[1].image_path == image_path
+
+    def test_viewer_uses_media_scope_for_export_image(self):
+        self._insert_recording("front", "front_door", 100, 400)
+        for camera, expected in [("front_door", 202), ("backyard", 400)]:
+            response, _ = self._batch_export_with_image(
+                f"{CLIPS_DIR}/thumbs/{camera}/123.webp", "viewer"
+            )
+            self.assertEqual(response.status_code, expected)
 
     def test_batch_export_non_admin_can_queue(self):
         self._insert_recording("rec-front", "front_door", 100, 400)

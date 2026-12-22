@@ -1,3 +1,4 @@
+import { getDocUrl } from "@/hooks/use-doc-domain";
 import { baseUrl } from "@/api/baseUrl";
 import { useUserPersistence } from "@/hooks/use-user-persistence";
 import {
@@ -16,11 +17,21 @@ import {
 } from "react";
 import { isIOS, isSafari } from "react-device-detect";
 
+const AUDIO_CODECS = ["mp4a.40.2", "mp4a.40.5", "flac", "opus"];
+const AV_CODECS = [
+  "avc1.640029",
+  "avc1.64002A",
+  "avc1.640033",
+  "hvc1.1.6.L153.B0",
+  ...AUDIO_CODECS,
+];
+
 type MSEPlayerProps = {
   camera: string;
   className?: string;
   playbackEnabled?: boolean;
   audioEnabled?: boolean;
+  audioOnly?: boolean;
   volume?: number;
   playInBackground?: boolean;
   pip?: boolean;
@@ -37,6 +48,7 @@ function MSEPlayer({
   className,
   playbackEnabled = true,
   audioEnabled = false,
+  audioOnly = false,
   volume,
   playInBackground = false,
   pip = false,
@@ -50,16 +62,7 @@ function MSEPlayer({
   const RECONNECT_TIMEOUT: number = 10000;
   const BUFFERING_COOLDOWN_TIMEOUT: number = 5000;
 
-  const CODECS: string[] = [
-    "avc1.640029", // H.264 high 4.1 (Chromecast 1st and 2nd Gen)
-    "avc1.64002A", // H.264 high 4.2 (Chromecast 3rd Gen)
-    "avc1.640033", // H.264 high 5.1 (Chromecast with Google TV)
-    "hvc1.1.6.L153.B0", // H.265 main 5.1 (Chromecast Ultra)
-    "mp4a.40.2", // AAC LC
-    "mp4a.40.5", // AAC HE
-    "flac", // FLAC (PCM compatible)
-    "opus", // OPUS Chrome, Firefox
-  ];
+  const supportedCodecs = audioOnly ? AUDIO_CODECS : AV_CODECS;
 
   const visibilityCheck: boolean = !pip;
   const [isPlaying, setIsPlaying] = useState(false);
@@ -110,7 +113,7 @@ function MSEPlayer({
     (error: LivePlayerError, description: string = "Unknown error") => {
       // eslint-disable-next-line no-console
       console.error(
-        `${camera} - MSE error '${error}': ${description} See the documentation: https://docs.frigate.video/configuration/live/#live-player-error-messages`,
+        `${camera} - MSE error '${error}': ${description} See the documentation: ${getDocUrl("configuration/live/#live-player-error-messages")}`,
       );
 
       if (mseCodecRef.current) {
@@ -119,7 +122,9 @@ function MSEPlayer({
           `${camera} - Browser negotiated codecs: ${mseCodecRef.current}`,
         );
         // eslint-disable-next-line no-console
-        console.error(`${camera} - Supported codecs: ${CODECS.join(", ")}`);
+        console.error(
+          `${camera} - Supported codecs: ${supportedCodecs.join(", ")}`,
+        );
       }
       onErrorRef.current?.(error);
     },
@@ -157,14 +162,18 @@ function MSEPlayer({
     [wsRef],
   );
 
-  const codecs = useCallback((isSupported: (type: string) => boolean) => {
-    return CODECS.filter((codec) =>
-      isSupported(`video/mp4; codecs="${codec}"`),
-    ).join();
-
-    // we know that these deps are correct
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const codecs = useCallback(
+    (isSupported: (type: string) => boolean) => {
+      return supportedCodecs
+        .filter((codec) =>
+          isSupported(
+            `${audioOnly ? "audio" : "video"}/mp4; codecs="${codec}"`,
+          ),
+        )
+        .join();
+    },
+    [audioOnly, supportedCodecs],
+  );
 
   const onConnect = useCallback(() => {
     if (!videoRef.current?.isConnected || !wsURL || wsRef.current) {
@@ -869,6 +878,7 @@ function MSEPlayer({
     <video
       ref={videoRef}
       className={className}
+      disablePictureInPicture={audioOnly}
       playsInline
       preload="auto"
       onLoadedData={() => {

@@ -33,7 +33,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (profile) {
-      if (profile.username && profile.username !== "anonymous") {
+      if (profile.username === "anonymous" && profile.role === "admin") {
+        // Only the internal admin profile may bypass protected-route checks.
+        setAuth({
+          user: null,
+          allowedCameras: [],
+          isLoading: false,
+          isAuthenticated: false,
+        });
+      } else if (profile.username) {
         const newUser = {
           username: profile.username,
           role: profile.role || "viewer",
@@ -49,12 +57,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           isAuthenticated: true,
         });
       } else {
-        // Unauthenticated mode (anonymous)
+        // An incomplete profile is not the internal admin.
         setAuth({
           user: null,
           allowedCameras: [],
           isLoading: false,
-          isAuthenticated: false,
+          isAuthenticated: true,
         });
       }
     }

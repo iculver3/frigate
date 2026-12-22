@@ -114,7 +114,7 @@ class MemryXDetector(DetectionApi):
             from memryx import AsyncAccl
         except ModuleNotFoundError:
             raise ImportError(
-                "MemryX SDK is not installed. Frigate installs it at startup when "
+                "MemryX SDK is not installed. CameraAI installs it at startup when "
                 "a MemryX detector is configured; check the startup log for errors."
             ) from None
 

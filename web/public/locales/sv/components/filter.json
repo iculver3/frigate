@@ -20,8 +20,8 @@
     "hasSnapshot": "Har ögonblicksbild",
     "hasVideoClip": "Har videoklipp",
     "submittedToFrigatePlus": {
-      "label": "Skickat till Frigate+",
-      "tips": "Du måste först filtrera på spårade objekt som har en ögonblicksbild. <br /><br />Spårade objekt utan ögonblicksbild kan inte skickas till Frigate+."
+      "label": "Skickat till Plus",
+      "tips": "Du måste först filtrera på spårade objekt som har en ögonblicksbild. <br /><br />Spårade objekt utan ögonblicksbild kan inte skickas till Plus."
     },
     "label": "Detaljer"
   },

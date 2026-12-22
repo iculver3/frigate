@@ -8,6 +8,8 @@ import { ReactNode } from "react";
 
 type TooltipButtonProps = {
   label: string;
+  disabled?: boolean;
+  "aria-pressed"?: boolean;
   onClick?: () => void;
   onMouseDown?: (e: React.MouseEvent) => void;
   onMouseUp?: (e: React.MouseEvent) => void;

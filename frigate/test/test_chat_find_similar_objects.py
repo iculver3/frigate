@@ -175,8 +175,10 @@ class TestExecuteFindSimilarObjects(unittest.TestCase):
         self.assertEqual(result["error"], "anchor_not_found")
 
     def test_empty_candidates_returns_empty_results(self):
+        """A disjoint request must not turn into an unrestricted search."""
         embeddings = MagicMock()
         req = self._make_request(embeddings=embeddings)
+        embeddings.search_thumbnail.return_value = [("cand_a", 0.1)]
         # Filter to a camera with no other events.
         result = _run(
             _execute_find_similar_objects(
@@ -188,6 +190,19 @@ class TestExecuteFindSimilarObjects(unittest.TestCase):
         self.assertEqual(result["results"], [])
         self.assertFalse(result["candidate_truncated"])
         self.assertEqual(result["anchor"]["id"], "anchor")
+
+    def test_anchor_must_be_in_camera_scope(self):
+        for cameras in ([], ["other"]):
+            embeddings = MagicMock()
+            result = _run(
+                _execute_find_similar_objects(
+                    self._make_request(embeddings=embeddings),
+                    {"event_id": "anchor"},
+                    cameras,
+                )
+            )
+            self.assertEqual(result["error"], "anchor_not_found")
+            embeddings.search_thumbnail.assert_not_called()
 
     def test_fused_calls_both_searches_and_ranks(self):
         embeddings = MagicMock()

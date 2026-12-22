@@ -1,8 +1,8 @@
 {
   "documentTitle": {
-    "default": "Live - Frigate"
+    "default": "Live - CameraAI"
   },
-  "documentTitle.withCamera": "{{camera}} - Frigate - Live",
+  "documentTitle.withCamera": "{{camera}} - CameraAI - Live",
   "lowBandwidthMode": "Mod Latime de Banda Limitata",
   "twoWayTalk": {
     "enable": "Activare dialog",
@@ -139,7 +139,7 @@
       "resetStream": "Resetează stream-ul",
       "force": {
         "label": "Forțează modul de lățime de bandă redusă",
-        "desc": "Redă întotdeauna stream-ul integrat Frigate de lățime de bandă redusă în locul stream-ului selectat. Funcționează pe orice conexiune, dar are calitate mai scăzută și este fără audio."
+        "desc": "Redă întotdeauna fluxul integrat CameraAI de lățime de bandă redusă în locul stream-ului selectat. Funcționează pe orice conexiune, dar are calitate mai scăzută și este fără audio."
       }
     },
     "playInBackground": {
@@ -152,7 +152,7 @@
     },
     "mode": "Tehnologie de streaming",
     "technology": {
-      "description": "Alege tehnologia de streaming preferată. Frigate poate totuși să revină la modul de lățime de bandă redusă în caz de erori de redare sau de rețea.",
+      "description": "Alege tehnologia de streaming preferată. CameraAI poate totuși să revină la modul de lățime de bandă redusă în caz de erori de redare sau de rețea.",
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
@@ -175,18 +175,15 @@
     "auto": {
       "label": "Auto",
       "selected": "Auto · {{stream}}",
-      "tips": "Comută stream-uri pentru a se adapta conexiunii tale",
+      "tips": "Comută fluxurile pentru a se adapta conexiunii tale",
       "floorLabel": "Lățime de bandă redusă",
       "retry": "Încearcă cea mai înaltă calitate",
       "reason": {
-        "bandwidth": "Se redă {{stream}} deoarece conexiunea nu a putut susține un stream de calitate superioară",
-        "codec": "Se redă {{stream}} deoarece acest browser nu poate reda un stream de calitate superioară",
+        "bandwidth": "Se redă {{stream}} deoarece conexiunea nu a putut susține un flux de calitate superioară",
+        "codec": "Se redă {{stream}} deoarece acest browser nu poate reda un flux de calitate superioară",
         "saveData": "Se redă {{stream}} deoarece funcția Economisire date este activată",
-        "floor": "Se redă fluxul cu lățime de bandă redusă deoarece niciun alt stream nu a făcut față"
+        "floor": "Se redă fluxul cu lățime de bandă redusă deoarece niciun alt flux nu a făcut față"
       }
-    },
-    "metadata": {
-      "loading": "Se preiau metadatele stream-ului…"
     }
   },
   "cameraSettings": {
@@ -228,7 +225,7 @@
   },
   "noCameras": {
     "title": "Nicio Cameră Configurată",
-    "description": "Începe prin a conecta o cameră la Frigate.",
+    "description": "Începe prin a conecta o cameră la CameraAI.",
     "buttonText": "Adaugă cameră",
     "restricted": {
       "title": "Nicio Cameră Disponibilă",
@@ -236,7 +233,7 @@
     },
     "default": {
       "title": "Nicio cameră configurată",
-      "description": "Începe prin a conecta o cameră la Frigate.",
+      "description": "Începe prin a conecta o cameră la CameraAI.",
       "buttonText": "Adaugă cameră"
     },
     "group": {

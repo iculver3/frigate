@@ -30,7 +30,7 @@ test.describe("Logs — service tabs @medium", () => {
       route.fulfill({ status: 200, body: "" }),
     );
     await frigateApp.goto("/logs");
-    await expect(frigateApp.page.getByLabel("Select frigate")).toBeVisible({
+    await expect(frigateApp.page.getByLabel("Select CameraAI")).toBeVisible({
       timeout: 5_000,
     });
     await expect(frigateApp.page.getByText(/Frigate started/)).toBeVisible({
@@ -56,7 +56,7 @@ test.describe("Logs — service tabs @medium", () => {
     );
 
     await frigateApp.goto("/logs");
-    await expect(frigateApp.page.getByLabel("Select frigate")).toBeVisible({
+    await expect(frigateApp.page.getByLabel("Select CameraAI")).toBeVisible({
       timeout: 5_000,
     });
     const go2rtcTab = frigateApp.page.getByLabel("Select go2rtc");
@@ -114,7 +114,9 @@ test.describe("Logs — actions @medium", () => {
     await frigateApp.goto("/logs");
     const downloadBtn = frigateApp.page.getByLabel("Download Logs");
     await expect(downloadBtn).toBeVisible({ timeout: 5_000 });
+    const downloaded = frigateApp.page.waitForEvent("download");
     await downloadBtn.click();
+    expect((await downloaded).suggestedFilename()).toBe("CameraAI-logs.txt");
     await expect.poll(() => downloadCalled, { timeout: 5_000 }).toBe(true);
   });
 });
@@ -215,7 +217,7 @@ test.describe("Logs — mobile @medium @mobile", () => {
       route.fulfill({ status: 200, body: "" }),
     );
     await frigateApp.goto("/logs");
-    await expect(frigateApp.page.getByLabel("Select frigate")).toBeVisible({
+    await expect(frigateApp.page.getByLabel("Select CameraAI")).toBeVisible({
       timeout: 5_000,
     });
   });

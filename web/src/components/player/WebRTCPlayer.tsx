@@ -1,3 +1,4 @@
+import { getDocUrl } from "@/hooks/use-doc-domain";
 import { baseUrl } from "@/api/baseUrl";
 import {
   LiveHealthSample,
@@ -16,6 +17,7 @@ type WebRtcPlayerProps = {
   camera: string;
   playbackEnabled?: boolean;
   audioEnabled?: boolean;
+  audioOnly?: boolean;
   volume?: number;
   microphoneEnabled?: boolean;
   iOSCompatFullScreen?: boolean; // ios doesn't support fullscreen divs so we must support the video element
@@ -34,6 +36,7 @@ export default function WebRtcPlayer({
   camera,
   playbackEnabled = true,
   audioEnabled = false,
+  audioOnly = false,
   volume,
   microphoneEnabled = false,
   iOSCompatFullScreen = false,
@@ -69,7 +72,7 @@ export default function WebRtcPlayer({
     (error: LivePlayerError, description: string = "Unknown error") => {
       // eslint-disable-next-line no-console
       console.error(
-        `${camera} - WebRTC error '${error}': ${description} See the documentation: https://docs.frigate.video/configuration/live/#live-player-error-messages`,
+        `${camera} - WebRTC error '${error}': ${description} See the documentation: ${getDocUrl("configuration/live/#live-player-error-messages")}`,
       );
       onError?.(error);
     },
@@ -217,7 +220,7 @@ export default function WebRtcPlayer({
     }
 
     // No mic here. It's a separate connection, so toggling talk never reloads.
-    const aPc = PeerConnection("video+audio");
+    const aPc = PeerConnection(audioOnly ? "audio" : "video+audio");
     connect(aPc);
 
     return () => {
@@ -230,7 +233,15 @@ export default function WebRtcPlayer({
         pcRef.current = undefined;
       }
     };
-  }, [camera, connect, PeerConnection, pcRef, videoRef, playbackEnabled]);
+  }, [
+    camera,
+    connect,
+    PeerConnection,
+    pcRef,
+    videoRef,
+    playbackEnabled,
+    audioOnly,
+  ]);
 
   // Backchannel connection, alive only while the mic is on.
   useEffect(() => {
@@ -278,7 +289,7 @@ export default function WebRtcPlayer({
         }
         // eslint-disable-next-line no-console
         console.error(
-          `${camera} - Two-way talk error: ${msg.value} See the documentation: https://docs.frigate.video/configuration/live/#two-way-talk`,
+          `${camera} - Two-way talk error: ${msg.value} See the documentation: ${getDocUrl("configuration/live/#two-way-talk")}`,
         );
         onMicrophoneError?.("refused");
       });
@@ -458,6 +469,7 @@ export default function WebRtcPlayer({
     <video
       ref={videoRef}
       className={className}
+      disablePictureInPicture={audioOnly}
       controls={iOSCompatControls}
       autoPlay
       playsInline

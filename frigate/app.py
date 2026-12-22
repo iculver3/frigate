@@ -4,6 +4,7 @@ import multiprocessing as mp
 import os
 import secrets
 import shutil
+import time
 from collections.abc import Callable
 from multiprocessing import Queue
 from multiprocessing.managers import DictProxy, SyncManager
@@ -15,6 +16,14 @@ import uvicorn
 from peewee import SqliteDatabase
 from peewee_migrate import Router
 
+from frigate.alert_rules.engine import AlertRules, CameraSample
+from frigate.alert_rules.store import (
+    Rule,
+    RuleStore,
+    supports_extended_inactivity,
+    supports_health_rule,
+)
+from frigate.alert_rules.visual_health import VisualSample, sample_visual_health
 from frigate.analytics.reporter import AnalyticsReporter
 from frigate.api.auth import hash_password
 from frigate.api.fastapi_app import create_fastapi_app
@@ -34,6 +43,7 @@ from frigate.config.config import FrigateConfig
 from frigate.config.holder import ConfigHolder
 from frigate.config.profile_manager import ProfileManager
 from frigate.const import (
+    ALERT_FRAME_MAX_AGE,
     CACHE_DIR,
     CLIPS_DIR,
     CONFIG_DIR,
@@ -56,6 +66,7 @@ from frigate.embeddings import EmbeddingProcess, EmbeddingsContext
 from frigate.events.audio import AudioProcessor
 from frigate.events.cleanup import EventCleanup
 from frigate.events.maintainer import EventProcessor
+from frigate.jobs.activity_runtime import create_clip_analyzer
 from frigate.jobs.export import reap_stale_exports
 from frigate.jobs.motion_search import stop_all_motion_search_jobs
 from frigate.log import _stop_logging
@@ -78,6 +89,7 @@ from frigate.notices.registry import NoticeRegistry
 from frigate.object_detection.base import ObjectDetectProcess
 from frigate.object_detection.util import create_detection_input_shm
 from frigate.output.output import OutputProcess
+from frigate.output.ws_auth import SharedCameraGroups
 from frigate.ptz.autotrack import PtzAutoTracker
 from frigate.ptz.onvif import OnvifController
 from frigate.record.cleanup import RecordingCleanup
@@ -123,6 +135,8 @@ class FrigateApp:
         self.processes: dict[str, int] = {}
         self.embeddings: EmbeddingsContext | None = None
         self.config_holder = ConfigHolder(config)
+        self.viewer_groups = SharedCameraGroups(config, manager)
+        self.config_holder.subscribe(self.viewer_groups.install)
 
     @property
     def config(self) -> FrigateConfig:
@@ -336,6 +350,51 @@ class FrigateApp:
     def init_onvif(self) -> None:
         self.onvif_controller = OnvifController(self.config, self.ptz_metrics)
 
+    def _alert_detector_ready(self, camera: str) -> bool:
+        """Check the detector serving this camera, not another model's worker."""
+        scene = self.config.model_for_camera(camera).scene
+        return any(
+            d.detection_queue is self.detection_queues.get(scene)
+            and d.detect_process is not None
+            and d.detect_process.is_alive()
+            and (
+                not (started := d.detection_start.value)
+                or time.monotonic() - started <= 10
+            )
+            for d in self.detectors.values()
+        )
+
+    def _alert_camera_sample(self, camera: str) -> CameraSample | None:
+        """Read activity and detector health without requiring inference on quiet frames."""
+        processor = getattr(self, "detected_frames_processor", None)
+        metrics = self.camera_metrics.get(camera)
+        config = self.config.cameras.get(camera)
+        if processor is None or metrics is None or config is None:
+            return None
+        state = processor.get_camera_state(camera)
+        frame_time, quiet_since = 0.0, None
+        if state is not None:
+            with state.current_frame_lock:
+                frame_time, quiet_since = state.current_frame_time, state.quiet_since
+        motion_available = (
+            config.motion.enabled
+            and 0 <= time.time() - frame_time < ALERT_FRAME_MAX_AGE
+        )
+        quiet_interval = None
+        if (
+            quiet_since is not None
+            and motion_available
+            and supports_extended_inactivity(config)
+            and self._alert_detector_ready(camera)
+        ):
+            quiet_interval = (quiet_since, frame_time)
+        return CameraSample(
+            online=metrics.camera_fps.value > 0,
+            motion_available=motion_available,
+            moving=bool(processor.last_motion_detected.get(camera)),
+            quiet_interval=quiet_interval,
+        )
+
     def init_dispatcher(self) -> None:
         comms: list[Communicator] = []
 
@@ -348,8 +407,60 @@ class FrigateApp:
             if c.enabled and c.notifications.enabled_in_config
         ]
 
-        if notification_cameras:
-            comms.append(WebPushClient(self.config, self.stop_event))
+        notifier = (
+            WebPushClient(self.config, self.stop_event)
+            if notification_cameras
+            else None
+        )
+        if notifier:
+            comms.append(notifier)
+
+        def permitted(camera: str) -> bool:
+            c = self.config.cameras.get(camera)
+            return bool(
+                c
+                and c.enabled
+                and c.notifications.enabled
+                and notifier
+                and not notifier.is_camera_suspended(camera)
+            )
+
+        def capture_fps(camera: str) -> float | None:
+            metrics = self.camera_metrics.get(camera)
+            if (
+                metrics is None
+                or not 0 <= time.time() - metrics.read_start.value < ALERT_FRAME_MAX_AGE
+            ):
+                return None
+            return metrics.camera_fps.value
+
+        def visual_sample(camera: str, stamp: float) -> VisualSample | None:
+            processor = getattr(self, "detected_frames_processor", None)
+            state = (
+                processor.get_camera_state(camera) if processor is not None else None
+            )
+            return sample_visual_health(state, stamp) if state is not None else None
+
+        def health_supported(camera: str, rule: Rule) -> bool:
+            config = self.config.cameras.get(camera)
+            return config is not None and supports_health_rule(config, rule)
+
+        comms.append(
+            AlertRules(
+                RuleStore(Path(CONFIG_DIR) / "alert-rules.sqlite"),
+                self.stop_event,
+                self._alert_camera_sample,
+                lambda: list(self.config.cameras),
+                permitted,
+                lambda rule, camera: (
+                    notifier.send_rule_alert(rule, camera) if notifier else {}
+                ),
+                self._alert_detector_ready,
+                capture_fps=capture_fps,
+                visual_sample=visual_sample,
+                health_supported=health_supported,
+            )
+        )
 
         comms.append(WebSocketClient(self.config))
         comms.append(self.inter_process_communicator)
@@ -453,7 +564,9 @@ class FrigateApp:
         self.detected_frames_processor.start()
 
     def start_video_output_processor(self) -> None:
-        output_processor = OutputProcess(self.config, self.stop_event)
+        output_processor = OutputProcess(
+            self.config, self.stop_event, self.viewer_groups
+        )
         self.output_processor = output_processor
         output_processor.start()
         logger.info(f"Output process started: {output_processor.pid}")
@@ -552,7 +665,7 @@ class FrigateApp:
             (
                 "output_processor",
                 "output",
-                lambda: OutputProcess(self.config, self.stop_event),
+                lambda: OutputProcess(self.config, self.stop_event, self.viewer_groups),
             ),
             (
                 "audio_process",
@@ -650,7 +763,7 @@ class FrigateApp:
                 ).execute()
 
     def start(self) -> None:
-        logger.info(f"Starting Frigate ({VERSION})")
+        logger.info(f"Starting CameraAI ({VERSION})")
 
         # Ensure global state.
         self.ensure_dirs()
@@ -731,6 +844,18 @@ class FrigateApp:
                     self.profile_manager,
                     config_holder=self.config_holder,
                     notice_registry=self.notice_registry,
+                    clip_analyzer=create_clip_analyzer(
+                        lambda: self.config,
+                        lambda: (
+                            self.stop_event.is_set()
+                            or any(
+                                d.detection_start.value for d in self.detectors.values()
+                            )
+                            or any(
+                                not q.empty() for q in self.detection_queues.values()
+                            )
+                        ),
+                    ),
                 ),
                 host="127.0.0.1",
                 port=5001,

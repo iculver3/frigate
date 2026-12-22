@@ -11,6 +11,7 @@ import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from multiprocessing.synchronize import Event as MpEvent
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -19,8 +20,10 @@ from py_vapid import Vapid01
 from pywebpush import WebPusher
 from titlecase import titlecase
 
+from frigate.alert_rules.store import Rule
 from frigate.comms.base_communicator import Communicator
 from frigate.comms.config_updater import ConfigSubscriber
+from frigate.comms.smtp import SmtpWorker, load_mail_settings
 from frigate.config import FrigateConfig
 from frigate.config.auth import AuthConfig
 from frigate.config.camera.notification import NOTIFICATION_TTL_SECONDS
@@ -30,6 +33,7 @@ from frigate.config.camera.updater import (
 )
 from frigate.const import BASE_DIR, CONFIG_DIR
 from frigate.models import User
+from frigate.util.camera_access import allowed_cameras
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +48,7 @@ class PushNotification:
     image: str = ""
     notification_type: str = "alert"
     ttl: int = 0
+    camera: str | None = None
 
 
 # Push endpoints are opaque URLs but stay well under this in practice
@@ -130,11 +135,25 @@ def _vapid_audience(endpoint: str) -> str:
     return f"{parsed.scheme}://{parsed.netloc}"
 
 
-def _build_web_pushers(user: str, subs: list[dict[str, Any]]) -> list[WebPusher]:
+def _registered_subscription(
+    user: str, token: Any, allow_legacy: bool
+) -> dict[str, Any] | None:
+    if not isinstance(token, dict):
+        return None
+    if "endpoint" in token:
+        return token if allow_legacy else None
+    sub = token.get("subscription")
+    return sub if token.get("owner") == user and isinstance(sub, dict) else None
+
+
+def _build_web_pushers(
+    user: str, subs: list[dict[str, Any]], *, allow_legacy: bool = True
+) -> list[WebPusher]:
     """Build pushers for a user's stored subscriptions, skipping unusable ones."""
     pushers: list[WebPusher] = []
 
-    for sub in subs:
+    for token in subs:
+        sub = _registered_subscription(user, token, allow_legacy)
         # Stored rows may predate registration validation, so only skip the
         # endpoints that would break building the VAPID audience
         endpoint = sub.get("endpoint") if isinstance(sub, dict) else None
@@ -180,8 +199,6 @@ class WebPushClient(Communicator):
         self.refresh: int = 0
         self.web_pushers: dict[str, list[WebPusher]] = {}
         self.expired_subs: dict[str, list[str]] = {}
-        self.expired_subs_lock = threading.Lock()
-        self.cleanup_lock = threading.Lock()
         self.suspended_cameras: dict[str, int] = {
             c.name: 0  # type: ignore[misc]
             for c in self.config.cameras.values()
@@ -195,10 +212,11 @@ class WebPushClient(Communicator):
             for c in self.config.cameras.values()
         }
         self.last_notification_time: float = float("-inf")
-        self.user_cameras: dict[str, set[str]] = {}
         self.notification_queue: queue.Queue[PushNotification] = queue.Queue()
         self.notification_thread: threading.Thread | None = None
         self.suspension_thread: threading.Thread | None = None
+        smtp = load_mail_settings(Path(CONFIG_DIR) / "smtp.env")
+        self.smtp = SmtpWorker(smtp, stop_event) if smtp else None
 
         if not self.config.notifications.email:
             logger.warning("Email must be provided for push notifications to be sent.")
@@ -221,13 +239,14 @@ class WebPushClient(Communicator):
             self.config.cameras,
             [CameraConfigUpdateEnum.add, CameraConfigUpdateEnum.notifications],
         )
-        self._refresh_user_cameras()
 
     def subscribe(self, receiver: Callable) -> None:
         """Wrapper for allowing dispatcher to subscribe."""
         pass
 
     def start(self) -> None:
+        if self.smtp is not None:
+            self.smtp.start()
         self.notification_thread = threading.Thread(
             target=self._process_notifications, daemon=True
         )
@@ -255,30 +274,23 @@ class WebPushClient(Communicator):
             # create new claim
             for endpoint in endpoints:
                 claim = {
-                    "sub": f"mailto:{self.config.notifications.email}",
+                    "sub": f"mailto:{(self.config.notifications.email or '').partition(',')[0]}",
                     "aud": endpoint,
                     "exp": self.refresh,
                 }
                 self.claim_headers[endpoint] = self.vapid.sign(claim)
 
     def cleanup_registrations(self) -> None:
-        # concurrent cleanups would each restore what the other removed
-        with self.cleanup_lock:
-            with self.expired_subs_lock:
-                expired_subs, self.expired_subs = self.expired_subs, {}
-
-            for user, expired in expired_subs.items():
+        # delete any expired subs
+        if len(self.expired_subs) > 0:
+            for user, expired in self.expired_subs.items():
                 user_subs = []
 
                 # get all subscriptions, removing ones that are expired
-                stored_user: User | None = User.get_or_none(User.username == user)
-
-                # the user was deleted after the endpoint expired
-                if stored_user is None:
-                    continue
-
+                stored_user: User = User.get_by_id(user)
                 for token in stored_user.notification_tokens:
-                    if isinstance(token, dict) and token.get("endpoint") in expired:
+                    sub = _registered_subscription(user, token, True)
+                    if sub and sub.get("endpoint") in expired:
                         continue
 
                     user_subs.append(token)
@@ -293,6 +305,8 @@ class WebPushClient(Communicator):
                 logger.info(
                     f"Cleaned up {len(expired)} notification subscriptions for {user}"
                 )
+
+        self.expired_subs = {}
 
     def suspend_notifications(self, camera: str, minutes: int) -> None:
         """Suspend notifications for a specific camera."""
@@ -345,10 +359,10 @@ class WebPushClient(Communicator):
                     break
                 if config_topic == "config/notifications" and config_payload:
                     self.config.notifications = config_payload
+                    self.refresh = 0
                 elif config_topic == "config/auth":
                     if isinstance(config_payload, AuthConfig):
                         self.config.auth = config_payload
-                    self._refresh_user_cameras()
 
             updates = self.config_subscriber.check_for_updates()
 
@@ -356,8 +370,6 @@ class WebPushClient(Communicator):
                 for camera in updates["add"]:
                     self.suspended_cameras[camera] = 0
                     self.last_camera_notification_time[camera] = float("-inf")
-
-                self._refresh_user_cameras()
 
         if topic == "reviews":
             decoded = json.loads(payload)
@@ -424,6 +436,7 @@ class WebPushClient(Communicator):
         image: str = "",
         notification_type: str = "alert",
         ttl: int = 0,
+        camera: str | None = None,
     ) -> None:
         notification = PushNotification(
             user=user,
@@ -434,6 +447,7 @@ class WebPushClient(Communicator):
             image=image,
             notification_type=notification_type,
             ttl=ttl,
+            camera=camera,
         )
         self.notification_queue.put(notification)
 
@@ -441,9 +455,39 @@ class WebPushClient(Communicator):
         while not self.stop_event.is_set():
             try:
                 notification = self.notification_queue.get(timeout=1.0)
+                owner = (
+                    User.select(User.notification_tokens)
+                    .where(User.username == notification.user)
+                    .first()
+                )
+                if owner is None:
+                    continue
+                # In proxy-only installations the old API put every subscriber
+                # on the admin row, regardless of the authenticated identity.
+                pushers = _build_web_pushers(
+                    notification.user,
+                    owner.notification_tokens,
+                    allow_legacy=self.config.auth.enabled
+                    or notification.user != "admin",
+                )
+                if any(
+                    _vapid_audience(p.subscription_info["endpoint"])
+                    not in self.claim_headers
+                    for p in pushers
+                ):
+                    self.refresh = 0
+                self.web_pushers[notification.user] = pushers
                 self.check_registrations()
 
-                for pusher in self.web_pushers[notification.user]:
+                for pusher in pushers:
+                    # A notification may wait in the queue through an assignment edit.
+                    if notification.notification_type != "test" and (
+                        not notification.camera
+                        or not self._user_has_camera_access(
+                            notification.user, notification.camera
+                        )
+                    ):
+                        break
                     endpoint = pusher.subscription_info["endpoint"]
 
                     headers = self.claim_headers[_vapid_audience(endpoint)].copy()
@@ -468,10 +512,9 @@ class WebPushClient(Communicator):
                     )
 
                     if resp.status_code in (404, 410):
-                        with self.expired_subs_lock:
-                            self.expired_subs.setdefault(notification.user, []).append(
-                                endpoint
-                            )
+                        self.expired_subs.setdefault(notification.user, []).append(
+                            endpoint
+                        )
                         logger.debug(
                             f"Notification endpoint expired for {notification.user}, received {resp.status_code}"
                         )
@@ -485,30 +528,12 @@ class WebPushClient(Communicator):
             except Exception as e:
                 logger.error(f"Error processing notification: {str(e)}")
 
-    def _refresh_user_cameras(self) -> None:
-        """Rebuild the user-to-cameras access cache from the database."""
-        all_camera_names = set(self.config.cameras.keys())
-        roles_dict = self.config.auth.roles
-        updated: dict[str, set[str]] = {}
-        for user in User.select(User.username, User.role).dicts().iterator():
-            allowed = User.get_allowed_cameras(
-                user["role"], roles_dict, all_camera_names
-            )
-            updated[user["username"]] = set(allowed)
-            logger.debug(
-                "User %s has access to cameras: %s",
-                user["username"],
-                ", ".join(allowed),
-            )
-        self.user_cameras = updated
-
     def _user_has_camera_access(self, username: str, camera: str) -> bool:
-        """Check if a user has access to a specific camera based on cached roles."""
-        allowed = self.user_cameras.get(username)
-        if allowed is None:
-            logger.debug(f"No camera access information found for user {username}")
-            return False
-        return camera in allowed
+        """Resolve the stored subscription owner's current camera access."""
+        user = User.select(User.role).where(User.username == username).first()
+        return user is not None and camera in allowed_cameras(
+            self.config, user.role, username
+        )
 
     def _within_cooldown(self, camera: str) -> bool:
         now = time.monotonic()
@@ -527,6 +552,40 @@ class WebPushClient(Communicator):
             return True
         return False
 
+    def send_rule_alert(self, rule: Rule, camera: str) -> dict[str, str]:
+        """Queue only the requested channels, with normal camera access checks."""
+        title = f"CameraAI [{rule.severity}]: {rule.name}"
+        body = f"{rule.rule_type.replace('_', ' ').capitalize()} on {camera}"
+        if rule.rule_type == "possible_fall":
+            body = f"Possible fall on {camera} (experimental classifier). Check the camera to confirm."
+        status = {}
+        recipient = self.config.notifications.email
+        if "email" in rule.notification_channels:
+            status["email"] = (
+                "queued"
+                if recipient and self.smtp and self.smtp.enqueue(recipient, title, body)
+                else "unavailable"
+            )
+        if "push" in rule.notification_channels:
+            status["push"] = "unavailable"
+            for user, subscriptions in list(self.web_pushers.items()):
+                if (
+                    recipient
+                    and subscriptions
+                    and self._user_has_camera_access(user, camera)
+                ):
+                    self.send_push_notification(
+                        user=user,
+                        payload={},
+                        title=title,
+                        message=body,
+                        direct_url=f"/#{camera}",
+                        camera=camera,
+                        ttl=30,
+                    )
+                    status["push"] = "queued"
+        return status
+
     def send_notification_test(self) -> None:
         if not self.config.notifications.email:
             return
@@ -535,12 +594,19 @@ class WebPushClient(Communicator):
 
         logger.debug("Sending test notification")
 
+        if self.smtp is not None:
+            self.smtp.enqueue(
+                self.config.notifications.email,
+                "CameraAI test notification",
+                "This is a test notification from CameraAI.",
+            )
+
         for user in self.web_pushers:
             self.send_push_notification(
                 user=user,
                 payload={},
                 title="Test Notification",
-                message="This is a test notification from Frigate.",
+                message="This is a test notification from CameraAI.",
                 direct_url="/",
                 notification_type="test",
             )
@@ -590,7 +656,6 @@ class WebPushClient(Communicator):
                 sorted_objects.add(obj)
 
         sorted_objects.update(payload["after"]["data"]["sub_labels"])
-        sorted_objects.update(payload["after"]["data"]["audio"])
 
         image = f"{payload['after']['thumb_path'].replace(BASE_DIR, '')}"
         ended = state == "end" or state == "genai"
@@ -627,14 +692,7 @@ class WebPushClient(Communicator):
                 else:
                     formatted_zone_names.append(titlecase(zone_name.replace("_", " ")))
 
-            object_names = titlecase(
-                ", ".join(sorted(sorted_objects)).replace("_", " ")
-            )
-            title = f"{object_names}{' was' if state == 'end' else ''} detected"
-
-            if formatted_zone_names:
-                title += f" in {', '.join(formatted_zone_names)}"
-
+            title = f"{titlecase(', '.join(sorted_objects).replace('_', ' '))}{' was' if state == 'end' else ''} detected in {', '.join(formatted_zone_names)}"
             message = f"Detected on {camera_name}"
 
         if ended:
@@ -648,6 +706,12 @@ class WebPushClient(Communicator):
 
         logger.debug(f"Sending push notification for {camera}, review ID {reviewId}")
 
+        if self.smtp is not None and (
+            state == "new"
+            or (state == "update" and payload["before"]["severity"] != "alert")
+        ):
+            self.smtp.enqueue(self.config.notifications.email, title, message)
+
         for user in self.web_pushers:
             if not self._user_has_camera_access(user, camera):
                 logger.debug(
@@ -660,6 +724,7 @@ class WebPushClient(Communicator):
             self.send_push_notification(
                 user=user,
                 payload=payload,
+                camera=camera,
                 title=title,
                 message=message,
                 direct_url=direct_url,
@@ -694,7 +759,7 @@ class WebPushClient(Communicator):
 
         title = f"{name.replace('_', ' ')} triggered on {camera_name}"
         message = f"{titlecase(trigger_type)} trigger fired for {camera_name} with score {score:.2f}"
-        image = f"api/events/{event_id}/thumbnail.webp"
+        image = f"clips/triggers/{camera}/{event_id}.webp"
 
         direct_url = f"/explore?event_id={event_id}"
         ttl = 0
@@ -715,6 +780,7 @@ class WebPushClient(Communicator):
             self.send_push_notification(
                 user=user,
                 payload=payload,
+                camera=camera,
                 title=title,
                 message=message,
                 direct_url=direct_url,
@@ -750,6 +816,7 @@ class WebPushClient(Communicator):
             self.send_push_notification(
                 user=user,
                 payload=payload,
+                camera=camera,
                 title=title,
                 message=message,
             )
@@ -758,5 +825,7 @@ class WebPushClient(Communicator):
 
     def stop(self) -> None:
         logger.info("Closing notification queue")
+        if self.smtp is not None:
+            self.smtp.join(timeout=2)
         if self.notification_thread is not None:
             self.notification_thread.join()

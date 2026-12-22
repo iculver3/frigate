@@ -3,7 +3,7 @@
   "noPreviewFound": "找不到預覽",
   "submitFrigatePlus": {
     "submit": "提交",
-    "title": "提交此畫面至 Frigate+？"
+    "title": "提交此畫面至 Plus？"
   },
   "streamOffline": {
     "desc": "{{cameraName}} 的 <code>detect</code> 串流未接收到任何畫面，請檢查錯誤日誌",
@@ -31,10 +31,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "成功提交畫面至 Frigate+"
+      "submittedFrigatePlus": "成功提交畫面至 Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "提交畫面至 Frigate+ 失敗"
+      "submitFrigatePlusFailed": "提交畫面至 Plus 失敗"
     }
   },
   "noPreviewFoundFor": "找不到 {{cameraName}} 的預覽",

@@ -1636,7 +1636,7 @@ class TestConfig(unittest.TestCase):
             },
         }
 
-        with self.assertRaisesRegex(ValidationError, "Unable to connect to Frigate+"):
+        with self.assertRaisesRegex(ValidationError, "Unable to connect to Plus"):
             FrigateConfig(**config)
 
     def _plus_model_config(self, model_id: str) -> dict:

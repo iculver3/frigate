@@ -38,9 +38,15 @@ from frigate.const import (
     UPDATE_REVIEW_DESCRIPTION,
     UPSERT_REVIEW_SEGMENT,
 )
-from frigate.models import User
-from frigate.output.ws_auth import ws_has_camera_access
-from frigate.util.builtin import scope_stats_for_non_admin
+from frigate.output.ws_auth import (
+    ws_allowed_cameras,
+    ws_has_camera_access,
+    ws_is_unrestricted,
+    ws_needs_delivery_check,
+    ws_role_is_current,
+    ws_valid_roles,
+)
+from frigate.util.camera_access import allowed_cameras
 from frigate.util.origin import origin_allowed
 
 logger = logging.getLogger(__name__)
@@ -92,8 +98,8 @@ def _check_ws_authorization(
     topic: str,
     role_header: str | None,
     separator: str,
-    roles_config: dict[str, list[str]] | None = None,
-    camera_names: set[str] | None = None,
+    config: FrigateConfig | None = None,
+    username: str | None = None,
 ) -> bool:
     """Check if a WebSocket message is authorized.
 
@@ -101,10 +107,8 @@ def _check_ws_authorization(
         topic: The message topic.
         role_header: The HTTP_REMOTE_ROLE header value, or None.
         separator: The role separator character from proxy config.
-        roles_config: The auth.roles mapping (role -> allowed cameras), used to
-            authorize camera-scoped commands for non-admin users.
-        camera_names: All configured camera names, used to resolve a role's
-            allowed cameras.
+        config: Current configuration for camera-scoped commands.
+        username: Username supplied by the authentication subrequest.
 
     Returns:
         True if authorized, False if blocked.
@@ -127,18 +131,12 @@ def _check_ws_authorization(
     # Camera-scoped command like "<camera>/ptz": allow when the user's role(s)
     # grant access to that camera.
     parts = topic.split("/")
-    if (
-        roles_config is not None
-        and len(parts) == 2
-        and parts[1] in _WS_CAMERA_COMMAND_TOPICS
-    ):
-        allowed: set[str] = set()
-        # No role header maps to the default viewer role (e.g. proxy-only setups)
-        for role in roles or ["viewer"]:
-            allowed.update(
-                User.get_allowed_cameras(role, roles_config, camera_names or set())
-            )
-        return parts[0] in allowed
+    if config is not None and len(parts) == 2 and parts[1] in _WS_CAMERA_COMMAND_TOPICS:
+        return any(
+            parts[0] in allowed_cameras(config, role, username)
+            for role in roles
+            if role in config.auth.roles
+        )
 
     return False
 
@@ -171,10 +169,7 @@ _WS_UNRESTRICTED_ONLY_TOPICS = frozenset(
     }
 )
 
-# Topics only an admin connection may receive. unrestricted_only is not
-# enough: the built-in viewer role has an empty camera allow-list, which the
-# camera policy treats as full access, while the REST side of these topics
-# is admin-only.
+# Full camera access is insufficient for endpoints that also require admin.
 _WS_ADMIN_ONLY_TOPICS = frozenset(
     {
         "notices",
@@ -211,7 +206,7 @@ _WS_RESHAPE_JOB_STATE_TOPICS = frozenset(
 
 # Topics whose payload mixes global aggregates with a ``cameras`` sub-dict
 # keyed by camera name. Aggregates and detector data stay; per-camera entries
-# are filtered and process cmdlines are stripped for non-admins.
+# are filtered.
 _WS_RESHAPE_STATS_TOPICS = frozenset(
     {
         "stats",
@@ -345,42 +340,6 @@ def _ws_role_header(ws: Any) -> str | None:
     return value if isinstance(value, str) else None
 
 
-def _ws_valid_roles(ws: Any, config: FrigateConfig) -> list[str]:
-    """Return the list of recognized roles for this connection."""
-    header = _ws_role_header(ws)
-    if not header:
-        return []
-    roles = [r.strip() for r in header.split(config.proxy.separator) if r.strip()]
-    return [r for r in roles if r in config.auth.roles]
-
-
-def _ws_is_unrestricted(ws: Any, config: FrigateConfig) -> bool:
-    """True when the connection has unrestricted camera access.
-
-    Mirrors the policy in ``frigate.output.ws_auth``: admin or any role with
-    an empty allow-list grants full access.
-    """
-    roles = _ws_valid_roles(ws, config)
-    if not roles:
-        return False
-    roles_dict = config.auth.roles
-    return any(r == "admin" or not roles_dict.get(r) for r in roles)
-
-
-def _ws_allowed_cameras(ws: Any, config: FrigateConfig) -> set[str]:
-    """Return the union of cameras this connection may access across its roles."""
-    roles = _ws_valid_roles(ws, config)
-    if not roles:
-        return set()
-    all_cameras = set(config.cameras.keys())
-    allowed: set[str] = set()
-    for role in roles:
-        if role == "admin" or not config.auth.roles.get(role):
-            return all_cameras
-        allowed.update(User.get_allowed_cameras(role, config.auth.roles, all_cameras))
-    return allowed
-
-
 def _wrap_envelope(topic: str, inner_payload: Any) -> str:
     """Re-serialize a (topic, payload) message after payload reshaping.
 
@@ -402,6 +361,9 @@ def _materialize_for_ws(
     kind, extra = scope
     has_role = _ws_role_header(ws) is not None
 
+    if not ws_role_is_current(ws):
+        return None
+
     if kind == "drop":
         return None
 
@@ -415,10 +377,10 @@ def _materialize_for_ws(
         return None
 
     if kind == "unrestricted_only":
-        return full_message if _ws_is_unrestricted(ws, config) else None
+        return full_message if ws_is_unrestricted(ws, config) else None
 
     if kind == "admin_only":
-        return full_message if "admin" in _ws_valid_roles(ws, config) else None
+        return full_message if "admin" in ws_valid_roles(ws, config) else None
 
     if kind == "camera":
         return full_message if ws_has_camera_access(ws, extra, config) else None
@@ -430,22 +392,22 @@ def _materialize_for_ws(
         return full_message if ws_has_camera_access(ws, camera, config) else None
 
     if kind == "reshape_by_camera_key":
-        if _ws_is_unrestricted(ws, config):
+        if ws_is_unrestricted(ws, config):
             return full_message
         if not isinstance(parsed_payload, dict):
             return None
-        allowed = _ws_allowed_cameras(ws, config)
+        allowed = ws_allowed_cameras(ws, config)
         filtered = {cam: data for cam, data in parsed_payload.items() if cam in allowed}
         if not filtered:
             return None
         return _wrap_envelope(topic, filtered)
 
     if kind == "reshape_job_state":
-        if _ws_is_unrestricted(ws, config):
+        if ws_is_unrestricted(ws, config):
             return full_message
         if not isinstance(parsed_payload, dict):
             return None
-        allowed = _ws_allowed_cameras(ws, config)
+        allowed = ws_allowed_cameras(ws, config)
         filtered_jobs: dict[str, Any] = {}
         for job_type, job_payload in parsed_payload.items():
             scoped = _scope_job_entry_to_allowed(job_payload, allowed)
@@ -456,14 +418,23 @@ def _materialize_for_ws(
         return _wrap_envelope(topic, filtered_jobs)
 
     if kind == "reshape_stats":
-        if "admin" in _ws_valid_roles(ws, config):
+        if ws_is_unrestricted(ws, config):
             return full_message
         if not isinstance(parsed_payload, dict):
             return None
-        return _wrap_envelope(
-            topic,
-            scope_stats_for_non_admin(parsed_payload, _ws_allowed_cameras(ws, config)),
-        )
+        allowed = ws_allowed_cameras(ws, config)
+        cameras_block = parsed_payload.get("cameras")
+        if isinstance(cameras_block, dict):
+            filtered_cameras = {
+                name: data for name, data in cameras_block.items() if name in allowed
+            }
+            # Process stats include ffmpeg command lines for other cameras.
+            if ws_valid_roles(ws, config) == ["viewer"]:
+                return _wrap_envelope(topic, {"cameras": filtered_cameras})
+            reshaped = dict(parsed_payload)
+            reshaped["cameras"] = filtered_cameras
+            return _wrap_envelope(topic, reshaped)
+        return None if ws_valid_roles(ws, config) == ["viewer"] else full_message
 
     return None
 
@@ -533,7 +504,12 @@ class WebSocket(WebSocket_):  # type: ignore[misc]
             if item is None or self.terminated or self.sock is None:
                 return
             try:
-                super().send(*item)
+                payload, binary = item
+                if callable(payload):
+                    payload = payload()
+                    if payload is None:
+                        continue
+                super().send(payload, binary)
             except Exception:
                 self._abort()
                 return
@@ -589,9 +565,7 @@ class WebSocketClient(Communicator):
 
         class _WebSocketHandler(WebSocket):
             receiver = self._dispatcher
-            role_separator = self.config.proxy.separator or ","
-            roles_config = self.config.auth.roles
-            camera_names = set(self.config.cameras.keys())
+            client = self
 
             def received_message(self, message: WebSocket.received_message) -> None:  # type: ignore[name-defined]
                 try:
@@ -608,6 +582,10 @@ class WebSocketClient(Communicator):
 
                 topic = json_message["topic"]
 
+                if not ws_role_is_current(self):
+                    self._abort()
+                    return
+
                 # Authorization check (skip when environ is None — direct internal connection)
                 role_header = (
                     self.environ.get("HTTP_REMOTE_ROLE") if self.environ else None
@@ -615,9 +593,9 @@ class WebSocketClient(Communicator):
                 if self.environ is not None and not _check_ws_authorization(
                     topic,
                     role_header,
-                    self.role_separator,
-                    self.roles_config,
-                    self.camera_names,
+                    self.client.config.proxy.separator,
+                    self.client.config,
+                    self.environ.get("HTTP_REMOTE_USER"),
                 ):
                     logger.warning(
                         "Blocked unauthorized WebSocket message: topic=%s, role=%s",
@@ -690,6 +668,14 @@ class WebSocketClient(Communicator):
 
         for ws in websockets:
             if getattr(ws, "terminated", False):
+                continue
+            # Materialize at delivery if the account role or assignment can change.
+            if ws_needs_delivery_check(ws, self.config):
+                ws.send(
+                    lambda ws=ws: _materialize_for_ws(
+                        ws, topic, ws_message, scope, parsed_payload, self.config
+                    )
+                )
                 continue
             message = _materialize_for_ws(
                 ws, topic, ws_message, scope, parsed_payload, self.config

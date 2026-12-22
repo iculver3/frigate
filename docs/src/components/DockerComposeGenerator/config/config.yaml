@@ -267,7 +267,7 @@ ports:
     protocol: "tcp"
     description: "Authenticated UI and API access (default HTTPS)"
     defaultEnabled: true
-    warningContent: "This is the access port for Frigate. Closing it means you will no longer be able to access the instance."
+    warningContent: "This is the access port for CameraAI+. Closing it means you will no longer be able to access the instance."
     warningWhen: "unchecked"
 
   - id: "8554"

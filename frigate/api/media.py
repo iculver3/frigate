@@ -36,7 +36,7 @@ from frigate.api.defs.query.media_query_parameters import (
     MediaMjpegFeedQueryParams,
 )
 from frigate.api.defs.tags import Tags
-from frigate.api.plus_util import plus_rate_limited_response
+from frigate.api.media_auth import check_camera_access
 from frigate.camera.state import CameraState
 from frigate.config import FrigateConfig
 from frigate.config.camera.snapshots import SnapshotsConfig
@@ -52,7 +52,6 @@ from frigate.output.preview import (
     get_most_recent_preview_frame,
     is_camera_preview_frame,
 )
-from frigate.plus import PlusRateLimitError
 from frigate.track.object_processing import TrackedObjectProcessor
 from frigate.util.ffmpeg import terminate_ffmpeg_stream
 from frigate.util.file import (
@@ -114,19 +113,7 @@ def _resolve_cache_age(max_cache_age: int) -> int:
     return max_cache_age.default
 
 
-@router.get(
-    "/{camera_name}",
-    dependencies=[Depends(require_camera_access)],
-    description=(
-        "An MJPEG stream of the camera's latest processed frame, intended for debugging only. "
-        "Every frame of every open stream is color converted, annotated, resized, and JPEG "
-        "encoded in Frigate's main process, which adds load to the system and can slow down "
-        "Frigate's processing. It is strictly not recommended to view this stream "
-        "continuously, such as on a dashboard. For live viewing, use a go2rtc restream "
-        "instead. The frame rate and resolution can be raised with the fps and height "
-        "parameters, for example ?fps=10&height=1080, at the cost of additional load."
-    ),
-)
+@router.get("/{camera_name}", dependencies=[Depends(require_camera_access)])
 async def mjpeg_feed(
     request: Request,
     camera_name: str,
@@ -149,8 +136,10 @@ async def mjpeg_feed(
                 params.fps,
                 params.height,
                 draw_options,
+                request,
             ),
             media_type="multipart/x-mixed-replace;boundary=frame",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
         )
     else:
         return JSONResponse(
@@ -159,25 +148,59 @@ async def mjpeg_feed(
         )
 
 
+@router.get(
+    "/{camera_name}/body-mask.mjpeg",
+    dependencies=[Depends(require_camera_access)],
+    response_class=StreamingResponse,
+)
+async def body_mask_feed(request: Request, camera_name: str):
+    """Stream detect frames with detected people's bodies covered, without altering recordings."""
+    camera = request.app.frigate_config.cameras.get(camera_name)
+    if camera is None or camera_name == "birdseye":
+        return JSONResponse(
+            content={"success": False, "message": "Camera not found"}, status_code=404
+        )
+    return StreamingResponse(
+        imagestream(
+            request.app.detected_frames_processor,
+            camera_name,
+            min(5, max(1, camera.detect.fps)),
+            min(720, camera.detect.height or 360),
+            {"person_bodies": True},
+            request,
+        ),
+        media_type="multipart/x-mixed-replace;boundary=frame",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
+
+
 def imagestream(
     detected_frames_processor: TrackedObjectProcessor,
     camera_name: str,
     fps: int,
     height: int,
     draw_options: dict[str, Any],
+    request: Request,
 ):
+    role = request.headers.get("remote-role")
+    username = request.headers.get("remote-user")
     while True:
         # max out at specified FPS
         time.sleep(1 / fps)
+        if request.headers.get("remote-auth-native") == "1":
+            session = request.app.user_sessions.get(username)
+            if session is None or session[0] != role:
+                return
+        if role == "viewer" and not check_camera_access(
+            role, camera_name, request.app.frigate_config, username
+        ):
+            return
         frame = detected_frames_processor.get_current_frame(camera_name, draw_options)
         if frame is None:
-            frame = np.zeros((360, 640, 3), np.uint8)
+            frame = np.zeros((height, int(height * 16 / 9), 3), np.uint8)
 
-        frame_height = min(height, frame.shape[0])
-        width = int(frame_height * frame.shape[1] / frame.shape[0])
-        frame = cv2.resize(
-            frame, dsize=(width, frame_height), interpolation=cv2.INTER_LINEAR
-        )
+        width = int(height * frame.shape[1] / frame.shape[0])
+        frame = cv2.resize(frame, dsize=(width, height), interpolation=cv2.INTER_LINEAR)
 
         ret, jpg = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 70])
         yield (
@@ -286,7 +309,7 @@ async def latest_frame(
                 status_code=500,
             )
 
-        height = min(params.height or frame.shape[0], frame.shape[0])
+        height = int(params.height or str(frame.shape[0]))
         width = int(height * frame.shape[1] / frame.shape[0])
 
         if height < 1 or width < 1:
@@ -328,7 +351,7 @@ async def latest_frame(
 
         frame = cv2.cvtColor(frame, cv2.COLOR_YUV2BGR_I420)
 
-        height = min(params.height or frame.shape[0], frame.shape[0])
+        height = int(params.height or str(frame.shape[0]))
         width = int(height * frame.shape[1] / frame.shape[0])
 
         frame = cv2.resize(frame, dsize=(width, height), interpolation=cv2.INTER_AREA)
@@ -436,7 +459,7 @@ async def get_snapshot_from_recording(
 
 
 @router.post(
-    "/{camera_name}/plus/{frame_time}", dependencies=[Depends(require_role(["admin"]))]
+    "/{camera_name}/plus/{frame_time}", dependencies=[Depends(require_camera_access)]
 )
 async def submit_recording_snapshot_to_plus(
     request: Request, camera_name: str, frame_time: str
@@ -481,12 +504,9 @@ async def submit_recording_snapshot_to_plus(
             )
 
         nd = cv2.imdecode(np.frombuffer(image_data, dtype=np.int8), cv2.IMREAD_COLOR)
-        try:
-            await asyncio.to_thread(
-                request.app.frigate_config.plus_api.upload_image, nd, camera_name
-            )
-        except PlusRateLimitError as err:
-            return plus_rate_limited_response(err)
+        await asyncio.to_thread(
+            request.app.frigate_config.plus_api.upload_image, nd, camera_name
+        )
 
         return JSONResponse(
             content={
@@ -1348,7 +1368,10 @@ async def event_snapshot_clean(request: Request, event_id: str, download: bool =
                     request.app.detected_frames_processor.get_camera_states()
                 )
                 for camera_state in camera_states:
-                    if event_id in camera_state.tracked_objects:
+                    if (
+                        camera_state.name == event.camera
+                        and event_id in camera_state.tracked_objects
+                    ):
                         tracked_obj = camera_state.tracked_objects.get(event_id)
                         if tracked_obj is not None:
                             webp_bytes = tracked_obj.get_clean_webp()

@@ -84,7 +84,7 @@ test.describe("Error boundaries - page failure @high", () => {
 
     await expect
       .poll(() => readClipboard(frigateApp.page), { timeout: 5_000 })
-      .toContain("Frigate UI crash report");
+      .toContain("CameraAI UI crash report");
 
     const report = await readClipboard(frigateApp.page);
     expect(report).toContain("Version: 0.15.0-test");
@@ -200,11 +200,11 @@ test.describe("Error boundaries - stale assets @high", () => {
 
   test("a missing page chunk asks for a reload", async ({ frigateApp }) => {
     await frigateApp.page.route(
-      /\/assets\/Exports-[^/]+\.js(\?.*)?$/,
+      /\/assets\/Explore-[^/]+\.js(\?.*)?$/,
       (route) => route.abort("failed"),
     );
     await frigateApp.goto("/");
-    await frigateApp.page.locator('a[href="/export"]').first().click();
+    await frigateApp.page.locator('a[href="/explore"]').first().click();
 
     const panel = frigateApp.page.getByTestId("error-panel");
     await expect(panel).toBeVisible({ timeout: 10_000 });

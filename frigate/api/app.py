@@ -27,6 +27,7 @@ from frigate.api.auth import (
     allow_any_authenticated,
     allow_public,
     get_allowed_cameras_for_filter,
+    get_current_user,
     require_role,
 )
 from frigate.api.config_util import (
@@ -40,13 +41,13 @@ from frigate.api.defs.request.app_body import (
     MediaSyncBody,
 )
 from frigate.api.defs.tags import Tags
-from frigate.api.plus_util import plus_rate_limited_response
+from frigate.api.object_names import observed_object_names
 from frigate.config import FrigateConfig, GenAIConfig, GenAIProviderEnum
 from frigate.config.camera.updater import (
     CameraConfigUpdateEnum,
     CameraConfigUpdateTopic,
 )
-from frigate.const import REDACTED_CREDENTIAL_SENTINEL, REPLAY_CAMERA_PREFIX
+from frigate.const import REDACTED_CREDENTIAL_SENTINEL
 from frigate.ffmpeg_presets import FFMPEG_HWACCEL_VAAPI, _gpu_selector
 from frigate.genai import PROVIDERS, load_providers
 from frigate.jobs.media_sync import (
@@ -55,7 +56,7 @@ from frigate.jobs.media_sync import (
     start_media_sync_job,
 )
 from frigate.models import Event, Timeline
-from frigate.plus import PlusKeyStatus, PlusRateLimitError, load_plus_model_info
+from frigate.plus import PlusKeyStatus, load_plus_model_info
 from frigate.stats.prometheus import get_metrics, update_metrics
 from frigate.types import JobStatusTypesEnum
 from frigate.util.builtin import (
@@ -65,16 +66,16 @@ from frigate.util.builtin import (
     is_masked_camera_path,
     load_labels,
     process_config_query_string,
-    scope_stats_for_non_admin,
     split_config_key_path,
     update_yaml_file_bulk,
 )
+from frigate.util.camera_access import allowed_cameras, allowed_groups
 from frigate.util.config import (
     apply_section_update,
     find_config_file,
     redact_credential,
 )
-from frigate.util.env import candidate_env_vars, substitute_frigate_vars
+from frigate.util.env import substitute_frigate_vars
 from frigate.util.live_streams import (
     generated_transcode_streams,
     sync_transcode_streams,
@@ -111,7 +112,7 @@ _PROBE_OUTER_TIMEOUT_SECONDS = 15
     "/", response_class=PlainTextResponse, dependencies=[Depends(allow_public())]
 )
 def is_healthy():
-    return "Frigate is running. Alive and healthy!"
+    return "CameraAI is running. Alive and healthy!"
 
 
 @router.get("/config/schema.json", dependencies=[Depends(allow_public())])
@@ -130,15 +131,65 @@ def version():
 def stats(
     request: Request,
     allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+    current_user: dict = Depends(get_current_user),
 ):
+    if isinstance(current_user, JSONResponse):
+        return current_user
     stats_data = request.app.stats_emitter.get_latest_stats()
 
-    if request.headers.get("remote-role") == "admin":
+    # Admins see the full snapshot
+    if current_user["role"] == "admin":
         return JSONResponse(content=stats_data)
 
-    return JSONResponse(
-        content=scope_stats_for_non_admin(stats_data, set(allowed_cameras))
-    )
+    allowed_set = set(allowed_cameras)
+
+    # Shallow-copy so we don't mutate the cached stats history entry.
+    filtered = {**stats_data}
+
+    cameras = stats_data.get("cameras")
+    if cameras is not None:
+        filtered["cameras"] = {
+            name: data for name, data in cameras.items() if name in allowed_set
+        }
+
+    bandwidth = stats_data.get("bandwidth_usages")
+    if bandwidth is not None:
+        filtered["bandwidth_usages"] = {
+            name: data for name, data in bandwidth.items() if name in allowed_set
+        }
+
+    # cmdline can leak camera URLs/paths; strip but keep cpu/mem so
+    # client-side problem heuristics still work.
+    cpu_usages = stats_data.get("cpu_usages")
+    if cpu_usages is not None:
+        filtered["cpu_usages"] = {
+            pid: {k: v for k, v in usage.items() if k != "cmdline"}
+            for pid, usage in cpu_usages.items()
+        }
+
+    if current_user["role"] == "viewer":
+        # Global process and enrichment statistics can reveal activity on
+        # cameras outside the viewer's groups. Return scoped metrics only.
+        camera_stats = filtered.get("cameras", {})
+        filtered = {
+            "cameras": camera_stats,
+            "service": {
+                key: value
+                for key, value in stats_data.get("service", {}).items()
+                if key in {"uptime", "version", "last_updated"}
+            },
+            "bandwidth_usages": filtered.get("bandwidth_usages", {}),
+            **{
+                field: round(sum(cam.get(field, 0) for cam in camera_stats.values()), 2)
+                for field in (
+                    "camera_fps",
+                    "process_fps",
+                    "skipped_fps",
+                    "detection_fps",
+                )
+            },
+        }
+    return JSONResponse(content=filtered)
 
 
 @router.get("/stats/history", dependencies=[Depends(require_role(["admin"]))])
@@ -149,9 +200,15 @@ def stats_history(request: Request, keys: str = None):
     return JSONResponse(content=request.app.stats_emitter.get_stats_history(keys))
 
 
-@router.get("/metrics", dependencies=[Depends(require_role(["admin"]))])
-def metrics(request: Request):
+@router.get("/metrics", dependencies=[Depends(allow_any_authenticated())])
+def metrics(request: Request, current_user: dict = Depends(get_current_user)):
     """Expose Prometheus metrics endpoint and update metrics with latest stats"""
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    if current_user["role"] == "viewer":
+        return JSONResponse(
+            content={"message": "Global metrics are not available"}, status_code=403
+        )
     # Retrieve the latest statistics and update the Prometheus metrics
     stats = request.app.stats_emitter.get_latest_stats()
     # query DB for count of events by camera, label
@@ -289,20 +346,25 @@ async def genai_probe(request: Request, body: GenAIProbeBody):
 
 
 @router.get("/config", dependencies=[Depends(allow_any_authenticated())])
-def config(request: Request):
+def config(request: Request, current_user: dict = Depends(get_current_user)):
+    if isinstance(current_user, JSONResponse):
+        return current_user
     config_obj: FrigateConfig = request.app.frigate_config
     config: dict[str, dict[str, Any]] = config_obj.model_dump(
         mode="json", warnings="none", exclude_none=True
     )
 
-    is_admin = request.headers.get("remote-role") == "admin"
+    is_admin = current_user["role"] == "admin"
+    is_viewer = current_user["role"] == "viewer"
+    if is_viewer:
+        visible = set(allowed_cameras(config_obj, "viewer", current_user["username"]))
+        groups = set(allowed_groups(config_obj, "viewer", current_user["username"]))
+        _scope_viewer_config(config, visible, groups)
 
-    # hide environment_vars, the notification email and ffmpeg args (which
-    # can carry auth headers) from non-admin users
+    # hide environment_vars and the notification email from non-admin users
     if not is_admin:
         config.pop("environment_vars", None)
         redact_credential(config["notifications"], "email")
-        _drop_ffmpeg_args(config.get("ffmpeg", {}))
 
     # redact mqtt credentials
     redact_credential(config["mqtt"], "password")
@@ -310,17 +372,13 @@ def config(request: Request):
     # redact proxy secret
     redact_credential(config["proxy"], "auth_secret")
 
-    # redact genai api keys; base_url and provider_options can carry proxy auth
+    # redact genai api keys
     for _genai_name, genai_cfg in config.get("genai", {}).items():
         if isinstance(genai_cfg, dict):
             redact_credential(genai_cfg, "api_key")
 
-            if not is_admin:
-                genai_cfg.pop("base_url", None)
-                genai_cfg.pop("provider_options", None)
-
-    for camera_name, camera in request.app.frigate_config.cameras.items():
-        camera_dict = config["cameras"][camera_name]
+    for camera_name, camera_dict in config["cameras"].items():
+        camera = config_obj.cameras[camera_name]
 
         # redact onvif credentials
         onvif_dict = camera_dict.get("onvif", {})
@@ -336,19 +394,6 @@ def config(request: Request):
         for cmd in camera_dict["ffmpeg_cmds"]:
             cmd["cmd"] = clean_camera_user_pass(" ".join(cmd["cmd"]))
 
-        # masking misses vendor-specific credentials in paths and args, and the
-        # non-admin UI never reads them
-        if not is_admin:
-            ffmpeg = camera_dict.get("ffmpeg", {})
-            _drop_ffmpeg_args(ffmpeg)
-
-            for input in ffmpeg.get("inputs", []):
-                input["path"] = ""
-                _drop_ffmpeg_args(input)
-
-            camera_dict["ffmpeg_cmds"] = []
-            camera_dict.pop("webui_url", None)
-
         # ensure that zones are relative
         for zone_name, zone in config_obj.cameras[camera_name].zones.items():
             camera_dict["zones"][zone_name]["color"] = zone.color
@@ -359,13 +404,11 @@ def config(request: Request):
         # over the camera's actual base values (e.g. threshold=20).
         if camera.profiles:
             for profile_name, profile_config in camera.profiles.items():
-                profile_dict = profile_config.model_dump(
-                    mode="json", warnings="none", exclude_unset=True
+                camera_dict.setdefault("profiles", {})[profile_name] = (
+                    profile_config.model_dump(
+                        mode="json", warnings="none", exclude_unset=True
+                    )
                 )
-                camera_dict.setdefault("profiles", {})[profile_name] = profile_dict
-
-                if not is_admin:
-                    redact_credential(profile_dict.get("notifications") or {}, "email")
 
         # When a profile is active, the top-level camera sections contain
         # profile-merged (effective) values.  Include the original base
@@ -389,10 +432,7 @@ def config(request: Request):
             )
 
     # remove go2rtc stream passwords
-    go2rtc: dict[str, Any] = config_obj.go2rtc.model_dump(
-        mode="json", warnings="none", exclude_none=True
-    )
-    for stream_name, stream in go2rtc.get("streams", {}).items():
+    for stream_name, stream in config["go2rtc"].get("streams", {}).items():
         if stream is None:
             continue
         if isinstance(stream, str):
@@ -406,15 +446,6 @@ def config(request: Request):
         config["go2rtc"]["streams"][stream_name] = cleaned
 
     _redact_go2rtc_credentials(config["go2rtc"])
-
-    if not is_admin:
-        # go2rtc allows arbitrary extra keys, so non-admins get only what the
-        # UI reads: stream names, and webrtc, whose ice_servers credentials
-        # the browser needs
-        config["go2rtc"] = {
-            "streams": {name: [] for name in config["go2rtc"].get("streams", {})},
-            "webrtc": config["go2rtc"].get("webrtc", {}),
-        }
 
     config["plus"] = {"enabled": request.app.frigate_config.plus_api.is_active()}
 
@@ -442,9 +473,65 @@ def config(request: Request):
     return JSONResponse(content=config)
 
 
-def _drop_ffmpeg_args(ffmpeg: dict[str, Any]) -> None:
-    for key in ("global_args", "input_args", "output_args"):
-        ffmpeg.pop(key, None)
+def _scope_viewer_config(config: dict, cameras: set[str], groups: set[str]) -> None:
+    """Project the serialized configuration without changing the running config."""
+    stream_owners: dict[str, set[str]] = {}
+    for name, camera in config["cameras"].items():
+        for stream in {name, *camera.get("live", {}).get("streams", {}).values()}:
+            stream_owners.setdefault(stream, set()).add(name)
+    streams = {
+        name
+        for name, owners in stream_owners.items()
+        if name != "birdseye" and owners <= cameras
+    }
+    config["cameras"] = {
+        name: camera for name, camera in config["cameras"].items() if name in cameras
+    }
+    for camera in config["cameras"].values():
+        live = camera.get("live", {})
+        live["streams"] = {
+            label: name
+            for label, name in live.get("streams", {}).items()
+            if name in streams
+        }
+    config["camera_groups"] = {
+        name: {
+            **group,
+            "cameras": [
+                cam
+                for cam in (
+                    [part.strip() for part in group["cameras"].split(",")]
+                    if isinstance(group["cameras"], str)
+                    else group["cameras"]
+                )
+                if cam in cameras
+            ],
+        }
+        for name, group in config["camera_groups"].items()
+        if name in groups
+    }
+    config["auth"]["roles"] = {"viewer": []}
+    config.get("lpr", {}).pop("known_plates", None)
+    for camera in config["cameras"].values():
+        camera.get("lpr", {}).pop("known_plates", None)
+    config["birdseye"]["enabled"] = False
+    config["birdseye"]["restream"] = False
+    # go2rtc supports arbitrary sections and URLs referencing other streams.
+    # The UI needs stream names, not upstream addresses.
+    config["go2rtc"] = {
+        "streams": {
+            name: [] for name in config["go2rtc"].get("streams", {}) if name in streams
+        },
+    }
+    config.get("live", {}).pop("streams", None)
+    config.get("ffmpeg", {}).pop("inputs", None)
+    for name, model in list(config.get("classification", {}).get("custom", {}).items()):
+        if state := model.get("state_config"):
+            state["cameras"] = {
+                cam: crop for cam, crop in state["cameras"].items() if cam in cameras
+            }
+            if not state["cameras"]:
+                del config["classification"]["custom"][name]
 
 
 def _redact_go2rtc_credentials(go2rtc: dict[str, Any]) -> None:
@@ -589,18 +676,14 @@ def config_raw():
         )
 
 
-def _go2rtc_config(raw_config: str) -> tuple[dict[str, Any], Any]:
-    """Load the go2rtc section and environment_vars with the same loader Frigate
-    and go2rtc startup use.
+def _go2rtc_config(raw_config: str) -> dict[str, Any]:
+    """Load the go2rtc section with the same loader Frigate and go2rtc startup use.
 
     Raises ruamel.yaml.YAMLError when the config cannot be parsed.
     """
     loaded = ruamel.yaml.YAML().load(raw_config)
-    if not isinstance(loaded, dict):
-        return {}, None
-
-    go2rtc = loaded.get("go2rtc")
-    return go2rtc if isinstance(go2rtc, dict) else {}, loaded.get("environment_vars")
+    go2rtc = loaded.get("go2rtc") if isinstance(loaded, dict) else None
+    return go2rtc if isinstance(go2rtc, dict) else {}
 
 
 def _restricted_go2rtc_response(
@@ -612,7 +695,7 @@ def _restricted_go2rtc_response(
     otherwise load them from the saved config on the next restart.
     """
     try:
-        new_go2rtc, new_env_vars = _go2rtc_config(new_raw_config)
+        new_go2rtc = _go2rtc_config(new_raw_config)
     except ruamel.yaml.YAMLError:
         logger.warning("Rejected config change that could not be parsed")
         return JSONResponse(
@@ -621,13 +704,13 @@ def _restricted_go2rtc_response(
         )
 
     try:
-        old_go2rtc, _ = _go2rtc_config(old_raw_config)
+        old_go2rtc = _go2rtc_config(old_raw_config)
     except ruamel.yaml.YAMLError:
         # with no readable saved config, every source is treated as new
         old_go2rtc = {}
 
     issues = find_restricted_go2rtc_stream_changes(
-        old_go2rtc.get("streams"), new_go2rtc.get("streams"), new_env_vars
+        old_go2rtc.get("streams"), new_go2rtc.get("streams")
     )
     exec_keys = find_restricted_go2rtc_exec_changes(old_go2rtc, new_go2rtc)
     if not issues and not exec_keys:
@@ -714,7 +797,7 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
             content=(
                 {
                     "success": False,
-                    "message": "Your configuration is invalid.\nSee the official documentation at docs.frigate.video.\n\n"
+                    "message": "Your configuration is invalid.\nSee the configuration guide under Help > Documentation.\n\n"
                     + "\n".join(error_message),
                 }
             ),
@@ -726,7 +809,7 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
             content=(
                 {
                     "success": False,
-                    "message": f"\nYour configuration is invalid.\nSee the official documentation at docs.frigate.video.\n\n{escape(str(traceback.format_exc()))}",
+                    "message": f"\nYour configuration is invalid.\nSee the configuration guide under Help > Documentation.\n\n{escape(str(traceback.format_exc()))}",
                 }
             ),
             status_code=400,
@@ -754,7 +837,7 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
             content=(
                 {
                     "success": False,
-                    "message": "Could not write config file, be sure that Frigate has write permission on the config file.",
+                    "message": "Could not write config file, be sure that CameraAI has write permission on the config file.",
                 }
             ),
             status_code=400,
@@ -764,12 +847,12 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
         try:
             restart_frigate()
         except Exception as e:
-            logging.error(f"Error restarting Frigate: {e}")
+            logging.error(f"Error restarting CameraAI: {e}")
             return JSONResponse(
                 content=(
                     {
                         "success": True,
-                        "message": "Config successfully saved, unable to restart Frigate",
+                        "message": "Config successfully saved, unable to restart CameraAI",
                     }
                 ),
                 status_code=200,
@@ -791,20 +874,16 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
         )
 
 
-def _restore_masked_camera_paths(
-    config_data: dict, saved: dict, shown_env_vars: dict[str, str]
-) -> str | None:
+def _restore_masked_camera_paths(config_data: dict, saved: dict) -> str | None:
     """Substitute incoming masked camera paths with the saved ones.
 
     The /config response masks ffmpeg input credentials, so the settings UI
     sends the masked path back when sibling fields (e.g. hwaccel_args) are
     edited. Each masked path is matched to the saved input that masks to the
     same value, with roles breaking a tie, so deleting or reordering inputs
-    keeps each path's own credentials. Saved paths resolve with
-    `shown_env_vars`, the block the running config and /config used. The saved
-    path is restored as written, keeping any {FRIGATE_*} placeholder. Mutates
-    `config_data` in place and returns an error message when a masked path has
-    no single match.
+    keeps each path's own credentials. The saved path is restored as written,
+    keeping any {FRIGATE_*} placeholder. Mutates `config_data` in place and
+    returns an error message when a masked path has no single match.
     """
     cameras = config_data.get("cameras")
     if not isinstance(cameras, dict):
@@ -840,13 +919,11 @@ def _restore_masked_camera_paths(
             path = input_obj.get("path")
             if not isinstance(path, str) or not is_masked_camera_path(path):
                 continue
-            with candidate_env_vars(shown_env_vars):
-                candidates = [
-                    inp
-                    for inp in saved_inputs
-                    if clean_camera_user_pass(_resolve_frigate_vars(inp["path"]))
-                    == path
-                ]
+            candidates = [
+                inp
+                for inp in saved_inputs
+                if clean_camera_user_pass(_resolve_frigate_vars(inp["path"])) == path
+            ]
             if len({inp["path"] for inp in candidates}) > 1:
                 candidates = [
                     inp
@@ -890,14 +967,14 @@ def _saved_config_from_memory(config: FrigateConfig) -> dict[str, Any]:
 
 
 def _config_data_to_updates(
-    config_data: dict, saved: dict[str, Any], running: FrigateConfig
+    config_data: dict, saved: dict[str, Any]
 ) -> tuple[dict[str, Any], str | None]:
     """Flatten a /config/set payload after restoring masked credentials.
 
     `saved` is the config the masked values were taken from. Returns the flat
     updates, or an error message when a masked value can't be restored.
     """
-    error = _restore_masked_camera_paths(config_data, saved, running.environment_vars)
+    error = _restore_masked_camera_paths(config_data, saved)
     if error:
         return {}, error
 
@@ -951,9 +1028,7 @@ def _config_set_in_memory(request: Request, body: AppConfigSetBody) -> JSONRespo
         updates = {}
         if body.config_data:
             updates, error = _config_data_to_updates(
-                body.config_data,
-                _saved_config_from_memory(request.app.frigate_config),
-                request.app.frigate_config,
+                body.config_data, _saved_config_from_memory(request.app.frigate_config)
             )
             if error:
                 return JSONResponse(
@@ -1003,17 +1078,6 @@ def _config_set_in_memory(request: Request, body: AppConfigSetBody) -> JSONRespo
                     status_code=400,
                 )
 
-            # an unresolvable scene would crash the threads that look up the model
-            detect_update = sections.get("detect")
-            if isinstance(detect_update, dict) and "scene" in detect_update:
-                try:
-                    config._resolve_camera_model(cam_name, detect_update["scene"])
-                except (TypeError, ValueError):
-                    return JSONResponse(
-                        content={"success": False, "message": "Invalid detect scene"},
-                        status_code=400,
-                    )
-
             for section_name, update in sections.items():
                 err = apply_section_update(camera_config, section_name, update)
                 if err is not None:
@@ -1021,11 +1085,6 @@ def _config_set_in_memory(request: Request, body: AppConfigSetBody) -> JSONRespo
                         content={"success": False, "message": err},
                         status_code=400,
                     )
-
-            # the model is resolved again from the scene when the replay
-            # camera is recycled by the refresh below
-            if "detect" in sections and cam_name.startswith(REPLAY_CAMERA_PREFIX):
-                config.drop_camera_model(cam_name)
 
         # Publish ZMQ updates so processing threads pick up changes
         if body.update_topic and body.update_topic.startswith("config/cameras/"):
@@ -1134,7 +1193,6 @@ def config_set(request: Request, body: AppConfigSetBody):
                     updates, error = _config_data_to_updates(
                         body.config_data,
                         saved_config if isinstance(saved_config, dict) else {},
-                        request.app.frigate_config,
                     )
 
                 if error:
@@ -1295,6 +1353,12 @@ def config_set(request: Request, body: AppConfigSetBody):
                             publish_camera_section_updates(
                                 request.app, config, CameraConfigUpdateEnum.birdseye
                             )
+                        elif body.update_topic == "config/fall_detection":
+                            publish_camera_section_updates(
+                                request.app,
+                                config,
+                                CameraConfigUpdateEnum.fall_detection,
+                            )
 
             return JSONResponse(
                 content=(
@@ -1445,12 +1509,12 @@ def restart():
     try:
         restart_frigate()
     except Exception as e:
-        logging.error(f"Error restarting Frigate: {e}")
+        logging.error(f"Error restarting CameraAI: {e}")
         return JSONResponse(
             content=(
                 {
                     "success": False,
-                    "message": "Unable to restart Frigate.",
+                    "message": "Unable to restart CameraAI.",
                 }
             ),
             status_code=500,
@@ -1647,7 +1711,12 @@ def categorized_object_names(
     request: Request,
     object_type: str | None = None,
     allowed_cameras: list[str] = Depends(get_allowed_cameras_for_filter),
+    current_user: dict = Depends(get_current_user),
 ):
+    if isinstance(current_user, JSONResponse):
+        return current_user
+    if current_user["role"] == "viewer":
+        return JSONResponse(content=observed_object_names(allowed_cameras, object_type))
     return JSONResponse(
         content=get_categorized_object_names(
             request.app.frigate_config, allowed_cameras, object_type
@@ -1656,7 +1725,9 @@ def categorized_object_names(
 
 
 @router.get("/audio_labels", dependencies=[Depends(allow_any_authenticated())])
-def get_audio_labels(request: Request):
+def get_audio_labels(request: Request, current_user: dict = Depends(get_current_user)):
+    if isinstance(current_user, JSONResponse):
+        return current_user
     labels = load_labels("/audio-labelmap.txt", prefill=521)
 
     # configured overrides group several audio classes under one label, and the
@@ -1665,8 +1736,13 @@ def get_audio_labels(request: Request):
     config: FrigateConfig = request.app.frigate_config
     labels.update(config.audio.labelmap)
 
-    for camera in config.cameras.values():
-        labels.update(camera.audio.labelmap)
+    cameras = (
+        allowed_cameras(config, "viewer", current_user["username"])
+        if current_user["role"] == "viewer"
+        else config.cameras
+    )
+    for name in cameras:
+        labels.update(config.cameras[name].audio.labelmap)
 
     return JSONResponse(content=labels)
 
@@ -1675,14 +1751,11 @@ def get_audio_labels(request: Request):
 def plusModels(request: Request, filterByCurrentModelDetector: bool = False):
     if not request.app.frigate_config.plus_api.is_active():
         return JSONResponse(
-            content=({"success": False, "message": "Frigate+ is not enabled"}),
+            content=({"success": False, "message": "Plus is not enabled"}),
             status_code=400,
         )
 
-    try:
-        models: dict[Any, Any] = request.app.frigate_config.plus_api.get_models()
-    except PlusRateLimitError as err:
-        return plus_rate_limited_response(err)
+    models: dict[Any, Any] = request.app.frigate_config.plus_api.get_models()
 
     if not models["list"]:
         return JSONResponse(
@@ -1721,18 +1794,12 @@ def plusModels(request: Request, filterByCurrentModelDetector: bool = False):
 
 @router.post("/plus/validate", dependencies=[Depends(require_role(["admin"]))])
 async def validate_plus_key(request: Request):
-    """Validate the configured Frigate+ API key with the Frigate+ server."""
-    plus_api = request.app.frigate_config.plus_api
-    status = await plus_api.validate_key()
-    content: dict[str, Any] = {
-        "success": status == PlusKeyStatus.valid,
-        "status": status.value,
-    }
+    """Validate the configured Plus API key with the Plus server."""
+    status = await request.app.frigate_config.plus_api.validate_key()
 
-    if status == PlusKeyStatus.rate_limited:
-        content["retry_after"] = plus_api.rate_limit_remaining()
-
-    return JSONResponse(content=content)
+    return JSONResponse(
+        content={"success": status == PlusKeyStatus.valid, "status": status.value}
+    )
 
 
 @router.get(

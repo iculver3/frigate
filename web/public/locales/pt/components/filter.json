@@ -37,8 +37,8 @@
     "hasSnapshot": "Tem uma captura",
     "hasVideoClip": "Tem um videoclipe",
     "submittedToFrigatePlus": {
-      "label": "Submetido para Frigate+",
-      "tips": "Primeiro, deve filtrar os objetos rastreados que têm uma captura.<br /><br />Os objetos rastreados sem uma captura não podem ser submetidos para Frigate+."
+      "label": "Submetido para Plus",
+      "tips": "Primeiro, deve filtrar os objetos rastreados que têm uma captura.<br /><br />Os objetos rastreados sem uma captura não podem ser submetidos para Plus."
     }
   },
   "sort": {

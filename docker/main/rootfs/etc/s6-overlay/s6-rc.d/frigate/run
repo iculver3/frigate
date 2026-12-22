@@ -28,7 +28,7 @@ function set_libva_version() {
     export LIBAVFORMAT_VERSION_MAJOR
 }
 
-echo "[INFO] Preparing Frigate..."
+echo "[INFO] Preparing CameraAI..."
 set_libva_version
 
 # HOME=/root survives s6-setuidgid, so any run that is not root gets
@@ -53,7 +53,7 @@ if [ -e /usr/local/bin/opt_in_out ]; then
   "${run_as[@]}" /usr/local/bin/opt_in_out --opt_out > /dev/null 2>&1 || true
 fi
 
-echo "[INFO] Starting Frigate..."
+echo "[INFO] Starting CameraAI..."
 
 cd /opt/frigate || echo "[ERROR] Failed to change working directory to /opt/frigate"
 

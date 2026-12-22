@@ -3,7 +3,7 @@
   "noRecordingsFoundForThisTime": "Nessuna registrazione trovata per questo intervallo",
   "noPreviewFoundFor": "Nessuna anteprima trovata per {{cameraName}}",
   "submitFrigatePlus": {
-    "title": "Vuoi inviare questo fotogramma a Frigate+?",
+    "title": "Vuoi inviare questo fotogramma a Plus?",
     "submit": "Invia",
     "previewError": "Impossibile caricare l'anteprima dell'istantanea. La registrazione potrebbe non essere disponibile al momento."
   },
@@ -34,10 +34,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Fotogramma inviato correttamente a Frigate+"
+      "submittedFrigatePlus": "Fotogramma inviato correttamente a Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Impossibile inviare il fotogramma a Frigate+"
+      "submitFrigatePlusFailed": "Impossibile inviare il fotogramma a Plus"
     }
   },
   "cameraOff": "La telecamera è spenta"

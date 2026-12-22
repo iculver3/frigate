@@ -1,10 +1,10 @@
 {
-  "documentTitle": "محرر الإعدادات - فرايجيت",
+  "documentTitle": "محرر الإعدادات - CameraAI",
   "configEditor": "محرر الإعدادات",
   "copyConfig": "نسخ الإعدادات",
   "saveAndRestart": "حفظ وإعادة تشغيل",
   "safeConfigEditor": "محرر التكوين في ( الوضع الامن )",
-  "safeModeDescription": "أصبح Frigate في الوضع الآمن بسبب خطأ في التحقق من صحة التكوين.",
+  "safeModeDescription": "أصبح CameraAI في الوضع الآمن بسبب خطأ في التحقق من صحة التكوين.",
   "toast": {
     "success": {
       "copyToClipboard": "تم نسخ التكوين إلى الحافظة."

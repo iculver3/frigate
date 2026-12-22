@@ -13,6 +13,7 @@ for a camera that has autotracking off, because nothing clears them back out.
 import asyncio
 import threading
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 from frigate.camera import PTZMetrics
@@ -67,6 +68,7 @@ def _make_onvif_camera() -> MagicMock:
     path through the feature detection below."""
     onvif = MagicMock()
     onvif.update_xaddrs = AsyncMock()
+    onvif.create_devicemgmt_service = AsyncMock()
 
     video_source = MagicMock()
     video_source.token = "video_source_1"
@@ -92,8 +94,12 @@ def _make_controller(autotracking_enabled: bool) -> OnvifController:
     config = _config(autotracking_enabled)
     controller = OnvifController.__new__(OnvifController)
     controller.config = config
-    controller.cams = {CAMERA: {"onvif": _make_onvif_camera(), "init": False}}
+    controller.cams = {
+        CAMERA: {"onvif": _make_onvif_camera(), "init": False, "presets": {}}
+    }
     controller.failed_cams = {}
+    controller.max_retries = 5
+    controller.reset_timeout = 900
     controller.ptz_metrics = {CAMERA: MagicMock()}
     return controller
 
@@ -126,6 +132,30 @@ def _make_move_controller(autotracking_enabled: bool) -> OnvifController:
 
 
 class TestOnvifInitRequests(unittest.IsolatedAsyncioTestCase):
+    async def test_ptz_info_caches_optional_manufacturer(self) -> None:
+        for response, expected in (
+            (SimpleNamespace(Manufacturer=" Amcrest "), "Amcrest"),
+            ({"Manufacturer": "Other"}, "Other"),
+            ({}, None),
+            (TimeoutError(), None),
+        ):
+            with self.subTest(response=response):
+                controller = _make_controller(False)
+                onvif = controller.cams[CAMERA]["onvif"]
+                lookup = (
+                    onvif.create_devicemgmt_service.return_value.GetDeviceInformation
+                )
+                if isinstance(response, Exception):
+                    lookup.side_effect = response
+                else:
+                    lookup.return_value = response
+                for _ in range(2):
+                    info = await controller.get_camera_info(CAMERA)
+                    self.assertEqual(info["manufacturer"], expected)
+                    self.assertIn("pt", info["features"])
+                lookup.assert_awaited_once()
+                onvif.create_devicemgmt_service.assert_awaited_once()
+
     async def test_camera_status_independent_of_autotracking_at_init(self) -> None:
         # the wizard flow: onvif configured first, autotracking enabled later
         for autotracking_enabled in (True, False):

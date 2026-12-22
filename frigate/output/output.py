@@ -9,6 +9,7 @@ from multiprocessing.synchronize import Event as MpEvent
 from wsgiref.simple_server import make_server
 
 import cv2
+from peewee import SqliteDatabase
 from ws4py.server.wsgirefserver import (
     WebSocketWSGIHandler,
     WebSocketWSGIRequestHandler,
@@ -29,10 +30,11 @@ from frigate.const import (
     PROCESS_PRIORITY_MED,
     REPLAY_CAMERA_PREFIX,
 )
+from frigate.models import User
 from frigate.output.birdseye import Birdseye
 from frigate.output.camera import JsmpegCamera
 from frigate.output.preview import PreviewRecorder
-from frigate.output.ws_auth import ws_has_camera_access
+from frigate.output.ws_auth import SharedCameraGroups, ws_has_camera_access
 from frigate.util.image import SharedMemoryFrameManager, get_blank_yuv_frame
 from frigate.util.process import FrigateProcess
 
@@ -87,11 +89,17 @@ def check_disabled_camera_update(
 
 
 class OutputProcess(FrigateProcess):
-    def __init__(self, config: FrigateConfig, stop_event: MpEvent) -> None:
+    def __init__(
+        self,
+        config: FrigateConfig,
+        stop_event: MpEvent,
+        viewer_groups: SharedCameraGroups,
+    ) -> None:
         super().__init__(
             stop_event, PROCESS_PRIORITY_MED, name="frigate.output", daemon=True
         )
         self.config = config
+        self.viewer_groups = viewer_groups
 
     def is_debug_replay_camera(self, camera: str) -> bool:
         return camera.startswith(REPLAY_CAMERA_PREFIX)
@@ -126,16 +134,21 @@ class OutputProcess(FrigateProcess):
         # ~3x the CPU of running them inline
         cv2.setNumThreads(1)
 
+        # The output worker must not reuse a parent process SQLite connection.
+        SqliteDatabase(self.config.database.path).bind([User])
         frame_manager = SharedMemoryFrameManager()
 
         # start a websocket server on 8082
+        class OutputWebSocket(WebSocket):
+            refresh_viewer_groups = self.viewer_groups.refresh
+
         WebSocketWSGIHandler.http_version = "1.1"
         websocket_server = make_server(
             "127.0.0.1",
             8082,
             server_class=WSGIServer,
             handler_class=WebSocketWSGIRequestHandler,
-            app=OriginCheckedWebSocketApplication(handler_cls=WebSocket),
+            app=OriginCheckedWebSocketApplication(handler_cls=OutputWebSocket),
         )
         websocket_server.initialize_websockets_manager()
         websocket_thread = threading.Thread(target=websocket_server.serve_forever)

@@ -1,13 +1,13 @@
 {
   "restart": {
-    "title": "Bạn có chắc chắn muốn khởi động lại Frigate không?",
+    "title": "Bạn có chắc chắn muốn khởi động lại CameraAI không?",
     "button": "Khởi động lại",
     "restarting": {
-      "title": "Đang khởi động lại Frigate",
+      "title": "Đang khởi động lại CameraAI",
       "content": "Trang này sẽ tải lại sau {{countdown}} giây.",
       "button": "Tải lại ngay"
     },
-    "description": "Thao tác này sẽ tạm dừng hoạt động của Frigate trong thời gian ngắn để khởi động lại."
+    "description": "Thao tác này sẽ tạm dừng hoạt động của CameraAI trong thời gian ngắn để khởi động lại."
   },
   "explore": {
     "plus": {
@@ -15,7 +15,7 @@
         "question": {
           "ask_a": "Đối tượng này có phải là một <code>{{label}}</code> không?",
           "ask_an": "Đối tượng này có phải là một <code>{{label}}</code> không?",
-          "label": "Xác nhận nhãn này cho Frigate Plus",
+          "label": "Xác nhận nhãn này cho Plus",
           "ask_full": "Đối tượng này có phải là một <code>{{untranslatedLabel}}</code> ({{translatedLabel}}) không?"
         },
         "state": {
@@ -23,7 +23,7 @@
         }
       },
       "submitToPlus": {
-        "label": "Gửi lên Frigate+",
+        "label": "Gửi lên Plus",
         "desc": "Đối tượng xuất hiện ở các khu vực bạn muốn tránh không được xem là phát hiện sai. Gửi chúng lên dưới dạng phát hiện sai có thể làm mô hình bị nhầm lẫn."
       }
     },

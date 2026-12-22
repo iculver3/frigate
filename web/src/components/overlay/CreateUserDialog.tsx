@@ -38,6 +38,7 @@ import { isDesktop, isMobile } from "react-device-detect";
 import { cn } from "@/lib/utils";
 import { FrigateConfig } from "@/types/frigateConfig";
 import { getPasswordRequirements } from "@/utils/passwordUtil";
+import ViewerGroupPicker from "./ViewerGroupPicker";
 import {
   MobilePage,
   MobilePageContent,
@@ -48,7 +49,12 @@ import {
 
 type CreateUserOverlayProps = {
   show: boolean;
-  onCreate: (user: string, password: string, role: string) => void;
+  onCreate: (
+    user: string,
+    password: string,
+    role: string,
+    groups: string[],
+  ) => Promise<void>;
   onCancel: () => void;
 };
 
@@ -60,6 +66,7 @@ export default function CreateUserDialog({
   const { data: config } = useSWR<FrigateConfig>("config");
   const { t } = useTranslation(["views/settings"]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [groups, setGroups] = useState<string[]>([]);
   const [showPasswordVisible, setShowPasswordVisible] =
     useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] =
@@ -107,9 +114,16 @@ export default function CreateUserDialog({
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
-    await onCreate(values.user, values.password, values.role);
-    form.reset();
-    setIsLoading(false);
+    try {
+      await onCreate(
+        values.user,
+        values.password,
+        values.role,
+        values.role === "viewer" ? groups : [],
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // Check if passwords match for real-time feedback
@@ -125,6 +139,7 @@ export default function CreateUserDialog({
 
   useEffect(() => {
     if (!show) {
+      setGroups([]);
       form.reset({
         user: "",
         password: "",
@@ -390,6 +405,14 @@ export default function CreateUserDialog({
                 </FormItem>
               )}
             />
+
+            {form.watch("role") === "viewer" && (
+              <ViewerGroupPicker
+                groups={Object.keys(config?.camera_groups ?? {})}
+                selected={groups}
+                onChange={setGroups}
+              />
+            )}
 
             <DialogFooter className="pt-2">
               <Button

@@ -9,23 +9,9 @@ import {
 } from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
 import { getSizedFieldClassName } from "../utils";
+import { getTimezoneList } from "@/utils/cameraClockTime";
 
 const DEFAULT_TIMEZONE_VALUE = "__browser__";
-
-function getTimezoneList(): string[] {
-  if (typeof Intl !== "undefined") {
-    const intl = Intl as typeof Intl & {
-      supportedValuesOf?: (key: string) => string[];
-    };
-    const supported = intl.supportedValuesOf?.("timeZone");
-    if (supported && supported.length > 0) {
-      return [...supported].sort();
-    }
-  }
-
-  const fallback = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return fallback ? [fallback] : ["UTC"];
-}
 
 export function TimezoneSelectWidget(props: WidgetProps) {
   const { id, value, disabled, readonly, onChange, schema, options } = props;

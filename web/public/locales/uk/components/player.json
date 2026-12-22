@@ -24,7 +24,7 @@
   },
   "noPreviewFound": "Попередній перегляд не знайдені",
   "submitFrigatePlus": {
-    "title": "Відправити це зображення Frigate+?",
+    "title": "Відправити це зображення Plus?",
     "submit": "Посилати",
     "previewError": "Не вдалося завантажити прев'ю. Запис може бути наразі недоступним."
   },
@@ -34,10 +34,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Зображення успішно завантажено до Frigate+"
+      "submittedFrigatePlus": "Зображення успішно завантажено до Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Не вдалося надіслати фрейм Frigate+",
+      "submitFrigatePlusFailed": "Не вдалося надіслати фрейм Plus",
       "playRecordingsFailed": "Не вдалося відтворити записи (помилка {{code}}): {{message}}"
     }
   },

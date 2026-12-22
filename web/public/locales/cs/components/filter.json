@@ -31,8 +31,8 @@
     "hasSnapshot": "Má snímek",
     "hasVideoClip": "Má videoklip",
     "submittedToFrigatePlus": {
-      "label": "Odesláno do Frigate+",
-      "tips": "Nejprve musíte filtrovat sledované objekty, které mají snímek.<br /><br />Sledované objekty bez snímku nelze odeslat do Frigate+."
+      "label": "Odesláno do Plus",
+      "tips": "Nejprve musíte filtrovat sledované objekty, které mají snímek.<br /><br />Sledované objekty bez snímku nelze odeslat do Plus."
     }
   },
   "sort": {

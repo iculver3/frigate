@@ -1,15 +1,15 @@
 {
   "documentTitle": {
-    "cameras": "Statistika kamer - Frigate",
-    "storage": "Statistika shrambe - Frigate",
-    "general": "Splošna statistika - Frigate",
+    "cameras": "Statistika kamer - CameraAI",
+    "storage": "Statistika shrambe - CameraAI",
+    "general": "Splošna statistika - CameraAI",
     "logs": {
-      "frigate": "Frigate dnevniki - Frigate",
-      "go2rtc": "Go2RTC dnevniki - Frigate",
-      "nginx": "Nginx dnevniki - Frigate",
-      "websocket": "Dnevniki sporočil - Frigate"
+      "frigate": "CameraAI dnevniki - CameraAI",
+      "go2rtc": "Go2RTC dnevniki - CameraAI",
+      "nginx": "Nginx dnevniki - CameraAI",
+      "websocket": "Dnevniki sporočil - CameraAI"
     },
-    "enrichments": "Statistika obogatenih podatkov - Frigate"
+    "enrichments": "Statistika obogatenih podatkov - CameraAI"
   },
   "logs": {
     "download": {
@@ -62,7 +62,7 @@
   "storage": {
     "recordings": {
       "title": "Posnetki",
-      "tips": "Ta vrednost predstavlja skupno shrambo, ki jo zasedajo posnetki v podatkovni bazi Frigate. Frigate ne spremlja porabe shrambe za vse datoteke na tvojem disku.",
+      "tips": "Ta vrednost predstavlja skupno shrambo, ki jo zasedajo posnetki v podatkovni bazi CameraAI. CameraAI ne spremlja porabe shrambe za vse datoteke na tvojem disku.",
       "earliestRecording": "Najstarejši razpoložljiv posnetek:"
     },
     "title": "Shramba",
@@ -76,7 +76,7 @@
       "bandwidth": "Pasovna širina",
       "unused": {
         "title": "Neporabljeno",
-        "tips": "Ta vrednost morda ne predstavlja natančno prostega prostora, ki je na voljo programu Frigate, če imaš na disku poleg posnetkov Frigate shranjene še druge datoteke. Frigate ne spremlja porabe shrambe izven svojih posnetkov."
+        "tips": "Ta vrednost morda ne predstavlja natančno prostega prostora, ki je na voljo programu CameraAI, če imaš na disku poleg posnetkov CameraAI shranjene še druge datoteke. CameraAI ne spremlja porabe shrambe izven svojih posnetkov."
       }
     },
     "shm": {

@@ -23,7 +23,7 @@
   "noPreviewFound": "Nie znaleziono podglądu",
   "noPreviewFoundFor": "Nie znaleziono podglądu dla {{cameraName}}",
   "submitFrigatePlus": {
-    "title": "Wyślij tę klatkę do Frigate+?",
+    "title": "Wyślij tę klatkę do Plus?",
     "submit": "Wyślij",
     "previewError": "Nie udało się załadować podglądu nagrania. Nagranie może być niedostępne w podanym czasie."
   },
@@ -34,10 +34,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Pomyślnie wysłano klatkę do Frigate+"
+      "submittedFrigatePlus": "Pomyślnie wysłano klatkę do Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Nie udało się wysłać klatki do Frigate+"
+      "submitFrigatePlusFailed": "Nie udało się wysłać klatki do Plus"
     }
   },
   "cameraOff": "Kamera jest wyłączona"

@@ -50,6 +50,7 @@ export const settingsViewGroups = [
       "cameraFaceRecognition",
       "cameraLpr",
       "cameraOnvif",
+      "cameraClock",
       "cameraMqttConfig",
       "cameraTimestampStyle",
     ],

@@ -57,7 +57,7 @@ type LogEntry = { id: number; text: string };
 type LogState = { entries: LogEntry[]; shift: boolean; stick: boolean };
 
 function Logs() {
-  const { t } = useTranslation(["views/system"]);
+  const { t } = useTranslation(["views/system", "common"]);
   const [logService, setLogService] = useState<LogType>("frigate");
   const isWebsocket = logService === "websocket";
   const tabsRef = useRef<HTMLDivElement | null>(null);
@@ -381,7 +381,10 @@ function Logs() {
           "href",
           "data:text/plain;charset=utf-8," + encodeURIComponent(resp.data),
         );
-        element.setAttribute("download", `${logService}-logs.txt`);
+        element.setAttribute(
+          "download",
+          `${logService === "frigate" ? t("productName", { ns: "common" }) : logService}-logs.txt`,
+        );
 
         element.style.display = "none";
         document.body.appendChild(element);
@@ -391,7 +394,7 @@ function Logs() {
         document.body.removeChild(element);
       })
       .catch(() => {});
-  }, [logService]);
+  }, [logService, t]);
 
   // keyboard listener
 
@@ -520,12 +523,25 @@ function Logs() {
                   className={`flex items-center justify-between gap-2 ${logService == item ? "" : "text-muted-foreground"}`}
                   value={item}
                   data-nav-item={item}
-                  aria-label={`Select ${item}`}
+                  aria-label={t("logs.selectService", {
+                    service:
+                      item === "frigate"
+                        ? t("productName", { ns: "common" })
+                        : item,
+                  })}
                 >
                   <div
-                    className={item !== "websocket" ? "smart-capitalize" : ""}
+                    className={
+                      item !== "websocket" && item !== "frigate"
+                        ? "smart-capitalize"
+                        : ""
+                    }
                   >
-                    {item === "websocket" ? t("logs.websocket.label") : item}
+                    {item === "websocket"
+                      ? t("logs.websocket.label")
+                      : item === "frigate"
+                        ? t("productName", { ns: "common" })
+                        : item}
                   </div>
                 </ToggleGroupItem>
               ))}

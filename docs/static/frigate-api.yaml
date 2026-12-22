@@ -10,6 +10,281 @@ servers:
   - url: https://demo.frigate.video/api
   - url: http://localhost:5001/api
 paths:
+  /activity-analysis/jobs:
+    post:
+      tags:
+        - Activity analysis
+      summary: Submit Clip
+      description: |-
+        **Access:** Admin role required.
+
+        Submit one MP4/H.264 clip (250 MiB, 10 min, 1080p, 60 FPS maximum). Requires built-in authentication; anonymous internal-port admins cannot submit.
+      operationId: submit_clip_activity_analysis_jobs_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                clip:
+                  type: string
+                  format: binary
+              type: object
+              required:
+                - clip
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClipJobAccepted'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+  /activity-analysis/jobs/{job_id}:
+    get:
+      tags:
+        - Activity analysis
+      summary: Poll Clip
+      description: |-
+        **Access:** Admin role required.
+
+        Return analysis progress, per-class assessments, coverage, and clip-relative incidents.
+      operationId: poll_clip_activity_analysis_jobs__job_id__get
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Job Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClipJobResult'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+    delete:
+      tags:
+        - Activity analysis
+      summary: Delete Clip
+      description: |-
+        **Access:** Admin role required.
+
+        Purge the raw upload and result; stop the worker if still active.
+      operationId: delete_clip_activity_analysis_jobs__job_id__delete
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Job Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+  /activity-analysis/jobs/{job_id}/cancel:
+    post:
+      tags:
+        - Activity analysis
+      summary: Cancel Clip
+      description: |-
+        **Access:** Admin role required.
+
+        Request cancellation. Poll until the worker has released the media.
+      operationId: cancel_clip_activity_analysis_jobs__job_id__cancel_post
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Job Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClipJobResult'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+  /alert-rules:
+    get:
+      tags:
+        - Notifications
+      summary: List Alert Rules
+      description: |-
+        **Access:** Admin role required.
+
+        List saved rules and recent matches.
+      operationId: list_alert_rules_alert_rules_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+    post:
+      tags:
+        - Notifications
+      summary: Create Alert Rule
+      description: |-
+        **Access:** Admin role required.
+
+        Create a rule for the evaluator.
+      operationId: create_alert_rule_alert_rules_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rule'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+  /alert-rules/validate:
+    post:
+      tags:
+        - Notifications
+      summary: Validate Alert Rule
+      description: |-
+        **Access:** Admin role required.
+
+        Validate the configuration without saving it or sending a notification.
+      operationId: validate_alert_rule_alert_rules_validate_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rule'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+  /alert-rules/{rule_id}:
+    put:
+      tags:
+        - Notifications
+      summary: Update Alert Rule
+      description: |-
+        **Access:** Admin role required.
+
+        Edit or pause a rule and reset its condition timers.
+      operationId: update_alert_rule_alert_rules__rule_id__put
+      parameters:
+        - name: rule_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Rule Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Rule'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+    delete:
+      tags:
+        - Notifications
+      summary: Delete Alert Rule
+      description: |-
+        **Access:** Admin role required.
+
+        Remove a rule without removing its match history.
+      operationId: delete_alert_rule_alert_rules__rule_id__delete
+      parameters:
+        - name: rule_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Rule Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
   /analytics/preview:
     get:
       tags:
@@ -18,7 +293,7 @@ paths:
       description: |-
         **Access:** Admin role required.
 
-        Get the analytics report Frigate would send next, without sending it.
+        Get the analytics report CameraAI would send next, without sending it.
       operationId: get_analytics_preview_analytics_preview_get
       responses:
         '200':
@@ -166,7 +441,7 @@ paths:
       description: |-
         **Access:** Admin role required.
 
-        Returns a list of all users with their usernames and roles. Requires admin role. Each user object contains the username and assigned role.
+        Lists usernames, roles and assigned camera groups. Requires admin role.
       operationId: get_users_users_get
       responses:
         '200':
@@ -626,6 +901,85 @@ paths:
       security:
         - frigateAdminAuth: []
       x-required-role: admin
+  /{camera_name}/clock:
+    get:
+      tags:
+        - Camera
+      summary: Get Camera Clock
+      description: |-
+        **Access:** Admin role required.
+
+        Read the Amcrest device clock and configured NTP server, not sync status.
+      operationId: get_camera_clock__camera_name__clock_get
+      parameters:
+        - name: camera_name
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Camera Name
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CameraClock'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+    put:
+      tags:
+        - Camera
+      summary: Update Camera Clock
+      description: |-
+        **Access:** Admin role required.
+
+        Set manual UTC time or an NTP server and read back the device settings.
+      operationId: update_camera_clock__camera_name__clock_put
+      parameters:
+        - name: camera_name
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Camera Name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/ManualClockUpdate'
+                - $ref: '#/components/schemas/NtpClockUpdate'
+              discriminator:
+                propertyName: mode
+                mapping:
+                  manual: '#/components/schemas/ManualClockUpdate'
+                  ntp: '#/components/schemas/NtpClockUpdate'
+              title: Update
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CameraClock'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
   /onvif/probe:
     get:
       tags:
@@ -976,7 +1330,7 @@ paths:
       description: |-
         **Access:** Admin role required.
 
-        Send a chat message to the configured GenAI provider with tool calling support. The LLM can call Frigate tools to answer questions about your cameras and events.
+        Send a chat message to the configured GenAI provider with tool calling support. The LLM can call CameraAI tools to answer questions about your cameras and events.
       operationId: chat_completion_chat_completion_post
       requestBody:
         required: true
@@ -2311,8 +2665,8 @@ paths:
                 $ref: '#/components/schemas/HTTPValidationError'
       security:
         - frigateUserAuth: []
-      x-required-role: any
-      description: '**Access:** Any authenticated user.'
+      x-required-role: camera
+      description: '**Access:** Authenticated user with access to the referenced camera.'
   /review/{review_id}:
     get:
       tags:
@@ -2546,7 +2900,7 @@ paths:
         - App
       summary: Metrics
       description: |-
-        **Access:** Admin role required.
+        **Access:** Any authenticated user.
 
         Expose Prometheus metrics endpoint and update metrics with latest stats
       operationId: metrics_metrics_get
@@ -2557,8 +2911,8 @@ paths:
             application/json:
               schema: {}
       security:
-        - frigateAdminAuth: []
-      x-required-role: admin
+        - frigateUserAuth: []
+      x-required-role: any
   /genai/models:
     get:
       tags:
@@ -3156,7 +3510,7 @@ paths:
       description: |-
         **Access:** Admin role required.
 
-        Validate the configured Frigate+ API key with the Frigate+ server.
+        Validate the configured Plus API key with the Plus server.
       operationId: validate_plus_key_plus_validate_post
       responses:
         '200':
@@ -4608,6 +4962,14 @@ paths:
               - type: 'null'
             default: 1
             title: Include Thumbnails
+        - name: favorites
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: integer
+              - type: 'null'
+            title: Favorites
         - name: min_score
           in: query
           required: false
@@ -5138,15 +5500,84 @@ paths:
       security:
         - frigateAdminAuth: []
       x-required-role: admin
+  /events/{event_id}/retain:
+    post:
+      tags:
+        - Events
+      summary: Set event retain indefinitely.
+      description: |-
+        **Access:** Admin role required.
+
+        Sets an event to retain indefinitely.
+            Returns a success message or an error if the event is not found.
+            NOTE: This is a legacy endpoint and is not supported in the frontend.
+      operationId: set_retain_events__event_id__retain_post
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Event Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
+    delete:
+      tags:
+        - Events
+      summary: Stop event from being retained indefinitely
+      description: |-
+        **Access:** Admin role required.
+
+        Stops an event from being retained indefinitely.
+            Returns a success message or an error if the event is not found.
+            NOTE: This is a legacy endpoint and is not supported in the frontend.
+      operationId: delete_retain_events__event_id__retain_delete
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Event Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateAdminAuth: []
+      x-required-role: admin
   /events/{event_id}/plus:
     post:
       tags:
         - Events
-      summary: Send event to Frigate+
+      summary: Send event to Plus
       description: |-
         **Access:** Admin role required.
 
-        Sends an event to Frigate+.
+        Sends an event to Plus.
             Returns a success message or an error if the event is not found.
       operationId: send_to_plus_events__event_id__plus_post
       parameters:
@@ -5181,12 +5612,12 @@ paths:
     put:
       tags:
         - Events
-      summary: Submit false positive to Frigate+
+      summary: Submit false positive to Plus
       description: |-
         **Access:** Admin role required.
 
-        Submit an event as a false positive to Frigate+.
-            This endpoint is the same as the standard Frigate+ submission endpoint,
+        Submit an event as a false positive to Plus.
+            This endpoint is the same as the standard Plus submission endpoint,
             but is specifically for marking an event as a false positive.
       operationId: false_positive_events__event_id__false_positive_put
       parameters:
@@ -5768,10 +6199,6 @@ paths:
       tags:
         - Media
       summary: Mjpeg Feed
-      description: |-
-        **Access:** Authenticated user with access to the referenced camera.
-
-        An MJPEG stream of the camera's latest processed frame, intended for debugging only. Every frame of every open stream is color converted, annotated, resized, and JPEG encoded in Frigate's main process, which adds load to the system and can slow down Frigate's processing. It is strictly not recommended to view this stream continuously, such as on a dashboard. For live viewing, use a go2rtc restream instead. The frame rate and resolution can be raised with the fps and height parameters, for example ?fps=10&height=1080, at the cost of additional load.
       operationId: mjpeg_feed__camera_name__get
       parameters:
         - name: camera_name
@@ -5850,6 +6277,38 @@ paths:
           content:
             application/json:
               schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - frigateUserAuth: []
+      x-required-role: camera
+      description: '**Access:** Authenticated user with access to the referenced camera.'
+  /{camera_name}/body-mask.mjpeg:
+    get:
+      tags:
+        - Media
+      summary: Body Mask Feed
+      description: |-
+        **Access:** Authenticated user with access to the referenced camera.
+
+        Stream detect frames with detected people's bodies covered, without altering recordings.
+      operationId: body_mask_feed__camera_name__body_mask_mjpeg_get
+      parameters:
+        - name: camera_name
+          in: path
+          required: true
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Camera Name
+      responses:
+        '200':
+          description: Successful Response
         '422':
           description: Validation Error
           content:
@@ -6075,7 +6534,9 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            anyOf:
+              - type: string
+              - type: 'null'
             title: Camera Name
         - name: frame_time
           in: path
@@ -6096,9 +6557,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
       security:
-        - frigateAdminAuth: []
-      x-required-role: admin
-      description: '**Access:** Admin role required.'
+        - frigateUserAuth: []
+      x-required-role: camera
+      description: '**Access:** Authenticated user with access to the referenced camera.'
   /{camera_name}/start/{start_ts}/end/{end_ts}/clip.mp4:
     get:
       tags:
@@ -7742,6 +8203,73 @@ paths:
       x-required-role: admin
 components:
   schemas:
+    ActivityIncident:
+      properties:
+        incident_id:
+          type: string
+          title: Incident Id
+        source_kind:
+          type: string
+          enum:
+            - live
+            - upload
+          title: Source Kind
+        source_id:
+          type: string
+          title: Source Id
+        track_id:
+          type: string
+          title: Track Id
+        action:
+          type: string
+          enum:
+            - possible_fall
+            - possible_slip
+          title: Action
+        onset_s:
+          type: number
+          title: Onset S
+        decision_s:
+          type: number
+          title: Decision S
+        status:
+          type: string
+          enum:
+            - active
+            - recovered
+            - ended_unobserved
+          title: Status
+        evidence_score:
+          type: number
+          title: Evidence Score
+        model_version:
+          type: string
+          title: Model Version
+        end_s:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: End S
+        schema_version:
+          type: integer
+          const: 1
+          title: Schema Version
+          default: 1
+      type: object
+      required:
+        - incident_id
+        - source_kind
+        - source_id
+        - track_id
+        - action
+        - onset_s
+        - decision_s
+        - status
+        - evidence_score
+        - model_version
+      title: ActivityIncident
+      description: Wire fields for a single action; updates retain the same 
+        incident ID.
     AppConfigSetBody:
       properties:
         requires_restart:
@@ -7797,6 +8325,11 @@ components:
             - type: 'null'
           title: Role
           default: viewer
+        camera_groups:
+          items:
+            type: string
+          type: array
+          title: Camera Groups
       type: object
       required:
         - username
@@ -7821,10 +8354,60 @@ components:
         role:
           type: string
           title: Role
+        camera_groups:
+          items:
+            type: string
+          type: array
+          title: Camera Groups
       type: object
       required:
         - role
       title: AppPutRoleBody
+    Assessment:
+      properties:
+        action:
+          type: string
+          enum:
+            - possible_fall
+            - possible_slip
+          title: Action
+        verdict:
+          type: string
+          enum:
+            - positive
+            - negative
+            - insufficient_evidence
+            - unavailable
+            - unvalidated
+          title: Verdict
+        model_version:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Model Version
+        evidence_score:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: Evidence Score
+        onset_s:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: Onset S
+        recovery_s:
+          anyOf:
+            - type: number
+            - type: 'null'
+          title: Recovery S
+      type: object
+      required:
+        - action
+        - verdict
+        - model_version
+      title: Assessment
+      description: Independent verdict for one action; evidence scores are not 
+        probabilities.
     AudioTranscriptionBody:
       properties:
         event_id:
@@ -8012,6 +8595,31 @@ components:
       required:
         - file
       title: Body_register_face_faces__name__register_post
+    CameraClock:
+      properties:
+        utc:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Utc
+        mode:
+          type: string
+          enum:
+            - manual
+            - ntp
+          title: Mode
+        ntp_server:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Ntp Server
+      type: object
+      required:
+        - utc
+        - mode
+        - ntp_server
+      title: CameraClock
     CameraSetBody:
       properties:
         value:
@@ -8118,6 +8726,147 @@ components:
         - role
       title: ChatMessage
       description: A single message in a chat conversation.
+    ClipJobAccepted:
+      properties:
+        id:
+          type: string
+          title: Id
+        status:
+          type: string
+          const: queued
+          title: Status
+          default: queued
+      type: object
+      required:
+        - id
+      title: ClipJobAccepted
+      description: Body of a successful HTTP 202 clip submission.
+    ClipJobResult:
+      properties:
+        id:
+          type: string
+          title: Id
+        status:
+          type: string
+          enum:
+            - queued
+            - running
+            - success
+            - failed
+            - cancelled
+          title: Status
+        progress_percent:
+          type: number
+          title: Progress Percent
+        classifiers:
+          items:
+            $ref: '#/components/schemas/Assessment'
+          type: array
+          title: Classifiers
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+        incidents:
+          items:
+            $ref: '#/components/schemas/ActivityIncident'
+          type: array
+          title: Incidents
+        error_code:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Error Code
+        objects:
+          $ref: '#/components/schemas/ClipObjectResults'
+        schema_version:
+          type: integer
+          const: 1
+          title: Schema Version
+          default: 1
+      type: object
+      required:
+        - id
+        - status
+        - progress_percent
+        - classifiers
+        - coverage
+        - incidents
+      title: ClipJobResult
+      description: |-
+        Poll response, JSON-serializable via dataclasses.asdict.
+
+        Classifier summaries are independent over the job's observed tracks. Use
+        insufficient_evidence for inadequate coverage, not negative. Progress is
+        analysis progress, not upload progress. Incident times are clip-relative.
+    ClipObjectResults:
+      properties:
+        detector_ran:
+          type: boolean
+          title: Detector Ran
+          default: false
+        sampled_frames:
+          type: integer
+          title: Sampled Frames
+          default: 0
+        labels:
+          items:
+            $ref: '#/components/schemas/ClipObjectSummary'
+          type: array
+          title: Labels
+          default: []
+        truncated:
+          type: boolean
+          title: Truncated
+          default: false
+      type: object
+      title: ClipObjectResults
+      description: A detector that did not run must not be mistaken for an empty
+        scene.
+    ClipObjectSummary:
+      properties:
+        label:
+          type: string
+          title: Label
+        detections:
+          type: integer
+          title: Detections
+        max_confidence:
+          type: number
+          title: Max Confidence
+        first_s:
+          type: number
+          title: First S
+        last_s:
+          type: number
+          title: Last S
+      type: object
+      required:
+        - label
+        - detections
+        - max_confidence
+        - first_s
+        - last_s
+      title: ClipObjectSummary
+      description: Detections of one label across sampled frames, not unique 
+        object counts.
+    Coverage:
+      properties:
+        seen:
+          type: integer
+          title: Seen
+        analyzed:
+          type: integer
+          title: Analyzed
+        dropped:
+          type: integer
+          title: Dropped
+      type: object
+      required:
+        - seen
+        - analyzed
+        - dropped
+      title: Coverage
+      description: Counts of eligible person samples; dropped samples never 
+        imply a negative.
     DayReview:
       properties:
         day:
@@ -8376,6 +9125,9 @@ components:
         has_snapshot:
           type: boolean
           title: Has Snapshot
+        retain_indefinitely:
+          type: boolean
+          title: Retain Indefinitely
         plus_id:
           anyOf:
             - type: string
@@ -8413,6 +9165,7 @@ components:
         - thumbnail
         - has_clip
         - has_snapshot
+        - retain_indefinitely
         - plus_id
         - model_hash
         - detector_type
@@ -9118,6 +9871,22 @@ components:
         - total_alert
         - total_detection
       title: Last24HoursReview
+    ManualClockUpdate:
+      properties:
+        mode:
+          type: string
+          const: manual
+          title: Mode
+        utc:
+          type: string
+          format: date-time
+          title: Utc
+      additionalProperties: false
+      type: object
+      required:
+        - mode
+        - utc
+      title: ManualClockUpdate
     MediaSyncBody:
       properties:
         dry_run:
@@ -9318,6 +10087,44 @@ components:
         - status
       title: MotionSearchStatusResponse
       description: Response containing job status and results.
+    NtpClockUpdate:
+      properties:
+        mode:
+          type: string
+          const: ntp
+          title: Mode
+        ntp_server:
+          type: string
+          title: Ntp Server
+      additionalProperties: false
+      type: object
+      required:
+        - mode
+        - ntp_server
+      title: NtpClockUpdate
+    PermittedHours:
+      properties:
+        start:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          title: Start
+        end:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          title: End
+        timezone:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Timezone
+      additionalProperties: false
+      type: object
+      required:
+        - start
+        - end
+        - timezone
+      title: PermittedHours
+      description: Daily half-open wall-clock interval in an explicit time zone.
     PlaybackSourceEnum:
       type: string
       enum:
@@ -9456,6 +10263,152 @@ components:
         - last24Hours
         - root
       title: ReviewSummaryResponse
+    Rule:
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 1
+          pattern: ^[^\r\n]+$
+          title: Name
+        enabled:
+          type: boolean
+          title: Enabled
+          default: false
+        rule_type:
+          type: string
+          enum:
+            - no_motion
+            - motion
+            - object_detected
+            - zone_enter
+            - zone_exit
+            - zone_occupied
+            - zone_vacant
+            - zone_after_hours
+            - possible_fall
+            - smoke_detected
+            - fire_detected
+            - loud_noise
+            - extended_loud_noise
+            - possible_glass_breaking
+            - possible_gunshot
+            - alarm_detected
+            - camera_offline
+            - camera_restored
+            - stream_frozen
+            - camera_obstructed
+            - camera_moved
+            - low_frame_rate
+            - recording_failure
+            - connection_instability
+            - extended_inactivity
+          title: Rule Type
+        camera:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Camera
+          default: all
+        zone:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Zone
+          default: entire_frame
+        object_type:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Object Type
+          default: any
+        severity:
+          type: string
+          enum:
+            - info
+            - warning
+            - critical
+          title: Severity
+          default: warning
+        duration_seconds:
+          type: integer
+          maximum: 2592000.0
+          minimum: 0.0
+          title: Duration Seconds
+        minimum_confidence:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Minimum Confidence
+          default: 0
+        audio_threshold_rms:
+          anyOf:
+            - type: integer
+              exclusiveMaximum: 32768.0
+              minimum: 0.0
+            - type: 'null'
+          title: Audio Threshold Rms
+        minimum_fps:
+          anyOf:
+            - type: number
+              maximum: 240.0
+              exclusiveMinimum: 0.0
+            - type: 'null'
+          title: Minimum Fps
+        disconnect_count:
+          anyOf:
+            - type: integer
+              maximum: 1000.0
+              minimum: 2.0
+            - type: 'null'
+          title: Disconnect Count
+        window_seconds:
+          anyOf:
+            - type: integer
+              maximum: 86400.0
+              minimum: 1.0
+            - type: 'null'
+          title: Window Seconds
+        permitted_hours:
+          anyOf:
+            - $ref: '#/components/schemas/PermittedHours'
+            - type: 'null'
+        schedule:
+          type: string
+          enum:
+            - always
+            - weekdays
+            - weekends
+          title: Schedule
+          default: always
+        cooldown_seconds:
+          type: integer
+          maximum: 2592000.0
+          minimum: 0.0
+          title: Cooldown Seconds
+          default: 1800
+        repeat_while_active:
+          type: boolean
+          title: Repeat While Active
+          default: false
+        notification_channels:
+          items:
+            type: string
+            enum:
+              - email
+              - push
+          type: array
+          maxItems: 2
+          minItems: 1
+          title: Notification Channels
+      additionalProperties: false
+      type: object
+      required:
+        - name
+        - rule_type
+        - notification_channels
+      title: Rule
+      description: Shared schema for the editor, API and evaluator.
     SeverityEnum:
       type: string
       enum:
@@ -9547,8 +10500,6 @@ components:
           title: Condition
         max_duration_minutes:
           type: integer
-          maximum: 1440.0
-          minimum: 1.0
           title: Max Duration Minutes
           default: 60
         labels:
@@ -9613,7 +10564,7 @@ components:
       name: frigate_token
       description: Authenticated session whose resolved role is 'admin'. The 
         session is established via the JWT cookie issued by POST /login, or via 
-        proxy auth headers (remote-user / remote-role) when Frigate runs behind 
+        proxy auth headers (remote-user / remote-role) when CameraAI runs behind
         an authenticating reverse proxy.
     frigateUserAuth:
       type: apiKey
@@ -9621,4 +10572,4 @@ components:
       name: frigate_token
       description: Any authenticated session (role 'viewer' or higher), 
         established via the JWT cookie issued by POST /login, or via proxy auth 
-        headers when Frigate runs behind an authenticating reverse proxy.
+        headers when CameraAI runs behind an authenticating reverse proxy.

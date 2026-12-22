@@ -1,10 +1,10 @@
 {
   "documentTitle": {
-    "default": "ترتیبات - فریگیٹ",
-    "authentication": "تصدیق کی ترتیبات - فریگیٹ",
-    "masksAndZones": "ماسک اور زون ایڈیٹر - فریگیٹ",
-    "motionTuner": "موشن ٹونر - فریگیٹ",
-    "object": "ڈی بگ - فریگیٹ",
-    "enrichments": "افزودگی کی ترتیبات - فریگیٹ"
+    "default": "ترتیبات - CameraAI",
+    "authentication": "تصدیق کی ترتیبات - CameraAI",
+    "masksAndZones": "ماسک اور زون ایڈیٹر - CameraAI",
+    "motionTuner": "موشن ٹونر - CameraAI",
+    "object": "ڈی بگ - CameraAI",
+    "enrichments": "افزودگی کی ترتیبات - CameraAI"
   }
 }

@@ -200,6 +200,15 @@ class TestBuildWebPushers(unittest.TestCase):
 
         self.assertEqual(len(pushers), 2)
 
+    def test_proxy_admin_requires_verified_registration(self):
+        sub = self._valid_keys_subscription(VALID_ENDPOINTS[0])
+        rows = [
+            sub,
+            {"owner": "other", "subscription": sub},
+            {"owner": "admin", "subscription": sub},
+        ]
+        self.assertEqual(len(_build_web_pushers("admin", rows, allow_legacy=False)), 1)
+
 
 class TestVapidAudience(unittest.TestCase):
     def test_uses_scheme_and_host(self):

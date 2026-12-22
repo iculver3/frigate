@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:11.044
+Settings is organized into collapsible groups covering UI settings, global configuration, cameras, enrichments, system, users, notifications, and maintenance.
+
+00:00:11.164 --> 00:00:13.982
+A group with more than one page starts collapsed.
+
+00:00:14.102 --> 00:00:19.094
+Camera pages are driven by the camera selected in the header, so pick one before editing.
+
+00:00:19.214 --> 00:00:25.571
+Non-admin accounts see a reduced set of pages and are returned to UI settings if they try to open an admin page.
+
+00:00:25.691 --> 00:00:28.815
+The current camera's name appears under the cameras group.
+
+00:00:29.500 --> 00:00:43.219
+Global pages set a default that applies to every camera, covering detection, objects, motion, FFmpeg, recording, snapshots, review, audio detection, live playback, and timestamp style.
+
+00:00:43.339 --> 00:00:47.402
+Camera pages set values for one camera and override the global ones.
+
+00:00:47.522 --> 00:00:56.215
+A dot next to a camera menu item means that section is overridden, and hovering it says whether the value comes from a profile or from the global configuration.
+
+00:00:57.000 --> 00:01:00.596
+Editing a section does not write to the configuration immediately.
+
+00:01:00.716 --> 00:01:05.039
+Your edits become pending, and an unsaved dot marks the section in the menu.
+
+00:01:05.159 --> 00:01:17.990
+When a pending change lives outside the page you are looking at, Save All and Undo All buttons appear in the header, along with a preview popover that lists each changed field, its scope, and its new value, with credentials masked.
+
+00:01:18.110 --> 00:01:20.300
+Undo All discards every pending edit.
+
+00:01:20.420 --> 00:01:23.651
+Save is blocked while any section has validation errors.
+
+00:01:24.500 --> 00:01:28.311
+Saving writes the pending overrides and refreshes the configuration.
+
+00:01:28.431 --> 00:01:34.621
+When a change requires a restart, the success toast includes a restart action that opens the restart dialog.
+
+00:01:34.741 --> 00:01:40.856
+If some sections save and others fail, you get a warning naming both counts rather than a single success message.
+
+00:01:40.976 --> 00:01:49.125
+Credentials in fields such as go2rtc stream sources are masked in the preview, so review the preview before saving anything sensitive.
+
+00:01:50.000 --> 00:01:58.009
+Profiles are named bundles of section overrides that you can apply to a camera, which is useful for switching a camera between modes of operation.
+
+00:01:58.129 --> 00:02:07.586
+On pages that support profiles, a dropdown in the header chooses which profile you are editing, and it indicates whether a profile already has data for that section.
+
+00:02:07.706 --> 00:02:15.795
+A profile override shows a colored dot, distinct from the global override dot, and you can delete that profile's section from the same menu.

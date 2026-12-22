@@ -27,16 +27,16 @@ test.describe("Auth — admin access @high", () => {
     ).toBeVisible({ timeout: 15_000 });
   });
 
-  test("admin /logs renders frigate tab", async ({ frigateApp }) => {
+  test("admin /logs renders CameraAI tab", async ({ frigateApp }) => {
     await frigateApp.goto("/logs");
-    await expect(systemTab(frigateApp, "frigate")).toBeVisible({
+    await expect(systemTab(frigateApp, "CameraAI")).toBeVisible({
       timeout: 5_000,
     });
   });
 });
 
 test.describe("Auth — viewer restrictions @high", () => {
-  for (const path of ["/system", "/config", "/logs"]) {
+  for (const path of ["/system", "/config", "/logs", "/alert-rules"]) {
     test(`viewer on ${path} sees AccessDenied`, async ({ frigateApp }) => {
       await frigateApp.installDefaults({ profile: viewerProfile() });
       await frigateApp.page.goto(path);
@@ -50,12 +50,15 @@ test.describe("Auth — viewer restrictions @high", () => {
     });
   }
 
-  test("viewer sees cameras on /", async ({ frigateApp }) => {
-    await frigateApp.installDefaults({ profile: viewerProfile() });
+  test("an unassigned viewer sees no cameras on /", async ({ frigateApp }) => {
+    await frigateApp.installDefaults({
+      profile: viewerProfile({ allowed_cameras: [] }),
+    });
     await frigateApp.page.goto("/");
     await expect(
-      frigateApp.page.locator("[data-camera='front_door']"),
-    ).toBeVisible({ timeout: 10_000 });
+      frigateApp.page.getByText("No Cameras Available", { exact: true }),
+    ).toBeVisible();
+    await expect(frigateApp.page.locator("[data-camera]")).toHaveCount(0);
   });
 
   test("viewer sees severity tabs on /review", async ({ frigateApp }) => {
@@ -91,7 +94,7 @@ test.describe("Auth — viewer nav restrictions (desktop) @high", () => {
     await frigateApp.installDefaults({ profile: viewerProfile() });
     await frigateApp.page.goto("/");
     await frigateApp.page.waitForSelector("#pageRoot", { timeout: 10_000 });
-    for (const href of ["/system", "/config", "/logs"]) {
+    for (const href of ["/system", "/config", "/logs", "/alert-rules"]) {
       await expect(
         frigateApp.page.locator(`aside a[href='${href}']`),
       ).toHaveCount(0);
@@ -158,6 +161,10 @@ test.describe("Auth: login redirect @high", () => {
     await requireLogin(frigateApp);
     await frigateApp.page.goto("/");
     await expect(frigateApp.page).toHaveURL("/login");
+    await expect(frigateApp.page).toHaveTitle("CameraAI");
+    await expect(
+      frigateApp.page.getByRole("img", { name: "CameraAI" }),
+    ).toBeVisible();
 
     await logIn(frigateApp);
     await expect(frigateApp.page).toHaveURL("/");

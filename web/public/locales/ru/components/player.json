@@ -2,7 +2,7 @@
   "noRecordingsFoundForThisTime": "Не найдено ни одной записи",
   "noPreviewFound": "Предпросмотр не найден",
   "submitFrigatePlus": {
-    "title": "Отправить этот кадр в Frigate+?",
+    "title": "Отправить этот кадр в Plus?",
     "submit": "Отправить",
     "previewError": "Не удалось загрузить предварительный просмотр снимка. Возможно, запись в данный момент недоступна."
   },
@@ -36,11 +36,11 @@
   },
   "toast": {
     "error": {
-      "submitFrigatePlusFailed": "Не удалось отправить кадр в Frigate+",
+      "submitFrigatePlusFailed": "Не удалось отправить кадр в Plus",
       "playRecordingsFailed": "Не удалось воспроизвести записи (ошибка {{code}}): {{message}}"
     },
     "success": {
-      "submittedFrigatePlus": "Кадр успешно загружен в Frigate+"
+      "submittedFrigatePlus": "Кадр успешно загружен в Plus"
     }
   },
   "cameraOff": "Камера выключена",

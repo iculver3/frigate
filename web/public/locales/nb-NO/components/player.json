@@ -23,7 +23,7 @@
   "noPreviewFound": "Ingen forhåndsvisning funnet",
   "noPreviewFoundFor": "Ingen forhåndsvisning funnet for {{cameraName}}",
   "submitFrigatePlus": {
-    "title": "Send dette bildet til Frigate+?",
+    "title": "Send dette bildet til Plus?",
     "submit": "Send",
     "previewError": "Kunne ikke laste forhåndsvisning av stillbilde. Opptaket er kanskje ikke tilgjengelig for øyeblikket."
   },
@@ -34,10 +34,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Bildet ble sendt til Frigate+"
+      "submittedFrigatePlus": "Bildet ble sendt til Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Kunne ikke sende bildet til Frigate+"
+      "submitFrigatePlusFailed": "Kunne ikke sende bildet til Plus"
     }
   },
   "cameraOff": "Kameraet er av"

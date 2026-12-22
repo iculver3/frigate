@@ -3,8 +3,8 @@ import { AuthContext } from "@/context/auth-context";
 
 export function useIsAdmin() {
   const { auth } = useContext(AuthContext);
-  const isAdmin =
-    (auth.isAuthenticated && auth.user?.role === "admin") ||
-    auth.user?.role === undefined;
-  return isAdmin;
+  return (
+    !auth.isLoading &&
+    (auth.user?.role === "admin" || (!auth.isAuthenticated && !auth.user))
+  );
 }

@@ -1,15 +1,15 @@
 {
   "documentTitle": {
-    "cameras": "Kamerastatistikk - Frigate",
-    "storage": "Lagringsstatistikk - Frigate",
+    "cameras": "Kamerastatistikk - CameraAI",
+    "storage": "Lagringsstatistikk - CameraAI",
     "logs": {
-      "frigate": "Frigate-logger - Frigate",
-      "go2rtc": "Go2RTC-logger - Frigate",
-      "nginx": "Nginx-logger - Frigate",
-      "websocket": "Meldingslogger - Frigate"
+      "frigate": "CameraAI-logger - CameraAI",
+      "go2rtc": "Go2RTC-logger - CameraAI",
+      "nginx": "Nginx-logger - CameraAI",
+      "websocket": "Meldingslogger - CameraAI"
     },
-    "general": "Generell statistikk - Frigate",
-    "enrichments": "Statistikk for utvidelser - Frigate"
+    "general": "Generell statistikk - CameraAI",
+    "enrichments": "Statistikk for utvidelser - CameraAI"
   },
   "logs": {
     "copy": {
@@ -125,7 +125,7 @@
     "recordings": {
       "earliestRecording": "Tidligste opptak tilgjengelig:",
       "title": "Opptak",
-      "tips": "Denne verdien representerer total lagringsplass brukt av opptakene i Frigates database. Frigate sporer ikke lagringsbruk for alle filer på disken din."
+      "tips": "Denne verdien representerer total lagringsplass brukt av opptakene i CameraAIs database. CameraAI sporer ikke lagringsbruk for alle filer på disken din."
     },
     "cameraStorage": {
       "storageUsed": "Lagringsbruk",
@@ -136,7 +136,7 @@
       "percentageOfTotalUsed": "Prosentandel av tilgjengelig",
       "unused": {
         "title": "Ubrukt",
-        "tips": "Denne verdien representerer kanskje ikke nøyaktig den ledige plassen Frigate har tilgang til, dersom det finnes andre filer lagret på disken. Frigate sporer kun lagring brukt av egne opptak."
+        "tips": "Denne verdien representerer kanskje ikke nøyaktig den ledige plassen CameraAI har tilgang til, dersom det finnes andre filer lagret på disken. CameraAI sporer kun lagring brukt av egne opptak."
       }
     },
     "title": "Lagring",

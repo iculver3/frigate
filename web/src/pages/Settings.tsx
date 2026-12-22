@@ -41,6 +41,7 @@ import FilterSwitch from "@/components/filter/FilterSwitch";
 import { ZoneMaskFilterButton } from "@/components/filter/ZoneMaskFilter";
 import { PolygonType } from "@/types/canvas";
 import CameraManagementView from "@/views/settings/CameraManagementView";
+import CameraClockSettingsView from "@/views/settings/CameraClockSettingsView";
 import MotionTunerView from "@/views/settings/MotionTunerView";
 import MasksAndZonesView from "@/views/settings/MasksAndZonesView";
 import UsersView from "@/views/settings/UsersView";
@@ -274,6 +275,7 @@ const SECTION_VIEWS = {
   cameraFaceRecognition: CameraFaceRecognitionSettingsPage,
   cameraLpr: CameraLprSettingsPage,
   cameraOnvif: CameraOnvifSettingsPage,
+  cameraClock: CameraClockSettingsView,
   cameraMqttConfig: CameraMqttConfigSettingsPage,
   cameraTimestampStyle: CameraTimestampStyleSettingsPage,
   integrationSemanticSearch: IntegrationSemanticSearchSettingsPage,
@@ -330,6 +332,7 @@ const CAMERA_SELECT_BUTTON_PAGES = [
   "cameraLpr",
   "cameraMqttConfig",
   "cameraOnvif",
+  "cameraClock",
   "cameraTimestampStyle",
   "masksAndZones",
   "motionTuner",

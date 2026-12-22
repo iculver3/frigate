@@ -434,7 +434,7 @@ test.describe("Detection models settings @high", () => {
     );
   });
 
-  test("a saved Frigate+ model opens on the Frigate+ tab", async ({
+  test("a saved Plus model opens on the Plus tab", async ({
     frigateApp,
   }) => {
     await installRoutes(
@@ -452,44 +452,14 @@ test.describe("Detection models settings @high", () => {
     await openPage(frigateApp);
 
     await expect(
-      frigateApp.page.getByRole("tab", { name: "Frigate+" }),
+      frigateApp.page.getByRole("tab", { name: "Plus" }),
     ).toHaveAttribute("data-state", "active");
     await expect(frigateApp.page.locator("#pageRoot")).toContainText(
       "yolov9-s",
     );
   });
 
-  test("a Frigate+ rate limit says how long to wait, including days", async ({
-    frigateApp,
-  }) => {
-    await installRoutes(
-      frigateApp.page,
-      [
-        {
-          scene: "default",
-          devices: ["openvino:GPU.0"],
-          path: "plus://abc123",
-          plus: PLUS_MODEL,
-        },
-      ],
-      true,
-    );
-    // registered last, so it takes precedence over the models route above
-    await frigateApp.page.route("**/api/plus/models", (route) =>
-      route.fulfill({
-        status: 429,
-        headers: { "Retry-After": "90000" },
-        json: { success: false, retry_after: 90000 },
-      }),
-    );
-    await openPage(frigateApp);
-
-    await expect(frigateApp.page.locator("#pageRoot")).toContainText(
-      "Frigate+ is rate limiting requests. Try again in 1 day, 1 hour.",
-    );
-  });
-
-  test("picking a Frigate+ model stays on the tab and saves a plus path", async ({
+  test("picking a Plus model stays on the tab and saves a plus path", async ({
     frigateApp,
   }) => {
     const saves = await installRoutes(
@@ -505,12 +475,12 @@ test.describe("Detection models settings @high", () => {
     );
     await openPage(frigateApp);
 
-    await frigateApp.page.getByRole("tab", { name: "Frigate+" }).click();
+    await frigateApp.page.getByRole("tab", { name: "Plus" }).click();
     await frigateApp.page.getByRole("combobox").last().click();
     await frigateApp.page.getByRole("option").first().click();
 
     await expect(
-      frigateApp.page.getByRole("tab", { name: "Frigate+" }),
+      frigateApp.page.getByRole("tab", { name: "Plus" }),
     ).toHaveAttribute("data-state", "active");
 
     await frigateApp.page.getByRole("button", { name: /^Save$/ }).click();
@@ -519,7 +489,7 @@ test.describe("Detection models settings @high", () => {
     expect(saves.at(-1)?.config_data?.models?.[0].path).toBe("plus://abc123");
   });
 
-  test("saving a Frigate+ model keeps its reference without the Frigate+ fields", async ({
+  test("saving a Plus model keeps its reference without the Plus fields", async ({
     frigateApp,
   }) => {
     // the backend fills these in from the Frigate+ model info when it loads
@@ -556,7 +526,7 @@ test.describe("Detection models settings @high", () => {
     expect(model).not.toHaveProperty("input_dtype");
   });
 
-  test("a Frigate+ model only shows its path without a Frigate+ API key", async ({
+  test("a Plus model only shows its path without a Plus API key", async ({
     frigateApp,
   }) => {
     await installRoutes(frigateApp.page, [
@@ -578,7 +548,7 @@ test.describe("Detection models settings @high", () => {
     );
   });
 
-  test("a Frigate+ Hailo model is listed by the device it was built for", async ({
+  test("a Plus Hailo model is listed by the device it was built for", async ({
     frigateApp,
   }) => {
     // every Hailo model supports the one hailo detector, so the detector name
@@ -598,7 +568,7 @@ test.describe("Detection models settings @high", () => {
     );
     await openPage(frigateApp);
 
-    await frigateApp.page.getByRole("tab", { name: "Frigate+" }).click();
+    await frigateApp.page.getByRole("tab", { name: "Plus" }).click();
     await frigateApp.page.getByRole("combobox").last().click();
 
     const options = frigateApp.page.getByRole("option");

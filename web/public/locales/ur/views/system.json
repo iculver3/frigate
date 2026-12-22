@@ -1,13 +1,13 @@
 {
   "documentTitle": {
-    "cameras": "کیمروں کے اعدادوشمار - فریگیٹ",
-    "storage": "اسٹوریج کے اعدادوشمار - فریگیٹ",
-    "general": "عمومی اعدادوشمار - فریگیٹ",
-    "enrichments": "افزودگی کے اعدادوشمار - فریگیٹ",
+    "cameras": "کیمروں کے اعدادوشمار - CameraAI",
+    "storage": "اسٹوریج کے اعدادوشمار - CameraAI",
+    "general": "عمومی اعدادوشمار - CameraAI",
+    "enrichments": "افزودگی کے اعدادوشمار - CameraAI",
     "logs": {
-      "frigate": "فریگیٹ لاگز - فریگیٹ",
-      "go2rtc": "Go2RTC لاگز - فریگیٹ",
-      "nginx": "Nginx لاگز - فریگیٹ"
+      "frigate": "CameraAI لاگز - CameraAI",
+      "go2rtc": "Go2RTC لاگز - CameraAI",
+      "nginx": "Nginx لاگز - CameraAI"
     }
   }
 }

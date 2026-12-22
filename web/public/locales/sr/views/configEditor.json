@@ -1,18 +1,18 @@
 {
-  "documentTitle": "Едитор конфигурације - Frigate",
-  "configEditor": "Едитор конфигурације",
-  "copyConfig": "Копирај конфигурацију",
-  "saveAndRestart": "Сачувај и поново покрени",
-  "saveOnly": "Само сачувај",
-  "confirm": "Изаћи без чувања?",
+  "documentTitle": "Editor Konfiguracije - CameraAI",
+  "configEditor": "Editor konfiguracije",
+  "copyConfig": "Kopiraj konfiguraciju",
+  "saveAndRestart": "Sačuvaj & Ponovo pokreni",
+  "saveOnly": "Samo sačuvaj",
+  "confirm": "Izađi bez čuvanja?",
   "toast": {
     "success": {
-      "copyToClipboard": "Конфигурација је копирана у привремену меморију."
+      "copyToClipboard": "Konfiguracija je kopirana u clipboard."
     },
     "error": {
       "savingError": "Грешка при чувању конфигурације"
     }
   },
-  "safeConfigEditor": "Уређивач конфигурације (Безбедан режим)",
-  "safeModeDescription": "Фригејт је у безбедном режиму због грешке при провери исправности конфигурације."
+  "safeConfigEditor": "Уређивач конфигурације (безбедан режим)",
+  "safeModeDescription": "CameraAI је у безбедном режиму због грешке при провери исправности конфигурације."
 }

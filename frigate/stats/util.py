@@ -333,6 +333,21 @@ def stats_snapshot(
             "audio_dBFS": round(camera_stats.audio_dBFS.value, 4),
             **connection_quality,
         }
+        if camera_config.fall_detection.enabled and stats_tracking.get(
+            "embeddings_metrics"
+        ):
+            # Manual PTZ moves do not stamp the frame motion ledger. Abstain
+            # on ONVIF-configured cameras until their viewpoint can be verified.
+            limit = camera_config.fall_detection.viewpoint_limit(
+                camera_config.onvif.host, camera_config.onvif.autotracking.enabled
+            )
+            activity = (
+                {"state": limit}
+                if limit
+                else stats_tracking["embeddings_metrics"].activity_status.get(name)
+            )
+            if activity:
+                stats["cameras"][name]["fall_detection"] = activity
 
     stats["detectors"] = get_detector_stats(stats_tracking)
     stats["camera_fps"] = round(total_camera_fps, 2)

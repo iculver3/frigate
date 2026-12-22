@@ -31,6 +31,7 @@ class AppPostUsersBody(BaseModel):
     username: str
     password: str
     role: str | None = "viewer"
+    camera_groups: list[str] = Field(default_factory=list)
 
 
 class AppPostLoginBody(BaseModel):
@@ -40,6 +41,7 @@ class AppPostLoginBody(BaseModel):
 
 class AppPutRoleBody(BaseModel):
     role: str
+    camera_groups: list[str] = Field(default_factory=list)
 
 
 class CameraSetBody(BaseModel):

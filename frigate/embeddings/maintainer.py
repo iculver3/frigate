@@ -5,6 +5,8 @@ import datetime
 import json
 import logging
 import threading
+import time
+from dataclasses import asdict
 from multiprocessing.synchronize import Event as MpEvent
 from typing import Any
 
@@ -59,6 +61,7 @@ from frigate.data_processing.real_time.custom_classification import (
     CustomStateClassificationProcessor,
 )
 from frigate.data_processing.real_time.face import FaceRealTimeProcessor
+from frigate.data_processing.real_time.fall_detection import LiveActivityProcessor
 from frigate.data_processing.real_time.license_plate import (
     LicensePlateRealTimeProcessor,
 )
@@ -98,6 +101,8 @@ GENAI_UPDATE_TOPICS = frozenset(
 class EmbeddingMaintainer(threading.Thread):
     """Handle embedding queue and post event updates."""
 
+    activity: LiveActivityProcessor | None = None
+
     def __init__(
         self,
         config: FrigateConfig,
@@ -107,6 +112,7 @@ class EmbeddingMaintainer(threading.Thread):
         super().__init__(name="embeddings_maintainer")
         self.config = config
         self.metrics = metrics
+        self._last_activity_stats = 0.0
         self._published_devices: dict[str, str] = {}
         self.embeddings = None
         self.config_updater = CameraConfigUpdateSubscriber(
@@ -116,12 +122,17 @@ class EmbeddingMaintainer(threading.Thread):
                 CameraConfigUpdateEnum.add,
                 CameraConfigUpdateEnum.remove,
                 CameraConfigUpdateEnum.detect,
+                CameraConfigUpdateEnum.enabled,
                 CameraConfigUpdateEnum.face_recognition,
+                CameraConfigUpdateEnum.fall_detection,
                 CameraConfigUpdateEnum.ffmpeg,
                 CameraConfigUpdateEnum.lpr,
                 CameraConfigUpdateEnum.motion,
                 CameraConfigUpdateEnum.objects,
+                CameraConfigUpdateEnum.onvif,
+                CameraConfigUpdateEnum.autotracking,
                 CameraConfigUpdateEnum.object_genai,
+                CameraConfigUpdateEnum.refresh,
                 CameraConfigUpdateEnum.review,
                 CameraConfigUpdateEnum.review_genai,
                 CameraConfigUpdateEnum.semantic_search,
@@ -338,6 +349,33 @@ class EmbeddingMaintainer(threading.Thread):
         if updated_topics.keys() & GENAI_UPDATE_TOPICS:
             self._sync_genai_processors()
 
+        if self.activity:
+            for topic in (
+                "add",
+                "remove",
+                "detect",
+                "enabled",
+                "fall_detection",
+                "ffmpeg",
+                "refresh",
+                "zones",
+                "onvif",
+                "autotracking",
+            ):
+                for camera in updated_topics.get(topic, []):
+                    self.activity.reset(camera)
+                    self.metrics.activity_status.pop(camera, None)
+            if updated_topics and not any(
+                c.enabled
+                and c.detect.enabled
+                and c.fall_detection.enabled
+                and not c.fall_detection.viewpoint_limit(
+                    c.onvif.host, c.onvif.autotracking.enabled
+                )
+                for c in self.config.cameras.values()
+            ):
+                self.activity.release_models()
+
     def run(self) -> None:
         """Maintain a SQLite-vec database for semantic search."""
         while not self.stop_event.is_set():
@@ -355,6 +393,8 @@ class EmbeddingMaintainer(threading.Thread):
             self._publish_runtime_devices()
 
         # Shutdown deferred processors
+        if self.activity:
+            self.activity.shutdown()
         for processor in self.realtime_processors:
             processor.shutdown()
 
@@ -386,6 +426,12 @@ class EmbeddingMaintainer(threading.Thread):
         if topic == "config/genai":
             self.config.genai = payload
             self.genai_manager.update_config(self.config)
+
+        if topic == "config/fall_detection":
+            self.config.fall_detection = payload
+            if self.activity:
+                self.activity.reconfigure(payload)
+                self.metrics.activity_status.clear()
 
         # Broadcast to all processors — each decides if the topic is relevant
         for processor in self.realtime_processors:
@@ -592,6 +638,9 @@ class EmbeddingMaintainer(threading.Thread):
 
             event_id, camera, updated_db = ended
 
+            if self.activity:
+                self.activity.expire(camera, event_id)
+
             # expire in realtime processors
             for processor in self.realtime_processors:
                 processor.expire_object(event_id, camera)
@@ -790,7 +839,7 @@ class EmbeddingMaintainer(threading.Thread):
         if topic is None:
             return
 
-        camera, frame_name, frame_time, _, motion_boxes, _ = data
+        camera, frame_name, frame_time, tracked_objects, motion_boxes, _ = data
 
         if not camera or camera not in self.config.cameras:
             return
@@ -808,7 +857,19 @@ class EmbeddingMaintainer(threading.Thread):
             c.enabled for c in self.config.classification.custom.values()
         )
 
-        if not dedicated_lpr_enabled and not has_enabled_custom:
+        activity_enabled = (
+            camera_config.enabled
+            and camera_config.detect.enabled
+            and camera_config.fall_detection.enabled
+            and not camera_config.fall_detection.viewpoint_limit(
+                camera_config.onvif.host, camera_config.onvif.autotracking.enabled
+            )
+        )
+        if (
+            not dedicated_lpr_enabled
+            and not has_enabled_custom
+            and not activity_enabled
+        ):
             # no active features that use this data
             return
 
@@ -816,10 +877,20 @@ class EmbeddingMaintainer(threading.Thread):
             frame_name, camera_config.frame_shape_yuv, frame_time
         )
 
-        if yuv_frame is None:
-            logger.debug(
-                "Unable to process dedicated LPR update because frame is unavailable."
+        if activity_enabled:
+            if self.activity is None:
+                self.activity = LiveActivityProcessor(self.config.fall_detection)
+            self.activity.submit_frame(
+                camera,
+                frame_time,
+                tracked_objects,
+                yuv_frame,
+                camera_config.fall_detection,
+                lambda: self.frame_manager.frame_is_current(frame_name, frame_time),
             )
+
+        if yuv_frame is None:
+            logger.debug("Unable to process video update because frame is unavailable")
             return
 
         for processor in self.realtime_processors:
@@ -837,6 +908,23 @@ class EmbeddingMaintainer(threading.Thread):
 
     def _process_deferred_results(self) -> None:
         """Drain results from deferred processors and perform IPC side-effects."""
+        if self.activity:
+            for incident in self.activity.drain():
+                payload = {
+                    "type": TrackedObjectUpdateTypesEnum.activity,
+                    "camera": incident.source_id,
+                    "id": incident.track_id,
+                    "timestamp": incident.decision_s,
+                    "incident": asdict(incident),
+                }
+                self.event_metadata_publisher.publish(
+                    payload, EventMetadataTypeEnum.activity.value
+                )
+                self.requestor.send_data("tracked_object_update", json.dumps(payload))
+            if time.monotonic() - self._last_activity_stats >= 1:
+                self.metrics.activity_status.update(self.activity.status())
+                self._last_activity_stats = time.monotonic()
+
         for processor in self.realtime_processors:
             results = processor.drain_results()
 

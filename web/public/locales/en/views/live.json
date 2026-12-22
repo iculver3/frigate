@@ -1,9 +1,20 @@
 {
+  "areaZoom": {
+    "in": "Zoom in on an area",
+    "select": "Drag a box on the video to zoom in. Press Escape to cancel.",
+    "out": "Zoom out to the previous view"
+  },
   "documentTitle": {
-    "default": "Live - Frigate",
-    "withCamera": "{{camera}} - Live - Frigate"
+    "default": "Live - CameraAI",
+    "withCamera": "{{camera}} - Live - CameraAI"
   },
   "lowBandwidthMode": "Low-bandwidth Mode",
+  "bodyMask": {
+    "label": "Mask",
+    "description": "Cover detected people except their faces in this live view only.",
+    "picture": "Live view with person bodies masked",
+    "unavailable": "Masked view unavailable. No unmasked video is shown."
+  },
   "twoWayTalk": {
     "enable": "Enable Two Way Talk",
     "disable": "Disable Two Way Talk",
@@ -18,6 +29,7 @@
     "disable": "Disable Camera Audio"
   },
   "ptz": {
+    "controls": "Pan, tilt, and zoom",
     "move": {
       "clickMove": {
         "label": "Click in the frame to center the camera",
@@ -166,7 +178,7 @@
       "resetStream": "Reset stream",
       "force": {
         "label": "Force low-bandwidth mode",
-        "desc": "Always play Frigate's built-in low-bandwidth feed instead of the selected stream. Works on any connection, but has lower quality and no audio."
+        "desc": "Always play CameraAI's built-in low-bandwidth feed instead of the selected stream. Works on any connection, but has lower quality and no audio."
       }
     },
     "playInBackground": {
@@ -178,7 +190,7 @@
     },
     "mode": "Streaming Technology",
     "technology": {
-      "description": "Choose your preferred streaming technology. Frigate may still fall back to low bandwidth mode on playback or network errors.",
+      "description": "Choose your preferred streaming technology. CameraAI may still fall back to low bandwidth mode on playback or network errors.",
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
@@ -228,7 +240,7 @@
   },
   "noCameras": {
     "title": "No Cameras Configured",
-    "description": "Get started by connecting a camera to Frigate.",
+    "description": "Get started by connecting a camera to CameraAI.",
     "buttonText": "Add Camera",
     "restricted": {
       "title": "No Cameras Available",
@@ -236,7 +248,7 @@
     },
     "default": {
       "title": "No Cameras Configured",
-      "description": "Get started by connecting a camera to Frigate.",
+      "description": "Get started by connecting a camera to CameraAI.",
       "buttonText": "Add Camera"
     },
     "group": {

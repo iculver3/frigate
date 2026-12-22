@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Istraži - Frigate",
+  "documentTitle": "Istraži - CameraAI",
   "generativeAI": "Generativni AI",
   "exploreMore": "Istražite više {{label}} objekata",
   "exploreIsUnavailable": {
@@ -16,7 +16,7 @@
       }
     },
     "downloadingModels": {
-      "context": "Фригејт преузима неопходне <em>embedding</em> моделе за подршку могућности Семантичке претраге. Ово може потрајати неколико минута, зависно од брзине Ваше мрежне везе.",
+      "context": "CameraAI преузима неопходне <em>embedding</em> моделе за подршку могућности Семантичке претраге. Ово може потрајати неколико минута, зависно од брзине Ваше мрежне везе.",
       "setup": {
         "visionModel": "Модел визије",
         "visionModelFeatureExtractor": "Екстрактор особина модела визије",

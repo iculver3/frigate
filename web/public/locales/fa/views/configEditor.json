@@ -1,8 +1,8 @@
 {
-  "documentTitle": "ویرایشگر کانفیگ - فریگیت",
+  "documentTitle": "ویرایشگر کانفیگ - CameraAI",
   "configEditor": "ویرایشگر کانفیگ",
   "safeConfigEditor": "ویرایشگر تنظیمات (حالت امن)",
-  "safeModeDescription": "فریگیت به دلیل خطا در صحت سنجی پیکربندی، در حالت امن می باشد.",
+  "safeModeDescription": "CameraAI به دلیل خطا در صحت سنجی پیکربندی، در حالت امن می باشد.",
   "copyConfig": "کپی پیکربندی",
   "saveAndRestart": "ذخیره و راه‌اندازی مجدد",
   "saveOnly": "فقط ذخیره",

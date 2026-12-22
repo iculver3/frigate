@@ -1,7 +1,7 @@
 {
   "time": {
     "untilForTime": "直到 {{time}}",
-    "untilForRestart": "直到 Frigate 重新啟動。",
+    "untilForRestart": "直到 CameraAI 重新啟動。",
     "untilRestart": "直到重新啟動",
     "ago": "{{timeAgo}}前",
     "last14": "過去 14 天",
@@ -35,7 +35,7 @@
     "s": "{{time}} 秒",
     "second_other": "{{time}} 秒",
     "formattedTimestamp": {
-      "12hour": "M 月 d 日 a h:mm:ss",
+      "12hour": "M 月 d 日 ah:mm:ss",
       "24hour": "M 月 d 日 HH:mm:ss"
     },
     "formattedTimestamp2": {
@@ -51,21 +51,21 @@
       "24hour": "HH:mm:ss"
     },
     "formattedTimestampMonthDayHourMinute": {
-      "12hour": "M 月 d 日 a h:mm",
+      "12hour": "M 月 d 日 ah:mm",
       "24hour": "M 月 d 日 HH:mm"
     },
     "formattedTimestampMonthDayYear": {
-      "12hour": "yyyy 年 MM 月 dd 日",
+      "12hour": "yy 年 MM 月 dd 日",
       "24hour": "yyyy 年 MM 月 dd 日"
     },
     "formattedTimestampMonthDayYearHourMinute": {
-      "12hour": "yyyy 年 M 月 d 日 a h:mm",
+      "12hour": "yyyy 年 M 月 d 日 ah:mm",
       "24hour": "yyyy 年 M 月 d 日 HH:mm"
     },
     "formattedTimestampMonthDay": "M 月 d 日",
     "formattedTimestampFilename": {
-      "12hour": "yy-MM-dd-h-mm-ss-a",
-      "24hour": "yy-MM-dd-HH-mm-ss"
+      "12hour": "yy 年 MM 月 dd 日 h 時 mm 分 ss 秒",
+      "24hour": "yy 年 MM 月 dd 日 HH 時 mm 分 ss 秒"
     },
     "inProgress": "處理中",
     "invalidStartTime": "無效的起始時間",
@@ -118,7 +118,7 @@
     "exitFullscreen": "退出全螢幕",
     "pictureInPicture": "子母畫面",
     "twoWayTalk": "雙向通話",
-    "cameraAudio": "攝影機音訊",
+    "cameraAudio": "鏡頭音訊",
     "on": "開",
     "off": "關",
     "edit": "編輯",
@@ -134,7 +134,7 @@
     "unselect": "取消選取",
     "export": "匯出",
     "deleteNow": "立即刪除",
-    "next": "下一步",
+    "next": "繼續",
     "continue": "繼續",
     "add": "新增",
     "applying": "應用中…",
@@ -142,7 +142,7 @@
     "copiedToClipboard": "已複製到剪貼簿",
     "modified": "已修改",
     "overridden": "已覆蓋",
-    "resetToGlobal": "重設為全域設定",
+    "resetToGlobal": "重設為全域性",
     "resetToDefault": "重設為預設",
     "saveAll": "儲存全部",
     "savingAll": "儲存全部中…",
@@ -227,18 +227,18 @@
     "help": "幫助",
     "documentation": {
       "title": "文件",
-      "label": "Frigate 文件"
+      "label": "CameraAI 文件"
     },
-    "restart": "重新啟動 Frigate",
+    "restart": "重新啟動 CameraAI",
     "live": {
       "title": "即時影像",
-      "allCameras": "所有攝影機",
+      "allCameras": "所有鏡頭",
       "cameras": {
-        "title": "攝影機",
-        "count_other": "{{count}} 個攝影機"
+        "title": "鏡頭",
+        "count_other": "{{count}} 個鏡頭"
       }
     },
-    "review": "審閱",
+    "review": "審核",
     "explore": "瀏覽",
     "export": "匯出",
     "uiPlayground": "UI 測試區",
@@ -272,7 +272,7 @@
     "title": "角色",
     "admin": "管理員",
     "viewer": "檢視者",
-    "desc": "管理員可以存取 Frigate UI 的全部功能。檢視者僅能查看攝影機影像、審閱項目及歷史紀錄。"
+    "desc": "管理員可以存取 CameraAI UI 的全部功能。檢視者僅能查看鏡頭影像、審核物件及歷史紀錄。"
   },
   "pagination": {
     "label": "分頁",
@@ -287,12 +287,12 @@
     "more": "更多頁面"
   },
   "accessDenied": {
-    "documentTitle": "拒絕存取 - Frigate",
+    "documentTitle": "拒絕存取 - CameraAI",
     "title": "拒絕存取",
     "desc": "你沒有瀏覽此頁面的權限。"
   },
   "notFound": {
-    "documentTitle": "找不到頁面 - Frigate",
+    "documentTitle": "找不到頁面 - CameraAI",
     "title": "404",
     "desc": "找不到頁面"
   },
@@ -305,7 +305,7 @@
   },
   "field": {
     "optional": "可選的",
-    "internalID": "在 Frigate 設定檔和資料庫使用的內部 ID"
+    "internalID": "在 CameraAI 設定檔和資料庫使用的內部 ID"
   },
   "information": {
     "pixels": "{{area}} 像素"

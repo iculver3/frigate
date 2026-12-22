@@ -15,9 +15,9 @@
       "title": "Optagelser skal være aktiveret"
     }
   },
-  "documentTitle": "Gennemse - Frigate",
+  "documentTitle": "Gennemse - CameraAI",
   "recordings": {
-    "documentTitle": "Optagelser - Frigate"
+    "documentTitle": "Optagelser - CameraAI"
   },
   "calendarFilter": {
     "last24Hours": "Sidste 24 timer"

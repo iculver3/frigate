@@ -15,9 +15,10 @@ from frigate.config import (
     FrigateConfig,
     ZoomingModeEnum,
 )
-from frigate.const import CLIPS_DIR, THUMB_DIR
+from frigate.const import ALERT_FRAME_MAX_AGE, CLIPS_DIR, THUMB_DIR
 from frigate.ptz.autotrack import PtzAutoTracker, calculate_max_target_box
 from frigate.track.tracked_object import TrackedObject
+from frigate.util.body_mask import PersonMask, mask_person_bodies
 from frigate.util.image import (
     SharedMemoryFrameManager,
     draw_box_with_label,
@@ -47,9 +48,11 @@ class CameraState:
         self.frame_cache: dict[float, dict[str, Any]] = {}
         self.zone_objects: defaultdict[str, list[Any]] = defaultdict(list)
         self._current_frame = np.zeros(self.camera_config.frame_shape_yuv, np.uint8)
+        self._person_masks: tuple[PersonMask, ...] | None = None
         self._last_frame_shape: tuple[int, int] = self.camera_config.frame_shape_yuv
         self.current_frame_lock = threading.Lock()
         self.current_frame_time = 0.0
+        self.quiet_since: float | None = None
         self.motion_boxes: list[tuple[int, int, int, int]] = []
         self.regions: list[tuple[int, int, int, int]] = []
         self.previous_frame_id: str | None = None
@@ -85,6 +88,19 @@ class CameraState:
             self.lpr_min_obj_area = self.camera_config.lpr.min_area * 20
 
     def get_current_frame(self, draw_options: dict[str, Any] = {}) -> np.ndarray:
+        if draw_options.get("person_bodies"):
+            with self.current_frame_lock:
+                # The writer replaces this array, never mutates it. cvtColor
+                # allocates a private BGR image after the lock is released.
+                source, people = self._current_frame, self._person_masks
+            if people is None:
+                return np.zeros(
+                    (source.shape[0] * 2 // 3, source.shape[1], 3), np.uint8
+                )
+            frame = cv2.cvtColor(source, cv2.COLOR_YUV2BGR_I420)
+            mask_person_bodies(frame, people)
+            return frame
+
         with self.current_frame_lock:
             frame_copy = np.copy(self._current_frame)
             frame_time = self.current_frame_time
@@ -315,10 +331,13 @@ class CameraState:
         # boxes don't leak through end-callbacks
         current_shape = self.camera_config.frame_shape_yuv
         if current_shape != self._last_frame_shape:
+            for callback in self.callbacks["zone_reset"]:
+                callback()
             logger.debug(
                 f"{self.name}: detect resolution changed {self._last_frame_shape} -> {current_shape}, dropping tracked state"
             )
             with self.current_frame_lock:
+                self.quiet_since = None
                 self.tracked_objects.clear()
                 self.motion_boxes = []
                 self.regions = []
@@ -345,8 +364,12 @@ class CameraState:
         current_detections: dict[str, dict[str, Any]],
         motion_boxes: list[tuple[int, int, int, int]],
         regions: list[tuple[int, int, int, int]],
+        person_masks: tuple[PersonMask, ...] | None = None,
+        detection_enabled: bool = False,
     ) -> None:
         if self._discard_stale_resolution_state(current_detections):
+            for callback in self.callbacks["zone_reset"]:
+                callback()
             return
 
         current_frame = self.frame_manager.get(
@@ -497,11 +520,14 @@ class CameraState:
             "objects": [],
         }
 
+        person_present = False
         for obj in tracked_objects.values():
             object_type = obj.obj_data["label"]
             active = obj.is_active()
 
             if not obj.false_positive:
+                if object_type == "person" and obj.obj_data.get("end_time") is None:
+                    person_present = True
                 label = object_type
                 sub_label = None
 
@@ -599,11 +625,41 @@ class CameraState:
             self.motion_boxes = motion_boxes
             self.regions = regions
 
+            previous_time = self.current_frame_time
             if current_frame is not None:
                 self.current_frame_time = frame_time
                 self._current_frame = np.copy(current_frame)
+                self._person_masks = (
+                    person_masks
+                    if person_masks is not None
+                    and self.frame_manager.frame_is_current(frame_name, frame_time)
+                    else None
+                )
+
+            # A non-None mask snapshot means person tracking ran on this exact
+            # frame. Use confirmed tracks, not the mask boxes, to judge presence.
+            if (
+                current_frame is None
+                or self._person_masks is None
+                or not self.camera_config.motion.enabled
+                or motion_boxes
+                or person_present
+            ):
+                self.quiet_since = None
+            elif self.quiet_since is None or not (
+                0 < frame_time - previous_time < ALERT_FRAME_MAX_AGE
+            ):
+                self.quiet_since = frame_time
 
             self.previous_frame_id = frame_name
+
+        for callback in self.callbacks["zone_frame"]:
+            callback(
+                frame_time,
+                tracked_objects,
+                detection_enabled and current_frame is not None,
+                frame_name,
+            )
 
     def send_mqtt_snapshot(self, new_obj: TrackedObject, object_type: str) -> None:
         for c in self.callbacks["snapshot"]:

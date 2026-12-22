@@ -379,7 +379,7 @@ def get_tool_definitions(
     filters relate to each other, is stated once in the system prompt so the
     guidance is not paid for twice on every request.
 
-    Each definition carries a Frigate-only `access` field ("read" or "write");
+    Each definition carries a CameraAI-only `access` field ("read" or "write");
     write tools pause for user approval in the chat loop. Strip it with
     `strip_tool_access` before sending the list to a provider.
     """
@@ -927,7 +927,7 @@ def build_chat_system_prompt(
             "When the user's request matches one of these classifications, set the search_objects `attribute` field to the matching label (case-sensitive) rather than using `semantic_query`. Reserve `semantic_query` for descriptive phrases outside the configured attribute labels."
         )
 
-    return f"""You are a helpful assistant for Frigate, a security camera NVR system. You help users answer questions about their cameras, detected objects, and events.
+    return f"""You are a helpful assistant for CameraAI, a security camera NVR system. You help users answer questions about their cameras, detected objects, and events.
 
 Current server local date and time: {current_date_str} at {current_time_str}
 

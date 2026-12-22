@@ -199,9 +199,9 @@ def count(description: str) -> Any:
 
 
 class InstallSection(AnalyticsModel):
-    version: str = metric("Frigate version string", max_length=32)
+    version: str = metric("CameraAI version string", max_length=32)
     image_variant: ImageVariant = metric("Published image the install runs")
-    install_type: InstallType = metric("How Frigate is installed")
+    install_type: InstallType = metric("How CameraAI is installed")
     arch: Arch = metric("CPU architecture")
     kernel: str = metric(
         "Host kernel as major.minor", pattern=r"^(\d{1,3}\.\d{1,3}|unknown)$"
@@ -384,7 +384,7 @@ class FeaturesSection(AnalyticsModel):
     users: dict[UserRole, int] = metric("Users by role")
     camera_groups: int = count("Camera groups")
     profiles: int = count("Profiles")
-    plus_api_key: bool = metric("Whether a Frigate+ API key is set", public=False)
+    plus_api_key: bool = metric("Whether a Plus API key is set", public=False)
 
 
 class NoticeCounts(AnalyticsModel):
@@ -394,7 +394,7 @@ class NoticeCounts(AnalyticsModel):
 
 
 class HealthSection(AnalyticsModel):
-    uptime_hours: int = count("Hours since Frigate started")
+    uptime_hours: int = count("Hours since CameraAI started")
     cpu_percent: int = metric("System CPU use at send time", ge=0, le=100)
     enrichment_ms: dict[EnrichmentTiming, float] = metric(
         "Mean enrichment inference times in milliseconds"

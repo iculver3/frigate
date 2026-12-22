@@ -1,0 +1,55 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:12.173
+Object classification trains a custom model that runs on tracked objects to identify a finer category or attribute, for example delivery person versus resident, or whether someone is wearing a helmet.
+
+00:00:12.293 --> 00:00:25.049
+Results appear in the Tracked Object Details pane in Explore, on the tracked object details MQTT topic, in Home Assistant sensors through the official integration, and in the HTTP API event endpoints.
+
+00:00:25.169 --> 00:00:29.434
+Open the Classification page from the main navigation as an administrator.
+
+00:00:30.000 --> 00:00:40.609
+In the Create New Classification dialog you name the model, pick Object as the type, choose the object label to classify, choose the classification type, and define your classes.
+
+00:00:40.729 --> 00:00:46.437
+A sub label is applied to the object's sub_label field and is ideal for a single specific identity.
+
+00:00:46.557 --> 00:00:52.568
+An attribute is added as metadata, which is ideal when several attributes can coexist independently.
+
+00:00:52.688 --> 00:01:00.963
+A tracked object can only have one sub label, so if you also use triggers or face recognition, the attribute type avoids a conflict.
+
+00:01:01.500 --> 00:01:11.032
+The system generates example images from detected objects matching your selected label, and you are guided through each class one at a time to select which images represent it.
+
+00:01:11.152 --> 00:01:18.800
+Any images you do not assign to a specific class become the none class when you finish the last class, and training then begins automatically.
+
+00:01:18.920 --> 00:01:28.843
+If examples for some classes do not appear, you can continue anyway, because new images show up later in Recent Classifications and you can classify them then and retrain.
+
+00:01:29.500 --> 00:01:40.048
+Diversity matters far more than volume, and selecting dozens of nearly identical images is one of the fastest ways to degrade a model, which is why there is no bulk training in the interface.
+
+00:01:40.168 --> 00:01:50.038
+When images appear in Recent Classifications, prioritize ones scoring below ninety to a hundred percent, or ones captured in new lighting, weather, or distance.
+
+00:01:50.158 --> 00:02:01.360
+Keep your largest class within about three times the count of your smallest, otherwise the model becomes biased toward the dominant class, and aim for crops of at least one hundred by one hundred pixels.
+
+00:02:02.000 --> 00:02:05.973
+Sub labels and attributes are only assigned when two conditions are met.
+
+00:02:06.093 --> 00:02:15.159
+Each classification attempt must meet or exceed the configured threshold, which defaults to zero point eight and can be adjusted in the YAML configuration.
+
+00:02:15.279 --> 00:02:20.745
+Then, after at least three attempts, sixty percent of them must agree on the same class.
+
+00:02:20.865 --> 00:02:24.415
+If the consensus class is none, no assignment is made.
+
+00:02:24.535 --> 00:02:29.514
+This two step check is what prevents a single confusing frame from mislabeling an object.

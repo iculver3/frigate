@@ -1,9 +1,9 @@
 {
   "documentTitle": {
-    "default": "Direkte - Frigate"
+    "default": "Direkte - CameraAI"
   },
   "lowBandwidthMode": "Lav båndbreddemodus",
-  "documentTitle.withCamera": "{{camera}} - Direkte - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Direkte - CameraAI",
   "ptz": {
     "move": {
       "clickMove": {
@@ -180,7 +180,7 @@
   },
   "noCameras": {
     "title": "Ingen kameraer konfigurert",
-    "description": "Kom i gang ved å koble et kamera til Frigate.",
+    "description": "Kom i gang ved å koble et kamera til CameraAI.",
     "buttonText": "Legg til kamera",
     "restricted": {
       "title": "Ingen kameraer tilgjengelig",
@@ -188,7 +188,7 @@
     },
     "default": {
       "title": "Ingen kameraer konfigurert",
-      "description": "Kom i gang ved å koble et kamera til Frigate.",
+      "description": "Kom i gang ved å koble et kamera til CameraAI.",
       "buttonText": "Legg til kamera"
     },
     "group": {

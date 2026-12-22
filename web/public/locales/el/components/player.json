@@ -3,7 +3,7 @@
   "noPreviewFound": "Δεν βρέθηκε προεπισκόπηση",
   "noPreviewFoundFor": "Δεν βρέθηκε προεπισκόπηση για {{cameraName}}",
   "submitFrigatePlus": {
-    "title": "Να υποβληθεί αυτό το καρέ στο Frigate+;",
+    "title": "Να υποβληθεί αυτό το καρέ στο Plus;",
     "submit": "Υποβολή"
   },
   "livePlayerRequiredIOSVersion": "iOS 17.1 ή μεγαλύτερο χρειάζεται για αυτό τον τύπο του live stream.",
@@ -33,10 +33,10 @@
   },
   "toast": {
     "success": {
-      "submittedFrigatePlus": "Επιτυχής αποστολή εικόνας στο Frigate+"
+      "submittedFrigatePlus": "Επιτυχής αποστολή εικόνας στο Plus"
     },
     "error": {
-      "submitFrigatePlusFailed": "Αποτυχία αποστολής εικόνας στο Frigate+"
+      "submitFrigatePlusFailed": "Αποτυχία αποστολής εικόνας στο Plus"
     }
   }
 }

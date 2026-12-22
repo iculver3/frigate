@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.619
+Exports are how you keep a specific piece of footage permanently.
+
+00:00:03.739 --> 00:00:10.662
+Your recordings follow the retention settings, so once footage ages past its window it is deleted to free disk space.
+
+00:00:10.782 --> 00:00:16.537
+An export saves a copy of a chosen time range to a separate location that retention never removes.
+
+00:00:16.657 --> 00:00:24.179
+That is the answer to how do I stop CameraAI+ from deleting an important clip, without raising retention for an entire camera.
+
+00:00:25.000 --> 00:00:27.506
+There are two main ways to create an export.
+
+00:00:27.626 --> 00:00:35.337
+From Review, right-click or long-press a review item and choose Export from the header menu, or select several items and export them together.
+
+00:00:35.457 --> 00:00:49.146
+From History, open the Actions menu and choose Export, then pick a preset duration such as the last one, four, eight, twelve, or twenty-four hours, enter a custom start and end time, or drag the timeline handles.
+
+00:00:49.266 --> 00:00:53.408
+A multi-camera option exports the same range across several cameras.
+
+00:00:54.000 --> 00:00:58.449
+All of your exports live on the Exports page, where you can search by name.
+
+00:00:58.569 --> 00:01:04.825
+Each export can be played in the browser, downloaded, shared as a direct link, renamed, or deleted.
+
+00:01:04.945 --> 00:01:10.279
+Deleting is the only way an export is removed, so be aware that they accumulate over time.
+
+00:01:10.399 --> 00:01:17.467
+Exports are stored under the media exports directory, separate from your recordings and not counted against recording retention.
+
+00:01:18.000 --> 00:01:24.672
+A case groups related exports together, for example all the clips from a single incident across multiple cameras.
+
+00:01:24.792 --> 00:01:32.531
+On the Exports page you can create a case with a name and description, add existing exports to it, or create a new case while exporting.
+
+00:01:32.651 --> 00:01:38.154
+To download several exports as a zip archive, add them to a case and use the Download button there.
+
+00:01:38.274 --> 00:01:45.922
+Exports that belong to no case appear under Uncategorized Exports, and deleting a case can keep those exports or delete them with it.

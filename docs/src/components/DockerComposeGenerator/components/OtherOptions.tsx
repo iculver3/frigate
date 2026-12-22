@@ -1,3 +1,4 @@
+import Link from "@docusaurus/Link";
 import React, { useMemo } from "react";
 import CodeInline from "@theme/CodeInline";
 import styles from "../styles.module.css";
@@ -90,9 +91,9 @@ export default function OtherOptions({
           ) : (
             <p className={styles.helpText}>
               See{" "}
-              <a href="/frigate/installation#calculating-required-shm-size">
+              <Link to="/troubleshooting/common_errors/#shared-memory-calculator">
                 calculating required SHM size
-              </a>{" "}
+              </Link>{" "}
               for the correct value.
             </p>
           )}
@@ -113,7 +114,7 @@ export default function OtherOptions({
             Optional. You can specify{" "}
             <CodeInline>{"{FRIGATE_RTSP_PASSWORD}"}</CodeInline>{" "}
             in the config file to reference camera stream passwords. This is NOT
-            the Frigate login password.
+            the CameraAI login password.
           </p>
         </div>
       </div>

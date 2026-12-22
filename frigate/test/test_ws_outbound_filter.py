@@ -5,6 +5,7 @@ import threading
 import unittest
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 from frigate.comms.ws import (
     _WS_BLOCKED_TOPICS,
@@ -13,10 +14,9 @@ from frigate.comms.ws import (
     _collect_zone_names,
     _extract_payload_camera,
     _materialize_for_ws,
-    _ws_allowed_cameras,
-    _ws_is_unrestricted,
 )
 from frigate.config import FrigateConfig
+from frigate.output.ws_auth import ws_allowed_cameras, ws_is_unrestricted
 
 
 def _build_config(
@@ -240,38 +240,38 @@ class TestWsRoleHelpers(unittest.TestCase):
         self.config = _build_config()
 
     def test_admin_is_unrestricted(self):
-        self.assertTrue(_ws_is_unrestricted(_ws("admin"), self.config))
+        self.assertTrue(ws_is_unrestricted(_ws("admin"), self.config))
 
-    def test_viewer_is_unrestricted(self):
-        self.assertTrue(_ws_is_unrestricted(_ws("viewer"), self.config))
+    def test_viewer_is_not_unrestricted(self):
+        self.assertFalse(ws_is_unrestricted(_ws("viewer"), self.config))
 
     def test_restricted_role_is_not_unrestricted(self):
-        self.assertFalse(_ws_is_unrestricted(_ws("house_only"), self.config))
+        self.assertFalse(ws_is_unrestricted(_ws("house_only"), self.config))
 
     def test_missing_role_is_not_unrestricted(self):
-        self.assertFalse(_ws_is_unrestricted(_ws(None), self.config))
+        self.assertFalse(ws_is_unrestricted(_ws(None), self.config))
 
     def test_unknown_role_is_not_unrestricted(self):
-        self.assertFalse(_ws_is_unrestricted(_ws("ghost"), self.config))
+        self.assertFalse(ws_is_unrestricted(_ws("ghost"), self.config))
 
     def test_admin_allowed_cameras_is_all(self):
         self.assertEqual(
-            _ws_allowed_cameras(_ws("admin"), self.config),
+            ws_allowed_cameras(_ws("admin"), self.config),
             {"front_door", "back_door", "garage"},
         )
 
     def test_restricted_role_allowed_cameras_is_subset(self):
         self.assertEqual(
-            _ws_allowed_cameras(_ws("house_only"), self.config),
+            ws_allowed_cameras(_ws("house_only"), self.config),
             {"front_door", "back_door"},
         )
 
     def test_missing_role_allowed_cameras_is_empty(self):
-        self.assertEqual(_ws_allowed_cameras(_ws(None), self.config), set())
+        self.assertEqual(ws_allowed_cameras(_ws(None), self.config), set())
 
     def test_multi_role_union_grants_widest(self):
         self.assertEqual(
-            _ws_allowed_cameras(_ws("house_only,admin"), self.config),
+            ws_allowed_cameras(_ws("house_only,admin"), self.config),
             {"front_door", "back_door", "garage"},
         )
 
@@ -727,6 +727,19 @@ class TestPublishEndToEnd(unittest.TestCase):
         self.client.publish("events", json.dumps({"after": {"camera": "garage"}}))
         self.assertEqual(len(self.admin.sent), 1)
         self.assertEqual(len(self.restricted.sent), 0)
+
+    def test_queued_viewer_message_is_scoped_at_delivery(self):
+        viewer = _CapturingWs("viewer")
+        viewer.environ["HTTP_REMOTE_USER"] = "alice"
+        self.client.websocket_server = _FakeServer(_FakeManager([viewer]))
+        with patch(
+            "frigate.output.ws_auth.allowed_cameras", return_value=["garage"]
+        ) as scope:
+            self.client.publish("garage/detect/state", "ON")
+            self.assertEqual(len(viewer.sent), 1)
+            scope.return_value = []
+            self.assertIsNone(viewer.sent[0]())
+            scope.assert_called_with(self.config, "viewer", "alice")
 
     def test_camera_activity_reshaped_per_recipient(self):
         self.client.publish(

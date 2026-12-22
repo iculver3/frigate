@@ -18,7 +18,7 @@ import requests
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from joserfc import jwt
-from peewee import DoesNotExist
+from peewee import Case, DoesNotExist, IntegrityError, fn
 from slowapi import Limiter
 
 from frigate.api.defs.request.app_body import (
@@ -39,6 +39,8 @@ from frigate.config import AuthConfig, ProxyConfig
 from frigate.const import CONFIG_DIR, JWT_SECRET_ENV_VAR, PASSWORD_HASH_ALGORITHM
 from frigate.models import User
 from frigate.notices import raise_notice
+from frigate.util.camera_access import UNIDENTIFIED_VIEWER
+from frigate.util.camera_access import allowed_cameras as resolve_cameras
 from frigate.util.live_streams import is_transcode_stream_name
 from frigate.util.origin import origin_allowed
 
@@ -766,11 +768,8 @@ def auth(request: Request):
         # pass the user header value from the upstream proxy if a mapping is specified
         # or use viewer if none are specified
         user_header = proxy_config.header_map.user
-        success_response.headers["remote-user"] = (
-            request.headers.get(user_header, default="viewer")
-            if user_header
-            else "viewer"
-        )
+        proxy_user = request.headers.get(user_header) if user_header else None
+        success_response.headers["remote-user"] = proxy_user or "viewer"
 
         # parse header and resolve a valid role
         config_roles_set = set(auth_config.roles.keys())
@@ -780,9 +779,14 @@ def auth(request: Request):
             logger.debug("Resolved role is 'none', denying access")
             return Response("", status_code=403)
 
+        if role == "viewer" and not proxy_user:
+            # No trusted identity: never borrow an actual account named "viewer".
+            success_response.headers["remote-user"] = UNIDENTIFIED_VIEWER
         success_response.headers["remote-role"] = role
 
-        deny_status = deny_response_for_media_uri(original_url, role, frigate_config)
+        deny_status = deny_response_for_media_uri(
+            original_url, role, frigate_config, proxy_user
+        )
         if deny_status is not None:
             return Response("", status_code=deny_status)
 
@@ -878,8 +882,11 @@ def auth(request: Request):
 
         success_response.headers["remote-user"] = user
         success_response.headers["remote-role"] = role
+        success_response.headers["remote-auth-native"] = "1"
 
-        deny_status = deny_response_for_media_uri(original_url, role, frigate_config)
+        deny_status = deny_response_for_media_uri(
+            original_url, role, frigate_config, user
+        )
         if deny_status is not None:
             return Response("", status_code=deny_status)
 
@@ -900,12 +907,10 @@ def auth(request: Request):
     description="Returns the current authenticated user's profile including username, role, and allowed cameras. This endpoint requires authentication and returns information about the user's permissions.",
 )
 def profile(request: Request):
-    username = request.headers.get("remote-user", "viewer")
+    username = request.headers.get("remote-user", UNIDENTIFIED_VIEWER)
     role = request.headers.get("remote-role", "viewer")
 
-    all_camera_names = set(request.app.frigate_config.cameras.keys())
-    roles_dict = request.app.frigate_config.auth.roles
-    allowed_cameras = User.get_allowed_cameras(role, roles_dict, all_camera_names)
+    allowed_cameras = resolve_cameras(request.app.frigate_config, role, username)
 
     response = JSONResponse(
         content={"username": username, "role": role, "allowed_cameras": allowed_cameras}
@@ -969,17 +974,27 @@ def login(request: Request, body: AppPostLoginBody):
 
     remote_addr = get_remote_addr(request)
 
-    try:
-        db_user: User = User.get_by_id(user)
-    except DoesNotExist:
+    db_user = User.get_or_none(User.username == user)
+    if db_user is None:
+        # Existing accounts that differ only by case must use their exact spelling.
+        matches = list(
+            User.select().where(fn.LOWER(User.username) == fn.LOWER(user)).limit(2)
+        )
+        if len(matches) == 1:
+            db_user = matches[0]
+
+    if db_user is None:
         # Hash anyway so response timing doesn't reveal which usernames exist
         hash_password(
             password, iterations=request.app.frigate_config.auth.hash_iterations
         )
-        logger.warning(f"Login failed for unknown user '{user}' from {remote_addr}")
+        logger.warning(
+            "Login failed for unknown or ambiguous user '%s' from %s", user, remote_addr
+        )
         failed_logins.record(user, time.time())
         return JSONResponse(content={"message": "Login failed"}, status_code=401)
 
+    user = db_user.username
     password_hash = db_user.password_hash
     if verify_password(password, password_hash):
         role = db_user.role
@@ -1020,13 +1035,28 @@ def login(request: Request, body: AppPostLoginBody):
     "/users",
     dependencies=[Depends(require_role(["admin"]))],
     summary="Get all users",
-    description="Returns a list of all users with their usernames and roles. Requires admin role. Each user object contains the username and assigned role.",
+    description="Lists usernames, roles and assigned camera groups. Requires admin role.",
 )
 def get_users():
-    exports = (
-        User.select(User.username, User.role).order_by(User.username).dicts().iterator()
+    users = (
+        User.select(User.username, User.role, User.camera_groups)
+        .order_by(User.username)
+        .dicts()
     )
-    return JSONResponse([e for e in exports])
+    return JSONResponse(list(users))
+
+
+def _validated_camera_groups(
+    request: Request, role: str, groups: list[str]
+) -> list[str]:
+    if groups and role != "viewer":
+        raise HTTPException(
+            status_code=400, detail="Only viewers may be assigned camera groups"
+        )
+    configured = request.app.frigate_config.camera_groups
+    if any(name not in configured for name in groups):
+        raise HTTPException(status_code=400, detail="Unknown camera group")
+    return list(dict.fromkeys(groups))
 
 
 @router.post(
@@ -1060,16 +1090,23 @@ def create_user(
         )
 
     role = body.role or "viewer"
+    groups = _validated_camera_groups(request, role, body.camera_groups)
     password_hash = hash_password(body.password, iterations=HASH_ITERATIONS)
-    User.insert(
-        {
-            User.username: body.username,
-            User.password_hash: password_hash,
-            User.role: role,
-            User.password_changed_at: datetime.now(),
-            User.notification_tokens: [],
-        }
-    ).execute()
+    try:
+        User.insert(
+            username=body.username,
+            password_hash=password_hash,
+            role=role,
+            camera_groups=groups,
+            password_changed_at=datetime.now(),
+            notification_tokens=[],
+        ).execute()
+    except IntegrityError:
+        if User.get_or_none(User.username == body.username) is None:
+            raise
+        return JSONResponse(
+            content={"message": "Username already exists"}, status_code=409
+        )
     refresh_user_session(request, body.username)
     request.app.config_publisher.publisher.publish("config/auth", None)
     return JSONResponse(content={"username": body.username})
@@ -1199,8 +1236,7 @@ async def update_role(
         return current_user
 
     current_role = current_user.get("role")
-    # viewers can't change anyone's role
-    if current_role == "viewer":
+    if current_role != "admin":
         raise HTTPException(
             status_code=403, detail="Admin role is required to change user roles"
         )
@@ -1215,7 +1251,19 @@ async def update_role(
             status_code=400,
         )
 
-    User.set_by_id(username, {User.role: body.role})
+    groups = _validated_camera_groups(request, body.role, body.camera_groups)
+    assignments = groups
+    if body.role == "viewer" and "camera_groups" not in body.model_fields_set:
+        # Legacy role-only requests preserve existing viewers' assignments, but
+        # never restore old groups when transitioning from a different role.
+        assignments = Case(None, ((User.role == "viewer", User.camera_groups),), "[]")
+    updated = (
+        User.update(role=body.role, camera_groups=assignments)
+        .where(User.username == username)
+        .execute()
+    )
+    if not updated:
+        return JSONResponse(content={"message": "User not found"}, status_code=404)
     refresh_user_session(request, username)
     request.app.config_publisher.publisher.publish("config/auth", None)
     return JSONResponse(content={"success": True})
@@ -1245,16 +1293,12 @@ async def require_camera_access(
     role = current_user["role"]
     frigate_config = request.app.frigate_config
 
-    if check_camera_access(role, camera_name, frigate_config):
+    if check_camera_access(role, camera_name, frigate_config, current_user["username"]):
         return
 
-    all_camera_names = set(frigate_config.cameras.keys())
-    allowed_cameras = User.get_allowed_cameras(
-        role, frigate_config.auth.roles, all_camera_names
-    )
     raise HTTPException(
         status_code=403,
-        detail=f"Access denied to camera '{camera_name}'. Allowed: {allowed_cameras}",
+        detail=f"Access denied to camera '{camera_name}'.",
     )
 
 
@@ -1368,6 +1412,11 @@ def deny_response_for_go2rtc_stream(
     if not _is_go2rtc_stream_proxy_request(path, request):
         return None
 
+    # go2rtc cannot revoke an established connection per account. Viewers use
+    # Frigate-managed live streams, where permissions can be rechecked.
+    if role == "viewer":
+        return 403
+
     frigate_config = request.app.frigate_config
     sources = parse_qs(query, keep_blank_values=True).get("src", [])
 
@@ -1424,17 +1473,21 @@ async def require_go2rtc_stream_access(
         raise HTTPException(status_code=current_user.status_code, detail=detail)
 
     role = current_user["role"]
-    all_camera_names = set(request.app.frigate_config.cameras.keys())
-    roles_dict = request.app.frigate_config.auth.roles
-    allowed_cameras = User.get_allowed_cameras(role, roles_dict, all_camera_names)
-
-    # Admin or full access bypasses
-    if role == "admin" or not roles_dict.get(role):
+    config = request.app.frigate_config
+    if not is_role_restricted(role, config):
         return
 
+    allowed_cameras = resolve_cameras(config, role, current_user["username"])
     owner_cameras = _get_stream_owner_cameras(request, stream_name)
 
-    if owner_cameras & set(allowed_cameras):
+    if role == "viewer":
+        if (
+            stream_name != "birdseye"
+            and owner_cameras
+            and owner_cameras.issubset(allowed_cameras)
+        ):
+            return
+    elif owner_cameras & set(allowed_cameras):
         return
 
     raise HTTPException(
@@ -1449,10 +1502,9 @@ async def get_allowed_cameras_for_filter(request: Request):
     if isinstance(current_user, JSONResponse):
         return []  # Unauthorized: no cameras
 
-    role = current_user["role"]
-    all_camera_names = set(request.app.frigate_config.cameras.keys())
-    roles_dict = request.app.frigate_config.auth.roles
-    return User.get_allowed_cameras(role, roles_dict, all_camera_names)
+    return resolve_cameras(
+        request.app.frigate_config, current_user["role"], current_user["username"]
+    )
 
 
 async def require_full_camera_access(
@@ -1463,12 +1515,14 @@ async def require_full_camera_access(
 
     Some responses cannot be meaningfully scoped to a subset of cameras, so
     rather than filter them the endpoint is limited to callers who can already
-    see every camera. Admin and viewer always qualify; a custom role qualifies
-    only when its camera list covers all configured cameras.
+    see every camera.
     """
     all_camera_names = set(request.app.frigate_config.cameras.keys())
 
-    if not all_camera_names.issubset(allowed_cameras):
+    # Unscoped historical results can include cameras no longer in the config.
+    if request.headers.get("remote-role") == "viewer" or not all_camera_names.issubset(
+        allowed_cameras
+    ):
         raise HTTPException(
             status_code=403,
             detail="Access to all cameras is required for this endpoint",

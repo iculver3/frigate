@@ -53,6 +53,7 @@ openai == 3.55.*
 # push notifications
 py-vapid == 1.9.6
 pywebpush == 2.5.*
+python-dotenv == 1.2.*
 # alpr
 pyclipper == 1.4.*
 shapely == 2.2.*

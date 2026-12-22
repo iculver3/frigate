@@ -1,0 +1,2161 @@
+[
+  {
+    "slug": "live",
+    "menu": "Live",
+    "title": "Watch your cameras in real time",
+    "doc": "usage/live",
+    "nav": "Sidebar icon 1, or the home icon at /",
+    "scenes": [
+      {
+        "title": "The dashboard at a glance",
+        "bullets": [
+          "All Cameras dashboard shows every enabled camera",
+          "Recent alerts scroll across the top as a filmstrip",
+          "Smart streaming updates a tile on motion and idles otherwise"
+        ],
+        "narration": "Live view is the page you land on by default. The All Cameras dashboard shows every enabled camera, with a filmstrip of recent alerts scrolling across the top. Only alerts appear there, not detections. Smart streaming means a tile updates about once a minute while nothing is happening, then switches to a full live stream as soon as activity is detected.",
+        "start": 0.0,
+        "duration": 21.0
+      },
+      {
+        "title": "Switching dashboards and camera groups",
+        "bullets": [
+          "The home icon is the All Cameras dashboard",
+          "Each camera group you create gets its own icon",
+          "Admins manage groups from the pencil icon"
+        ],
+        "narration": "The icon rail switches between dashboards. The home icon is the All Cameras dashboard, and each camera group you create appears as its own icon. Admins use the pencil icon next to the rail to open the Camera Groups dialog, where you name a group, choose its cameras, and pick an icon. Grouping cameras by location gives each group its own layout and streaming preferences.",
+        "start": 21.0,
+        "duration": 23.0
+      },
+      {
+        "title": "Reading the tile indicators",
+        "bullets": [
+          "A pulsing red dot means motion is detected now",
+          "A red outline means an active tracked object",
+          "Label chips list the object types in view"
+        ],
+        "narration": "Each tile reports its own state. A pulsing red dot means motion is currently detected. A red outline around the tile means an active tracked object is present. Label chips list the object types currently detected, and a placeholder appears when a stream is offline or the camera is turned off.",
+        "start": 44.0,
+        "duration": 17.5
+      },
+      {
+        "title": "Streaming settings from the context menu",
+        "bullets": [
+          "Right-click or long-press a tile for quick controls",
+          "Pick the stream, the streaming method, or compatibility mode",
+          "Settings are saved per group and per device in the browser"
+        ],
+        "narration": "Right-click a tile, or long-press it on a touchscreen, to open the context menu. It has volume, mute all, streaming statistics, the debug view, and notification options. For a non-default group it also exposes Streaming Settings, where you choose which stream to display, whether streaming is off, smart, or continuous, and whether compatibility mode is needed. These settings live in your browser, not in your config file.",
+        "start": 61.5,
+        "duration": 27.5
+      },
+      {
+        "title": "The single-camera view",
+        "bullets": [
+          "Click a tile to open full-resolution footage",
+          "History jumps to that camera about 30 seconds in the past",
+          "Admins get runtime toggles for camera features"
+        ],
+        "narration": "Clicking a tile opens the single-camera view. The top bar has Back, which is also the escape key, History, fullscreen, picture-in-picture, two-way talk, and camera audio. Scroll or pinch to zoom. The settings gear offers a stream selector, show stats, and a debug view that overlays detection regions. Admins also get toggles to turn object detection, recording, snapshots, audio detection, and autotracking on and off in real time.",
+        "start": 89.0,
+        "duration": 29.5
+      }
+    ],
+    "covers": [
+      "The dashboard at a glance",
+      "Switching dashboards and camera groups",
+      "Reading the tile indicators",
+      "Streaming settings from the context menu",
+      "The single-camera view"
+    ],
+    "video": "live.mp4",
+    "poster": "live.jpg",
+    "captions": "live.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 2.559,
+        "text": "Live view is the page you land on by default."
+      },
+      {
+        "start": 2.679,
+        "end": 9.086,
+        "text": "The All Cameras dashboard shows every enabled camera, with a filmstrip of recent alerts scrolling across the top."
+      },
+      {
+        "start": 9.206,
+        "end": 11.881,
+        "text": "Only alerts appear there, not detections."
+      },
+      {
+        "start": 12.001,
+        "end": 20.35,
+        "text": "Smart streaming means a tile updates about once a minute while nothing is happening, then switches to a full live stream as soon as activity is detected."
+      },
+      {
+        "start": 21.0,
+        "end": 23.797,
+        "text": "The icon rail switches between dashboards."
+      },
+      {
+        "start": 23.917,
+        "end": 29.78,
+        "text": "The home icon is the All Cameras dashboard, and each camera group you create appears as its own icon."
+      },
+      {
+        "start": 29.9,
+        "end": 38.36,
+        "text": "Admins use the pencil icon next to the rail to open the Camera Groups dialog, where you name a group, choose its cameras, and pick an icon."
+      },
+      {
+        "start": 38.48,
+        "end": 43.233,
+        "text": "Grouping cameras by location gives each group its own layout and streaming preferences."
+      },
+      {
+        "start": 44.0,
+        "end": 46.064,
+        "text": "Each tile reports its own state."
+      },
+      {
+        "start": 46.184,
+        "end": 49.339,
+        "text": "A pulsing red dot means motion is currently detected."
+      },
+      {
+        "start": 49.459,
+        "end": 53.345,
+        "text": "A red outline around the tile means an active tracked object is present."
+      },
+      {
+        "start": 53.465,
+        "end": 60.934,
+        "text": "Label chips list the object types currently detected, and a placeholder appears when a stream is offline or the camera is turned off."
+      },
+      {
+        "start": 61.5,
+        "end": 66.697,
+        "text": "Right-click a tile, or long-press it on a touchscreen, to open the context menu."
+      },
+      {
+        "start": 66.817,
+        "end": 73.234,
+        "text": "It has volume, mute all, streaming statistics, the debug view, and notification options."
+      },
+      {
+        "start": 73.354,
+        "end": 84.71,
+        "text": "For a non-default group it also exposes Streaming Settings, where you choose which stream to display, whether streaming is off, smart, or continuous, and whether compatibility mode is needed."
+      },
+      {
+        "start": 84.83,
+        "end": 88.311,
+        "text": "These settings live in your browser, not in your config file."
+      },
+      {
+        "start": 89.0,
+        "end": 91.668,
+        "text": "Clicking a tile opens the single-camera view."
+      },
+      {
+        "start": 91.788,
+        "end": 100.357,
+        "text": "The top bar has Back, which is also the escape key, History, fullscreen, picture-in-picture, two-way talk, and camera audio."
+      },
+      {
+        "start": 100.477,
+        "end": 102.047,
+        "text": "Scroll or pinch to zoom."
+      },
+      {
+        "start": 102.167,
+        "end": 108.553,
+        "text": "The settings gear offers a stream selector, show stats, and a debug view that overlays detection regions."
+      },
+      {
+        "start": 108.673,
+        "end": 117.667,
+        "text": "Admins also get toggles to turn object detection, recording, snapshots, audio detection, and autotracking on and off in real time."
+      }
+    ],
+    "duration": 118.5,
+    "bytes": 1747203
+  },
+  {
+    "slug": "review",
+    "menu": "Review",
+    "title": "Triage what happened on your cameras",
+    "doc": "usage/review",
+    "nav": "Sidebar Review icon, or /review",
+    "scenes": [
+      {
+        "title": "Alerts, Detections, and Motion",
+        "bullets": [
+          "One toggle at the top switches severity, always one selected",
+          "Alerts are dark red, detections orange, motion yellow",
+          "Review items exist only when tracking and recording are enabled"
+        ],
+        "narration": "Review groups activity into review items, which are segments of time on a single camera that bundle the objects and audio active at once. The toggle at the top switches between three severities and one is always selected. Alerts are what you most want to see, detections are everything else that was tracked, and Motion covers periods of significant motion. Review items are only created for a camera when object tracking and recording are enabled.",
+        "start": 0.0,
+        "duration": 25.5
+      },
+      {
+        "title": "Marking items as reviewed",
+        "bullets": [
+          "Hover a card, or swipe right on mobile, for an inline preview",
+          "Clicking a card opens History and marks it reviewed",
+          "Marking reviewed deletes nothing and is tracked per user"
+        ],
+        "narration": "Review items appear as a grid of thumbnail cards next to a vertical activity timeline. Hovering a card plays a short preview inline. Clicking a card opens its recording in History and marks the item as reviewed, which turns the object chip green. Reviewed state is tracked per user, so marking an item does not hide it for anyone else, and nothing is deleted. Footage stays until retention removes it.",
+        "start": 25.5,
+        "duration": 24.0
+      },
+      {
+        "title": "Acting on multiple items",
+        "bullets": [
+          "Ctrl or Cmd click to start a selection, long-press on mobile",
+          "Ctrl A selects all, R marks reviewed, Escape clears",
+          "The action bar offers export, reviewed state, and admin delete"
+        ],
+        "narration": "To act on several items at once, start a selection with a control click on desktop or a long press on mobile. Selected cards gain a ring in their severity color. Keyboard shortcuts speed this up: control or command plus A selects all, R marks the selection reviewed, and escape clears it. With items selected, an action bar appears for exporting, changing reviewed state, and deleting for admins.",
+        "start": 49.5,
+        "duration": 24.5
+      },
+      {
+        "title": "Filters and the calendar",
+        "bullets": [
+          "Alerts and detections filter by camera, date, label, zone",
+          "An underlined day means recordings exist",
+          "A red or orange dot means unreviewed activity"
+        ],
+        "narration": "Use the filter controls in the header to narrow what is shown. Alerts and Detections can be filtered by camera, date, label, zone, and whether they are reviewed. The Motion tab filters by camera, date, and motion only. The calendar shows Last 24 Hours until you pick a day. An underline under a day means recordings exist, and a colored dot means there is unreviewed activity that day.",
+        "start": 74.0,
+        "duration": 24.0
+      },
+      {
+        "title": "Motion Previews and Motion Search",
+        "bullets": [
+          "Motion Previews shows motion that produced no tracked object",
+          "The filter grid keeps only clips with motion in chosen cells",
+          "Motion Search re-analyzes recordings inside a drawn region"
+        ],
+        "narration": "The Motion tab is where you look for activity that never became a tracked object. Motion Previews shows preview clips for those ranges, with a heatmap overlay, a speed control, and a sixteen by sixteen filter grid that keeps only clips with motion in the cells you select. Motion Search goes further and re-analyzes the saved recordings inside a region you draw, so it can find changes that were missed, for example inside a motion mask.",
+        "start": 98.0,
+        "duration": 26.0
+      }
+    ],
+    "covers": [
+      "Alerts, Detections, and Motion",
+      "Marking items as reviewed",
+      "Acting on multiple items",
+      "Filters and the calendar",
+      "Motion Previews and Motion Search"
+    ],
+    "video": "review.mp4",
+    "poster": "review.jpg",
+    "captions": "review.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 7.809,
+        "text": "Review groups activity into review items, which are segments of time on a single camera that bundle the objects and audio active at once."
+      },
+      {
+        "start": 7.929,
+        "end": 12.365,
+        "text": "The toggle at the top switches between three severities and one is always selected."
+      },
+      {
+        "start": 12.485,
+        "end": 19.877,
+        "text": "Alerts are what you most want to see, detections are everything else that was tracked, and Motion covers periods of significant motion."
+      },
+      {
+        "start": 19.997,
+        "end": 24.962,
+        "text": "Review items are only created for a camera when object tracking and recording are enabled."
+      },
+      {
+        "start": 25.5,
+        "end": 30.476,
+        "text": "Review items appear as a grid of thumbnail cards next to a vertical activity timeline."
+      },
+      {
+        "start": 30.596,
+        "end": 33.333,
+        "text": "Hovering a card plays a short preview inline."
+      },
+      {
+        "start": 33.453,
+        "end": 39.778,
+        "text": "Clicking a card opens its recording in History and marks the item as reviewed, which turns the object chip green."
+      },
+      {
+        "start": 39.898,
+        "end": 46.337,
+        "text": "Reviewed state is tracked per user, so marking an item does not hide it for anyone else, and nothing is deleted."
+      },
+      {
+        "start": 46.457,
+        "end": 48.885,
+        "text": "Footage stays until retention removes it."
+      },
+      {
+        "start": 49.5,
+        "end": 56.013,
+        "text": "To act on several items at once, start a selection with a control click on desktop or a long press on mobile."
+      },
+      {
+        "start": 56.133,
+        "end": 58.992,
+        "text": "Selected cards gain a ring in their severity color."
+      },
+      {
+        "start": 59.112,
+        "end": 66.796,
+        "text": "Keyboard shortcuts speed this up: control or command plus A selects all, R marks the selection reviewed, and escape clears it."
+      },
+      {
+        "start": 66.916,
+        "end": 73.455,
+        "text": "With items selected, an action bar appears for exporting, changing reviewed state, and deleting for admins."
+      },
+      {
+        "start": 74.0,
+        "end": 77.29,
+        "text": "Use the filter controls in the header to narrow what is shown."
+      },
+      {
+        "start": 77.41,
+        "end": 83.513,
+        "text": "Alerts and Detections can be filtered by camera, date, label, zone, and whether they are reviewed."
+      },
+      {
+        "start": 83.633,
+        "end": 87.488,
+        "text": "The Motion tab filters by camera, date, and motion only."
+      },
+      {
+        "start": 87.608,
+        "end": 91.103,
+        "text": "The calendar shows Last 24 Hours until you pick a day."
+      },
+      {
+        "start": 91.223,
+        "end": 97.35,
+        "text": "An underline under a day means recordings exist, and a colored dot means there is unreviewed activity that day."
+      },
+      {
+        "start": 98.0,
+        "end": 102.389,
+        "text": "The Motion tab is where you look for activity that never became a tracked object."
+      },
+      {
+        "start": 102.509,
+        "end": 113.624,
+        "text": "Motion Previews shows preview clips for those ranges, with a heatmap overlay, a speed control, and a sixteen by sixteen filter grid that keeps only clips with motion in the cells you select."
+      },
+      {
+        "start": 113.744,
+        "end": 123.326,
+        "text": "Motion Search goes further and re-analyzes the saved recordings inside a region you draw, so it can find changes that were missed, for example inside a motion mask."
+      }
+    ],
+    "duration": 124.0,
+    "bytes": 1855762
+  },
+  {
+    "slug": "explore",
+    "menu": "Explore",
+    "title": "Find a specific tracked object",
+    "doc": "usage/explore",
+    "nav": "Sidebar Explore icon, or /explore",
+    "scenes": [
+      {
+        "title": "When to use Explore instead of Review",
+        "bullets": [
+          "Review is better for scanning what just happened",
+          "Explore finds one specific object after the fact",
+          "Objects are grouped by label with a count per row"
+        ],
+        "narration": "Explore browses and searches every tracked object CameraAI+ has saved. If you just want to see what happened, Review is the faster tool, because it groups activity into review items and sorts them by severity. Reach for Explore when you need one specific object, found by label, time, zone, or description. The default view groups recent objects into rows by label, each row labeled with the type and a count.",
+        "start": 0.0,
+        "duration": 26.0
+      },
+      {
+        "title": "Searching with filters and tokens",
+        "bullets": [
+          "Type a key colon to add a filter chip, then chain several",
+          "Free text runs a semantic search when enabled",
+          "The star icon saves a search for later"
+        ],
+        "narration": "The search bar combines two things in one input. Typing a key colon gives suggestions, and a value becomes a removable filter chip, so you can chain camera, label, zone, and time filters together. Free text runs a semantic search over your objects when Semantic Search is enabled. Common tokens include cameras, labels, zones, before and after, time range, and minimum or maximum score.",
+        "start": 26.0,
+        "duration": 26.0
+      },
+      {
+        "title": "Thumbnail versus description search",
+        "bullets": [
+          "Search Type chooses thumbnail or description matching",
+          "Phrase a thumbnail query as an image caption",
+          "Each result shows which one it matched and its confidence"
+        ],
+        "narration": "The Search Type setting controls whether your text is matched against each object's thumbnail or its description. Use thumbnail search when you want a particular object in the scene, and description search when you care about intent. Because of how the embeddings were trained, description matches usually rank first, so experiment with both. A query phrased as a full image caption works better than two or three keywords.",
+        "start": 52.0,
+        "duration": 24.0
+      },
+      {
+        "title": "Tracked Object Details",
+        "bullets": [
+          "Click an object to open the details dialog",
+          "Tracking Details lists lifecycle moments you can click to play",
+          "Admins can edit sub label, plate, and attributes inline"
+        ],
+        "narration": "Selecting an object opens the Tracked Object Details dialog, and the arrow keys step to the previous or next object. One tab shows the snapshot, the other shows Tracking Details when the object has a recording. Tracking Details lists each significant moment, such as detected, entered a zone, became stationary, or left, and clicking a moment plays that part of the recording with the box overlaid. The pane also shows label, scores, camera, timestamp, speed, and description.",
+        "start": 76.0,
+        "duration": 31.0
+      },
+      {
+        "title": "Actions, bulk selection, and triggers",
+        "bullets": [
+          "Right-click or long-press for download, similar, and History",
+          "Deleting an object does not delete the recorded footage",
+          "Add trigger automates an action for similar future objects"
+        ],
+        "narration": "Right-clicking or long-pressing an object opens an actions menu with download options, view tracking details, find similar, add a trigger, view in History, and delete for admins. Control click or right-click to start a selection, then use the toolbar to select all, clear, or delete. Deleting a tracked object removes its snapshot and embeddings, but the recorded footage in History is not deleted. Add trigger sets up a per-camera automation that runs whenever a similar object appears.",
+        "start": 107.0,
+        "duration": 29.5
+      }
+    ],
+    "covers": [
+      "When to use Explore instead of Review",
+      "Searching with filters and tokens",
+      "Thumbnail versus description search",
+      "Tracked Object Details",
+      "Actions, bulk selection, and triggers"
+    ],
+    "video": "explore.mp4",
+    "poster": "explore.jpg",
+    "captions": "explore.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 4.536,
+        "text": "Explore browses and searches every tracked object CameraAI+ has saved."
+      },
+      {
+        "start": 4.656,
+        "end": 12.536,
+        "text": "If you just want to see what happened, Review is the faster tool, because it groups activity into review items and sorts them by severity."
+      },
+      {
+        "start": 12.656,
+        "end": 19.339,
+        "text": "Reach for Explore when you need one specific object, found by label, time, zone, or description."
+      },
+      {
+        "start": 19.459,
+        "end": 25.067,
+        "text": "The default view groups recent objects into rows by label, each row labeled with the type and a count."
+      },
+      {
+        "start": 26.0,
+        "end": 28.694,
+        "text": "The search bar combines two things in one input."
+      },
+      {
+        "start": 28.814,
+        "end": 38.392,
+        "text": "Typing a key colon gives suggestions, and a value becomes a removable filter chip, so you can chain camera, label, zone, and time filters together."
+      },
+      {
+        "start": 38.512,
+        "end": 43.378,
+        "text": "Free text runs a semantic search over your objects when Semantic Search is enabled."
+      },
+      {
+        "start": 43.498,
+        "end": 51.079,
+        "text": "Common tokens include cameras, labels, zones, before and after, time range, and minimum or maximum score."
+      },
+      {
+        "start": 52.0,
+        "end": 57.747,
+        "text": "The Search Type setting controls whether your text is matched against each object's thumbnail or its description."
+      },
+      {
+        "start": 57.867,
+        "end": 64.257,
+        "text": "Use thumbnail search when you want a particular object in the scene, and description search when you care about intent."
+      },
+      {
+        "start": 64.377,
+        "end": 70.755,
+        "text": "Because of how the embeddings were trained, description matches usually rank first, so experiment with both."
+      },
+      {
+        "start": 70.875,
+        "end": 75.179,
+        "text": "A query phrased as a full image caption works better than two or three keywords."
+      },
+      {
+        "start": 76.0,
+        "end": 82.841,
+        "text": "Selecting an object opens the Tracked Object Details dialog, and the arrow keys step to the previous or next object."
+      },
+      {
+        "start": 82.961,
+        "end": 88.501,
+        "text": "One tab shows the snapshot, the other shows Tracking Details when the object has a recording."
+      },
+      {
+        "start": 88.621,
+        "end": 99.988,
+        "text": "Tracking Details lists each significant moment, such as detected, entered a zone, became stationary, or left, and clicking a moment plays that part of the recording with the box overlaid."
+      },
+      {
+        "start": 100.108,
+        "end": 106.064,
+        "text": "The pane also shows label, scores, camera, timestamp, speed, and description."
+      },
+      {
+        "start": 107.0,
+        "end": 117.909,
+        "text": "Right-clicking or long-pressing an object opens an actions menu with download options, view tracking details, find similar, add a trigger, view in History, and delete for admins."
+      },
+      {
+        "start": 118.029,
+        "end": 124.472,
+        "text": "Control click or right-click to start a selection, then use the toolbar to select all, clear, or delete."
+      },
+      {
+        "start": 124.592,
+        "end": 130.891,
+        "text": "Deleting a tracked object removes its snapshot and embeddings, but the recorded footage in History is not deleted."
+      },
+      {
+        "start": 131.011,
+        "end": 135.814,
+        "text": "Add trigger sets up a per-camera automation that runs whenever a similar object appears."
+      }
+    ],
+    "duration": 136.5,
+    "bytes": 2069412
+  },
+  {
+    "slug": "exports",
+    "menu": "Export",
+    "title": "Keep a clip permanently",
+    "doc": "usage/exports",
+    "nav": "Sidebar Export icon, or /export (desktop)",
+    "scenes": [
+      {
+        "title": "Why exports exist",
+        "bullets": [
+          "Recordings are governed by retention and get deleted",
+          "An export saves a copy that retention never removes",
+          "Exporting beats raising retention for one moment"
+        ],
+        "narration": "Exports are how you keep a specific piece of footage permanently. Your recordings follow the retention settings, so once footage ages past its window it is deleted to free disk space. An export saves a copy of a chosen time range to a separate location that retention never removes. That is the answer to how do I stop CameraAI+ from deleting an important clip, without raising retention for an entire camera.",
+        "start": 0.0,
+        "duration": 25.0
+      },
+      {
+        "title": "Creating an export",
+        "bullets": [
+          "From Review, select an item and choose Export",
+          "From History, use the Actions menu and Export",
+          "Pick a preset duration, custom times, or a timeline range"
+        ],
+        "narration": "There are two main ways to create an export. From Review, right-click or long-press a review item and choose Export from the header menu, or select several items and export them together. From History, open the Actions menu and choose Export, then pick a preset duration such as the last one, four, eight, twelve, or twenty-four hours, enter a custom start and end time, or drag the timeline handles. A multi-camera option exports the same range across several cameras.",
+        "start": 25.0,
+        "duration": 29.0
+      },
+      {
+        "title": "Managing and sharing exports",
+        "bullets": [
+          "Play, download, share, rename, or delete each export",
+          "Delete is the only way an export is removed",
+          "Exports accumulate, so clean up what you no longer need"
+        ],
+        "narration": "All of your exports live on the Exports page, where you can search by name. Each export can be played in the browser, downloaded, shared as a direct link, renamed, or deleted. Deleting is the only way an export is removed, so be aware that they accumulate over time. Exports are stored under the media exports directory, separate from your recordings and not counted against recording retention.",
+        "start": 54.0,
+        "duration": 24.0
+      },
+      {
+        "title": "Grouping exports into cases",
+        "bullets": [
+          "A case groups related exports, for example one incident",
+          "Download the whole case as a single archive",
+          "Uncategorized Exports holds anything not in a case"
+        ],
+        "narration": "A case groups related exports together, for example all the clips from a single incident across multiple cameras. On the Exports page you can create a case with a name and description, add existing exports to it, or create a new case while exporting. To download several exports as a zip archive, add them to a case and use the Download button there. Exports that belong to no case appear under Uncategorized Exports, and deleting a case can keep those exports or delete them with it.",
+        "start": 78.0,
+        "duration": 28.5
+      }
+    ],
+    "covers": [
+      "Why exports exist",
+      "Creating an export",
+      "Managing and sharing exports",
+      "Grouping exports into cases"
+    ],
+    "video": "exports.mp4",
+    "poster": "exports.jpg",
+    "captions": "exports.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 3.619,
+        "text": "Exports are how you keep a specific piece of footage permanently."
+      },
+      {
+        "start": 3.739,
+        "end": 10.662,
+        "text": "Your recordings follow the retention settings, so once footage ages past its window it is deleted to free disk space."
+      },
+      {
+        "start": 10.782,
+        "end": 16.537,
+        "text": "An export saves a copy of a chosen time range to a separate location that retention never removes."
+      },
+      {
+        "start": 16.657,
+        "end": 24.179,
+        "text": "That is the answer to how do I stop CameraAI+ from deleting an important clip, without raising retention for an entire camera."
+      },
+      {
+        "start": 25.0,
+        "end": 27.506,
+        "text": "There are two main ways to create an export."
+      },
+      {
+        "start": 27.626,
+        "end": 35.337,
+        "text": "From Review, right-click or long-press a review item and choose Export from the header menu, or select several items and export them together."
+      },
+      {
+        "start": 35.457,
+        "end": 49.146,
+        "text": "From History, open the Actions menu and choose Export, then pick a preset duration such as the last one, four, eight, twelve, or twenty-four hours, enter a custom start and end time, or drag the timeline handles."
+      },
+      {
+        "start": 49.266,
+        "end": 53.408,
+        "text": "A multi-camera option exports the same range across several cameras."
+      },
+      {
+        "start": 54.0,
+        "end": 58.449,
+        "text": "All of your exports live on the Exports page, where you can search by name."
+      },
+      {
+        "start": 58.569,
+        "end": 64.825,
+        "text": "Each export can be played in the browser, downloaded, shared as a direct link, renamed, or deleted."
+      },
+      {
+        "start": 64.945,
+        "end": 70.279,
+        "text": "Deleting is the only way an export is removed, so be aware that they accumulate over time."
+      },
+      {
+        "start": 70.399,
+        "end": 77.467,
+        "text": "Exports are stored under the media exports directory, separate from your recordings and not counted against recording retention."
+      },
+      {
+        "start": 78.0,
+        "end": 84.672,
+        "text": "A case groups related exports together, for example all the clips from a single incident across multiple cameras."
+      },
+      {
+        "start": 84.792,
+        "end": 92.531,
+        "text": "On the Exports page you can create a case with a name and description, add existing exports to it, or create a new case while exporting."
+      },
+      {
+        "start": 92.651,
+        "end": 98.154,
+        "text": "To download several exports as a zip archive, add them to a case and use the Download button there."
+      },
+      {
+        "start": 98.274,
+        "end": 105.922,
+        "text": "Exports that belong to no case appear under Uncategorized Exports, and deleting a case can keep those exports or delete them with it."
+      }
+    ],
+    "duration": 106.5,
+    "bytes": 1579048
+  },
+  {
+    "slug": "history",
+    "menu": "History",
+    "title": "Scrub through recorded footage",
+    "doc": "usage/history",
+    "nav": "Reached from Review, Live, or a share link (no menu item)",
+    "scenes": [
+      {
+        "title": "How you reach History",
+        "bullets": [
+          "There is no menu item for History",
+          "Clicking a Review item opens it just before the activity",
+          "The Live single-camera view opens it about 30 seconds back"
+        ],
+        "narration": "History is the full-resolution recording viewer, and it has no menu item of its own. You reach it from another view. Clicking a review item in Review opens its recording scrubbed to just before the activity on that camera. The History button in a camera's single-camera view opens that camera about thirty seconds in the past. Opening a shared timestamp link jumps straight to that camera and moment.",
+        "start": 0.0,
+        "duration": 22.5
+      },
+      {
+        "title": "Timeline, Events, and Detail panels",
+        "bullets": [
+          "Timeline shows motion lines and review item shading",
+          "Events lists review items for the range",
+          "Detail inspects the lifecycle of objects in view"
+        ],
+        "narration": "A toggle, or a drawer on mobile, switches the side panel between three modes. Timeline is a scrubbable vertical view of the selected camera, where horizontal lines represent motion and longer lines mean more motion, with review items shaded red for alerts and orange for detections. Events is a scrollable list of the camera's review items, and clicking one seeks the player. Detail turns the panel into an inspector for the objects in view.",
+        "start": 22.5,
+        "duration": 26.0
+      },
+      {
+        "title": "Scrubbing across cameras",
+        "bullets": [
+          "Dragging the handlebar moves the player and previews together",
+          "Secondary previews show other cameras at the same moment",
+          "Clicking a preview makes it the main camera"
+        ],
+        "narration": "Drag the timeline handlebar to move through time, and the main player plus any secondary camera previews scrub together so everything stays in sync. Use the zoom buttons on the timeline to change from coarse to fine segments. On desktop, when more than one camera is available, a row of secondary previews shows the other cameras at the same moment. Clicking one makes it the main camera, so you can follow activity across cameras without losing your place.",
+        "start": 48.5,
+        "duration": 26.5
+      },
+      {
+        "title": "The Detail view and annotation offset",
+        "bullets": [
+          "One card per review item, highlighted as the video plays",
+          "Expand a card to seek to a lifecycle moment",
+          "Annotation offset aligns overlays when timestamps drift"
+        ],
+        "narration": "Detail mode lists one card per review item, each showing severity, start time, the labels involved, a count of tracked objects, and the duration. The active card is highlighted as the video plays, and clicking a card seeks to it. Expanding a card reveals the lifecycle of each object, a row per significant moment, where clicking a row seeks to that exact timestamp. The detail view settings also expose an annotation offset, a fine timing correction that aligns bounding boxes when your camera's snapshot and recording timestamps drift.",
+        "start": 75.0,
+        "duration": 33.0
+      },
+      {
+        "title": "The Actions menu",
+        "bullets": [
+          "Export a range so retention never removes it",
+          "Share Timestamp makes an internal link to this moment",
+          "Motion Search and Debug Replay are also here"
+        ],
+        "narration": "On desktop the Actions menu, the film icon, collects what you can do with the footage you are viewing. Export saves a clip of a chosen range so it is never removed by retention. Share Timestamp generates a link to the current moment for another CameraAI+ user; it is an internal link, not a public share URL. Motion Search scans the recordings for changes in a region you draw, and admins also get Debug Replay, which replays a range back through the detection pipeline.",
+        "start": 108.0,
+        "duration": 29.0
+      }
+    ],
+    "covers": [
+      "How you reach History",
+      "Timeline, Events, and Detail panels",
+      "Scrubbing across cameras",
+      "The Detail view and annotation offset",
+      "The Actions menu"
+    ],
+    "video": "history.mp4",
+    "poster": "history.jpg",
+    "captions": "history.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 4.779,
+        "text": "History is the full-resolution recording viewer, and it has no menu item of its own."
+      },
+      {
+        "start": 4.899,
+        "end": 6.517,
+        "text": "You reach it from another view."
+      },
+      {
+        "start": 6.637,
+        "end": 12.289,
+        "text": "Clicking a review item in Review opens its recording scrubbed to just before the activity on that camera."
+      },
+      {
+        "start": 12.409,
+        "end": 17.924,
+        "text": "The History button in a camera's single-camera view opens that camera about thirty seconds in the past."
+      },
+      {
+        "start": 18.044,
+        "end": 21.857,
+        "text": "Opening a shared timestamp link jumps straight to that camera and moment."
+      },
+      {
+        "start": 22.5,
+        "end": 27.303,
+        "text": "A toggle, or a drawer on mobile, switches the side panel between three modes."
+      },
+      {
+        "start": 27.423,
+        "end": 38.592,
+        "text": "Timeline is a scrubbable vertical view of the selected camera, where horizontal lines represent motion and longer lines mean more motion, with review items shaded red for alerts and orange for detections."
+      },
+      {
+        "start": 38.712,
+        "end": 43.851,
+        "text": "Events is a scrollable list of the camera's review items, and clicking one seeks the player."
+      },
+      {
+        "start": 43.971,
+        "end": 47.643,
+        "text": "Detail turns the panel into an inspector for the objects in view."
+      },
+      {
+        "start": 48.5,
+        "end": 56.724,
+        "text": "Drag the timeline handlebar to move through time, and the main player plus any secondary camera previews scrub together so everything stays in sync."
+      },
+      {
+        "start": 56.844,
+        "end": 61.016,
+        "text": "Use the zoom buttons on the timeline to change from coarse to fine segments."
+      },
+      {
+        "start": 61.136,
+        "end": 68.155,
+        "text": "On desktop, when more than one camera is available, a row of secondary previews shows the other cameras at the same moment."
+      },
+      {
+        "start": 68.275,
+        "end": 74.472,
+        "text": "Clicking one makes it the main camera, so you can follow activity across cameras without losing your place."
+      },
+      {
+        "start": 75.0,
+        "end": 84.314,
+        "text": "Detail mode lists one card per review item, each showing severity, start time, the labels involved, a count of tracked objects, and the duration."
+      },
+      {
+        "start": 84.434,
+        "end": 89.112,
+        "text": "The active card is highlighted as the video plays, and clicking a card seeks to it."
+      },
+      {
+        "start": 89.232,
+        "end": 97.402,
+        "text": "Expanding a card reveals the lifecycle of each object, a row per significant moment, where clicking a row seeks to that exact timestamp."
+      },
+      {
+        "start": 97.522,
+        "end": 107.274,
+        "text": "The detail view settings also expose an annotation offset, a fine timing correction that aligns bounding boxes when your camera's snapshot and recording timestamps drift."
+      },
+      {
+        "start": 108.0,
+        "end": 113.858,
+        "text": "On desktop the Actions menu, the film icon, collects what you can do with the footage you are viewing."
+      },
+      {
+        "start": 113.978,
+        "end": 118.456,
+        "text": "Export saves a clip of a chosen range so it is never removed by retention."
+      },
+      {
+        "start": 118.576,
+        "end": 126.62,
+        "text": "Share Timestamp generates a link to the current moment for another CameraAI+ user; it is an internal link, not a public share URL."
+      },
+      {
+        "start": 126.74,
+        "end": 136.159,
+        "text": "Motion Search scans the recordings for changes in a region you draw, and admins also get Debug Replay, which replays a range back through the detection pipeline."
+      }
+    ],
+    "duration": 137.0,
+    "bytes": 2080800
+  },
+  {
+    "slug": "alert-rules",
+    "menu": "Alert Rules",
+    "title": "Decide when to send a notification",
+    "doc": "usage/alert_rules",
+    "nav": "Sidebar Alert Rules icon, or /alert-rules (admins)",
+    "scenes": [
+      {
+        "title": "Rules are not Review alerts",
+        "bullets": [
+          "Rules control notifications, not the Alerts tab",
+          "Enabled rules are evaluated even with the editor closed",
+          "Available only to administrators"
+        ],
+        "narration": "Open Alert Rules from the main navigation as an administrator to tell CameraAI+ when to send a notification, for example a push when a person enters a loading dock after closing. Rules are separate from Review alerts. A camera going offline can match a rule without creating a Review item, and to change which tracked objects appear in the Alerts tab you use Review configuration instead. The NVR evaluates enabled rules even when the rule editor is closed.",
+        "start": 0.0,
+        "duration": 27.0
+      },
+      {
+        "title": "Pick a condition from the catalog",
+        "bullets": [
+          "Conditions are grouped into rule sections",
+          "Grayed-out entries are planned, not hidden features",
+          "All cameras evaluates per camera, not per detector"
+        ],
+        "narration": "Under Rule section you pick a category, then a condition. Motion and inactivity covers no motion and motion detected. Zone and area covers entered, exited, occupied, vacant, and unauthorized time-of-day entry. Object detection covers a specified object. There are also behavioral, environmental, audio, and camera health conditions. Only selectable entries are implemented, so grayed-out items are planned rather than features you can enable from camera settings. With All cameras, rules are evaluated per camera and do not give a camera a detector it lacks.",
+        "start": 27.0,
+        "duration": 35.0
+      },
+      {
+        "title": "Set the time window, severity, and cooldown",
+        "bullets": [
+          "Permitted hours can cross midnight in the rule time zone",
+          "Active schedule is a separate weekday or weekend filter",
+          "Duration threshold and alert cooldown control repeat noise"
+        ],
+        "narration": "Duration rules take a Permitted from and until time plus a time zone for that rule, and permitted hours can cross midnight. Active schedule is a separate filter for weekdays and weekends that uses the NVR's local time, not the camera's on-screen clock. Duration threshold controls how long a condition must hold before it matches. Alert cooldown limits how often the same rule can notify for the same camera, thirty minutes by default, and duration rules that offer repeat while active use a positive cooldown to space the reminders.",
+        "start": 62.0,
+        "duration": 31.0
+      },
+      {
+        "title": "Validate before you save",
+        "bullets": [
+          "Enable rule must be selected for the rule to run",
+          "Validate without sending checks config and prerequisites",
+          "Save rule starts monitoring"
+        ],
+        "narration": "Choose a severity, a cooldown, and at least one channel. New rules start paused unless you select Enable rule. Select Validate without sending to check the configuration and the camera prerequisites; validation neither saves the rule nor sends a message. Then select Save rule to start monitoring. In Saved rules you can pause or activate a rule without deleting its definition, and Clone opens a paused copy you can edit and save separately.",
+        "start": 93.0,
+        "duration": 26.0
+      },
+      {
+        "title": "Reading Recent matches",
+        "bullets": [
+          "No match means check enable, schedule, and notifications",
+          "Queued means CameraAI+ handed the message off",
+          "Unavailable means check notification delivery setup"
+        ],
+        "narration": "Use Recent matches to tell a condition that never matched apart from a delivery problem. No match means you should check that the rule is enabled, that the active schedule includes the current time, and that camera notifications are enabled and not suspended. Queued means CameraAI+ queued the message for that channel, which does not confirm inbox or browser delivery. Unavailable means you should check notification setup, and you can use Send a test notification in Settings then Notifications to check the channel independently of the rule.",
+        "start": 119.0,
+        "duration": 30.5
+      }
+    ],
+    "covers": [
+      "Rules are not Review alerts",
+      "Pick a condition from the catalog",
+      "Set the time window, severity, and cooldown",
+      "Validate before you save",
+      "Reading Recent matches"
+    ],
+    "video": "alert-rules.mp4",
+    "poster": "alert-rules.jpg",
+    "captions": "alert-rules.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 10.326,
+        "text": "Open Alert Rules from the main navigation as an administrator to tell CameraAI+ when to send a notification, for example a push when a person enters a loading dock after closing."
+      },
+      {
+        "start": 10.446,
+        "end": 12.589,
+        "text": "Rules are separate from Review alerts."
+      },
+      {
+        "start": 12.709,
+        "end": 21.994,
+        "text": "A camera going offline can match a rule without creating a Review item, and to change which tracked objects appear in the Alerts tab you use Review configuration instead."
+      },
+      {
+        "start": 22.114,
+        "end": 26.327,
+        "text": "The NVR evaluates enabled rules even when the rule editor is closed."
+      },
+      {
+        "start": 27.0,
+        "end": 30.316,
+        "text": "Under Rule section you pick a category, then a condition."
+      },
+      {
+        "start": 30.436,
+        "end": 33.982,
+        "text": "Motion and inactivity covers no motion and motion detected."
+      },
+      {
+        "start": 34.102,
+        "end": 40.297,
+        "text": "Zone and area covers entered, exited, occupied, vacant, and unauthorized time-of-day entry."
+      },
+      {
+        "start": 40.417,
+        "end": 43.384,
+        "text": "Object detection covers a specified object."
+      },
+      {
+        "start": 43.504,
+        "end": 48.738,
+        "text": "There are also behavioral, environmental, audio, and camera health conditions."
+      },
+      {
+        "start": 48.858,
+        "end": 55.864,
+        "text": "Only selectable entries are implemented, so grayed-out items are planned rather than features you can enable from camera settings."
+      },
+      {
+        "start": 55.984,
+        "end": 61.466,
+        "text": "With All cameras, rules are evaluated per camera and do not give a camera a detector it lacks."
+      },
+      {
+        "start": 62.0,
+        "end": 68.473,
+        "text": "Duration rules take a Permitted from and until time plus a time zone for that rule, and permitted hours can cross midnight."
+      },
+      {
+        "start": 68.593,
+        "end": 76.171,
+        "text": "Active schedule is a separate filter for weekdays and weekends that uses the NVR's local time, not the camera's on-screen clock."
+      },
+      {
+        "start": 76.291,
+        "end": 80.778,
+        "text": "Duration threshold controls how long a condition must hold before it matches."
+      },
+      {
+        "start": 80.898,
+        "end": 92.145,
+        "text": "Alert cooldown limits how often the same rule can notify for the same camera, thirty minutes by default, and duration rules that offer repeat while active use a positive cooldown to space the reminders."
+      },
+      {
+        "start": 93.0,
+        "end": 96.644,
+        "text": "Choose a severity, a cooldown, and at least one channel."
+      },
+      {
+        "start": 96.764,
+        "end": 99.649,
+        "text": "New rules start paused unless you select Enable rule."
+      },
+      {
+        "start": 99.769,
+        "end": 107.644,
+        "text": "Select Validate without sending to check the configuration and the camera prerequisites; validation neither saves the rule nor sends a message."
+      },
+      {
+        "start": 107.764,
+        "end": 110.189,
+        "text": "Then select Save rule to start monitoring."
+      },
+      {
+        "start": 110.309,
+        "end": 118.177,
+        "text": "In Saved rules you can pause or activate a rule without deleting its definition, and Clone opens a paused copy you can edit and save separately."
+      },
+      {
+        "start": 119.0,
+        "end": 123.845,
+        "text": "Use Recent matches to tell a condition that never matched apart from a delivery problem."
+      },
+      {
+        "start": 123.965,
+        "end": 132.933,
+        "text": "No match means you should check that the rule is enabled, that the active schedule includes the current time, and that camera notifications are enabled and not suspended."
+      },
+      {
+        "start": 133.053,
+        "end": 139.274,
+        "text": "Queued means CameraAI+ queued the message for that channel, which does not confirm inbox or browser delivery."
+      },
+      {
+        "start": 139.394,
+        "end": 148.91,
+        "text": "Unavailable means you should check notification setup, and you can use Send a test notification in Settings then Notifications to check the channel independently of the rule."
+      }
+    ],
+    "duration": 149.5,
+    "bytes": 2261242
+  },
+  {
+    "slug": "face-library",
+    "menu": "Face Library",
+    "title": "Teach CameraAI+ who people are",
+    "doc": "configuration/face_recognition",
+    "nav": "Sidebar Face Library icon, or /faces (admins)",
+    "scenes": [
+      {
+        "title": "What this page requires",
+        "bullets": [
+          "Admin only, and only when face recognition is enabled",
+          "Enable it under Settings, Enrichments, Face recognition",
+          "A recognized name becomes an object sub label"
+        ],
+        "narration": "The Face Library appears in the sidebar only for administrators, and only when face recognition is enabled in the configuration. Enable it under Settings, then Enrichments, then Face recognition, and restart CameraAI+. When a known person is recognized, their name is added to the object as a sub label, and that name then appears in the user interface, in filters, and in notifications. A person must be detected before a face can be detected.",
+        "start": 0.0,
+        "duration": 28.5
+      },
+      {
+        "title": "Create a collection",
+        "bullets": [
+          "Use Add Face to start a new collection",
+          "Enter a face name and upload a front-facing image",
+          "Quality and diversity matter more than image count"
+        ],
+        "narration": "Use the Add Face button to start a new collection. The wizard asks for a face name, then an uploaded image showing that person's face from a front-facing angle. Build your training set in phases rather than uploading everything at once. Diversity matters far more than volume, and low quality images hurt recognition more than they help, so avoid blurry frames, extreme exposure, infrared gray scale, and hats or sunglasses.",
+        "start": 28.5,
+        "duration": 25.5
+      },
+      {
+        "title": "The Recent Recognitions tab",
+        "bullets": [
+          "Every recognition attempt shows its confidence score",
+          "Images are grouped by the person they matched",
+          "A group can contain a crop that is really someone else"
+        ],
+        "narration": "When CameraAI+ detects and attempts to recognize a face, the attempt appears in the Recent Recognitions tab along with its confidence score. Images are grouped by the person they were matched against, not by who they actually are, so a group labeled with a name can contain a crop that is really someone else that happened to score as a partial match. Read the name and score on each individual crop as that single attempt.",
+        "start": 54.0,
+        "duration": 24.5
+      },
+      {
+        "title": "Train, reclassify, and clean up",
+        "bullets": [
+          "Train Face assigns a crop to a person or new name",
+          "Reclassify corrects an existing assignment",
+          "Deleting faces and collections cannot be undone"
+        ],
+        "narration": "From the Recent Recognitions tab you train a face as a new or existing person to improve future accuracy, and you reclassify a face when an existing assignment is wrong. Recognition is not decided one frame at a time. While a person is in view, CameraAI+ runs on many frames and the final sub label comes from all those attempts weighted by the area of each face, so larger closer faces count more. Rename, delete faces, and delete collections are available, and those deletions cannot be undone.",
+        "start": 78.5,
+        "duration": 30.5
+      }
+    ],
+    "covers": [
+      "What this page requires",
+      "Create a collection",
+      "The Recent Recognitions tab",
+      "Train, reclassify, and clean up"
+    ],
+    "video": "face-library.mp4",
+    "poster": "face-library.jpg",
+    "captions": "face-library.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 7.582,
+        "text": "The Face Library appears in the sidebar only for administrators, and only when face recognition is enabled in the configuration."
+      },
+      {
+        "start": 7.702,
+        "end": 13.91,
+        "text": "Enable it under Settings, then Enrichments, then Face recognition, and restart CameraAI+."
+      },
+      {
+        "start": 14.03,
+        "end": 23.924,
+        "text": "When a known person is recognized, their name is added to the object as a sub label, and that name then appears in the user interface, in filters, and in notifications."
+      },
+      {
+        "start": 24.044,
+        "end": 27.512,
+        "text": "A person must be detected before a face can be detected."
+      },
+      {
+        "start": 28.5,
+        "end": 31.291,
+        "text": "Use the Add Face button to start a new collection."
+      },
+      {
+        "start": 31.411,
+        "end": 37.413,
+        "text": "The wizard asks for a face name, then an uploaded image showing that person's face from a front-facing angle."
+      },
+      {
+        "start": 37.533,
+        "end": 41.497,
+        "text": "Build your training set in phases rather than uploading everything at once."
+      },
+      {
+        "start": 41.617,
+        "end": 53.383,
+        "text": "Diversity matters far more than volume, and low quality images hurt recognition more than they help, so avoid blurry frames, extreme exposure, infrared gray scale, and hats or sunglasses."
+      },
+      {
+        "start": 54.0,
+        "end": 62.326,
+        "text": "When CameraAI+ detects and attempts to recognize a face, the attempt appears in the Recent Recognitions tab along with its confidence score."
+      },
+      {
+        "start": 62.446,
+        "end": 73.519,
+        "text": "Images are grouped by the person they were matched against, not by who they actually are, so a group labeled with a name can contain a crop that is really someone else that happened to score as a partial match."
+      },
+      {
+        "start": 73.639,
+        "end": 77.535,
+        "text": "Read the name and score on each individual crop as that single attempt."
+      },
+      {
+        "start": 78.5,
+        "end": 88.091,
+        "text": "From the Recent Recognitions tab you train a face as a new or existing person to improve future accuracy, and you reclassify a face when an existing assignment is wrong."
+      },
+      {
+        "start": 88.211,
+        "end": 91.295,
+        "text": "Recognition is not decided one frame at a time."
+      },
+      {
+        "start": 91.415,
+        "end": 102.052,
+        "text": "While a person is in view, CameraAI+ runs on many frames and the final sub label comes from all those attempts weighted by the area of each face, so larger closer faces count more."
+      },
+      {
+        "start": 102.172,
+        "end": 108.193,
+        "text": "Rename, delete faces, and delete collections are available, and those deletions cannot be undone."
+      }
+    ],
+    "duration": 109.0,
+    "bytes": 1603292
+  },
+  {
+    "slug": "classification",
+    "menu": "Classification",
+    "title": "Train a custom model on tracked objects",
+    "doc": "configuration/custom_classification/object_classification",
+    "nav": "Sidebar Classification icon, or /classification (admins)",
+    "scenes": [
+      {
+        "title": "What classification adds",
+        "bullets": [
+          "A finer category or attribute for a tracked object",
+          "Results show in Explore details and the HTTP API",
+          "Admin only page, reached from the sidebar"
+        ],
+        "narration": "Object classification trains a custom model that runs on tracked objects to identify a finer category or attribute, for example delivery person versus resident, or whether someone is wearing a helmet. Results appear in the Tracked Object Details pane in Explore, on the tracked object details MQTT topic, in Home Assistant sensors through the official integration, and in the HTTP API event endpoints. Open the Classification page from the main navigation as an administrator.",
+        "start": 0.0,
+        "duration": 30.0
+      },
+      {
+        "title": "Choose sub label or attribute",
+        "bullets": [
+          "Sub label sets the object's single sub_label field",
+          "Attribute adds metadata that can coexist with others",
+          "Only one sub label can exist, so prefer attributes when overlapping"
+        ],
+        "narration": "In the Create New Classification dialog you name the model, pick Object as the type, choose the object label to classify, choose the classification type, and define your classes. A sub label is applied to the object's sub_label field and is ideal for a single specific identity. An attribute is added as metadata, which is ideal when several attributes can coexist independently. A tracked object can only have one sub label, so if you also use triggers or face recognition, the attribute type avoids a conflict.",
+        "start": 30.0,
+        "duration": 31.5
+      },
+      {
+        "title": "Assign training examples",
+        "bullets": [
+          "CameraAI+ generates examples from detected objects",
+          "You are guided through one class at a time",
+          "Unassigned images become the none class"
+        ],
+        "narration": "The system generates example images from detected objects matching your selected label, and you are guided through each class one at a time to select which images represent it. Any images you do not assign to a specific class become the none class when you finish the last class, and training then begins automatically. If examples for some classes do not appear, you can continue anyway, because new images show up later in Recent Classifications and you can classify them then and retrain.",
+        "start": 61.5,
+        "duration": 28.0
+      },
+      {
+        "title": "Improve the model without overfitting",
+        "bullets": [
+          "Prefer images scoring below ninety to a hundred percent",
+          "Keep the largest class within about three times the smallest",
+          "Aim for crops of at least one hundred by one hundred pixels"
+        ],
+        "narration": "Diversity matters far more than volume, and selecting dozens of nearly identical images is one of the fastest ways to degrade a model, which is why there is no bulk training in the interface. When images appear in Recent Classifications, prioritize ones scoring below ninety to a hundred percent, or ones captured in new lighting, weather, or distance. Keep your largest class within about three times the count of your smallest, otherwise the model becomes biased toward the dominant class, and aim for crops of at least one hundred by one hundred pixels.",
+        "start": 89.5,
+        "duration": 32.5
+      },
+      {
+        "title": "How assignment is decided",
+        "bullets": [
+          "Each attempt must meet the configured threshold",
+          "After three attempts, sixty percent must agree",
+          "A consensus of none assigns nothing"
+        ],
+        "narration": "Sub labels and attributes are only assigned when two conditions are met. Each classification attempt must meet or exceed the configured threshold, which defaults to zero point eight and can be adjusted in the YAML configuration. Then, after at least three attempts, sixty percent of them must agree on the same class. If the consensus class is none, no assignment is made. This two step check is what prevents a single confusing frame from mislabeling an object.",
+        "start": 122.0,
+        "duration": 28.5
+      }
+    ],
+    "covers": [
+      "What classification adds",
+      "Choose sub label or attribute",
+      "Assign training examples",
+      "Improve the model without overfitting",
+      "How assignment is decided"
+    ],
+    "video": "classification.mp4",
+    "poster": "classification.jpg",
+    "captions": "classification.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 12.173,
+        "text": "Object classification trains a custom model that runs on tracked objects to identify a finer category or attribute, for example delivery person versus resident, or whether someone is wearing a helmet."
+      },
+      {
+        "start": 12.293,
+        "end": 25.049,
+        "text": "Results appear in the Tracked Object Details pane in Explore, on the tracked object details MQTT topic, in Home Assistant sensors through the official integration, and in the HTTP API event endpoints."
+      },
+      {
+        "start": 25.169,
+        "end": 29.434,
+        "text": "Open the Classification page from the main navigation as an administrator."
+      },
+      {
+        "start": 30.0,
+        "end": 40.609,
+        "text": "In the Create New Classification dialog you name the model, pick Object as the type, choose the object label to classify, choose the classification type, and define your classes."
+      },
+      {
+        "start": 40.729,
+        "end": 46.437,
+        "text": "A sub label is applied to the object's sub_label field and is ideal for a single specific identity."
+      },
+      {
+        "start": 46.557,
+        "end": 52.568,
+        "text": "An attribute is added as metadata, which is ideal when several attributes can coexist independently."
+      },
+      {
+        "start": 52.688,
+        "end": 60.963,
+        "text": "A tracked object can only have one sub label, so if you also use triggers or face recognition, the attribute type avoids a conflict."
+      },
+      {
+        "start": 61.5,
+        "end": 71.032,
+        "text": "The system generates example images from detected objects matching your selected label, and you are guided through each class one at a time to select which images represent it."
+      },
+      {
+        "start": 71.152,
+        "end": 78.8,
+        "text": "Any images you do not assign to a specific class become the none class when you finish the last class, and training then begins automatically."
+      },
+      {
+        "start": 78.92,
+        "end": 88.843,
+        "text": "If examples for some classes do not appear, you can continue anyway, because new images show up later in Recent Classifications and you can classify them then and retrain."
+      },
+      {
+        "start": 89.5,
+        "end": 100.048,
+        "text": "Diversity matters far more than volume, and selecting dozens of nearly identical images is one of the fastest ways to degrade a model, which is why there is no bulk training in the interface."
+      },
+      {
+        "start": 100.168,
+        "end": 110.038,
+        "text": "When images appear in Recent Classifications, prioritize ones scoring below ninety to a hundred percent, or ones captured in new lighting, weather, or distance."
+      },
+      {
+        "start": 110.158,
+        "end": 121.36,
+        "text": "Keep your largest class within about three times the count of your smallest, otherwise the model becomes biased toward the dominant class, and aim for crops of at least one hundred by one hundred pixels."
+      },
+      {
+        "start": 122.0,
+        "end": 125.973,
+        "text": "Sub labels and attributes are only assigned when two conditions are met."
+      },
+      {
+        "start": 126.093,
+        "end": 135.159,
+        "text": "Each classification attempt must meet or exceed the configured threshold, which defaults to zero point eight and can be adjusted in the YAML configuration."
+      },
+      {
+        "start": 135.279,
+        "end": 140.745,
+        "text": "Then, after at least three attempts, sixty percent of them must agree on the same class."
+      },
+      {
+        "start": 140.865,
+        "end": 144.415,
+        "text": "If the consensus class is none, no assignment is made."
+      },
+      {
+        "start": 144.535,
+        "end": 149.514,
+        "text": "This two step check is what prevents a single confusing frame from mislabeling an object."
+      }
+    ],
+    "duration": 150.5,
+    "bytes": 2305401
+  },
+  {
+    "slug": "chat",
+    "menu": "Chat",
+    "title": "Ask questions about your cameras",
+    "doc": "configuration/genai/config",
+    "nav": "Sidebar Chat icon, or /chat (admins, chat role configured)",
+    "scenes": [
+      {
+        "title": "What makes Chat appear",
+        "bullets": [
+          "Admins only, and only when a provider has the chat role",
+          "Roles are assigned per provider under Generative AI",
+          "Chat needs a vision-capable model"
+        ],
+        "narration": "The Chat page is available to administrators, and only when at least one configured Generative AI provider has been given the chat role. Under Settings, then Enrichments, then Generative AI, each provider declares the roles it handles, which are chat, descriptions, embeddings, and transcribe. Each role may be assigned to exactly one provider. The configured model must be vision capable for chat, and running these models on a CPU is not recommended because inference times become impractical.",
+        "start": 0.0,
+        "duration": 30.5
+      },
+      {
+        "title": "Starting a conversation",
+        "bullets": [
+          "Suggested prompts cover recent events, camera status, and a recap",
+          "You can ask it to watch a camera for activity",
+          "New chat starts a fresh conversation"
+        ],
+        "narration": "The composer suggests starting requests, for example showing the recent events from the last hour, asking what the current status of your cameras is, getting a recap of what happened while you were away, or asking it to watch a camera and report when someone shows up. Use the New chat button to start over. When the configured model supports it, you can toggle thinking on or off directly from the composer, and reasoning can be expanded when it is shown.",
+        "start": 30.5,
+        "duration": 26.0
+      },
+      {
+        "title": "Attaching an event",
+        "bullets": [
+          "Attach an event to ground the answer in real footage",
+          "Quick replies cover similar sightings and when else it was seen",
+          "Finding similar objects requires Semantic Search"
+        ],
+        "narration": "You can attach an event to a message so the assistant answers about real footage rather than in the abstract. Attached items appear as chips naming the label and the camera, and you can remove a chip or paste an event ID directly. Quick replies offer to find similar sightings, tell you more about this one, or say when else it was seen. Finding similar objects requires Semantic Search to be enabled, and each result shows a similarity score.",
+        "start": 56.5,
+        "duration": 26.0
+      },
+      {
+        "title": "Approving actions that change settings",
+        "bullets": [
+          "Actions that change CameraAI+ ask for approval first",
+          "Approve, always allow, or reject a pending action",
+          "Always allowed actions are listed in Chat settings"
+        ],
+        "narration": "Some assistant actions change something in CameraAI, and those prompt an approval dialog. Review the details, then approve, choose always allow, or reject. You cannot continue past a pending action until you answer it. Under Chat settings, Always allowed actions lists the actions the assistant may run without asking first, and you can reset that list. Read-only questions do not require approval.",
+        "start": 82.5,
+        "duration": 24.5
+      },
+      {
+        "title": "Inspecting what the assistant used",
+        "bullets": [
+          "Show tools reveals the calls, arguments, and results",
+          "Show stats adds generation rate and context size",
+          "Auto-scroll follows new messages as they arrive"
+        ],
+        "narration": "You can inspect the work behind an answer. Show tools reveals which tools were used, along with their calls, arguments, and results. Under Chat settings, Show stats displays the generation rate in tokens per second and the context size, either while generating or always. Auto-scroll follows new messages as they arrive. If a request fails, the page shows an error and you can try again.",
+        "start": 107.0,
+        "duration": 24.0
+      }
+    ],
+    "covers": [
+      "What makes Chat appear",
+      "Starting a conversation",
+      "Attaching an event",
+      "Approving actions that change settings",
+      "Inspecting what the assistant used"
+    ],
+    "video": "chat.mp4",
+    "poster": "chat.jpg",
+    "captions": "chat.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 7.605,
+        "text": "The Chat page is available to administrators, and only when at least one configured Generative AI provider has been given the chat role."
+      },
+      {
+        "start": 7.725,
+        "end": 17.74,
+        "text": "Under Settings, then Enrichments, then Generative AI, each provider declares the roles it handles, which are chat, descriptions, embeddings, and transcribe."
+      },
+      {
+        "start": 17.86,
+        "end": 20.853,
+        "text": "Each role may be assigned to exactly one provider."
+      },
+      {
+        "start": 20.973,
+        "end": 29.496,
+        "text": "The configured model must be vision capable for chat, and running these models on a CPU is not recommended because inference times become impractical."
+      },
+      {
+        "start": 30.5,
+        "end": 45.21,
+        "text": "The composer suggests starting requests, for example showing the recent events from the last hour, asking what the current status of your cameras is, getting a recap of what happened while you were away, or asking it to watch a camera and report when someone shows up."
+      },
+      {
+        "start": 45.33,
+        "end": 47.529,
+        "text": "Use the New chat button to start over."
+      },
+      {
+        "start": 47.649,
+        "end": 55.685,
+        "text": "When the configured model supports it, you can toggle thinking on or off directly from the composer, and reasoning can be expanded when it is shown."
+      },
+      {
+        "start": 56.5,
+        "end": 62.263,
+        "text": "You can attach an event to a message so the assistant answers about real footage rather than in the abstract."
+      },
+      {
+        "start": 62.383,
+        "end": 68.927,
+        "text": "Attached items appear as chips naming the label and the camera, and you can remove a chip or paste an event ID directly."
+      },
+      {
+        "start": 69.047,
+        "end": 75.337,
+        "text": "Quick replies offer to find similar sightings, tell you more about this one, or say when else it was seen."
+      },
+      {
+        "start": 75.457,
+        "end": 81.821,
+        "text": "Finding similar objects requires Semantic Search to be enabled, and each result shows a similarity score."
+      },
+      {
+        "start": 82.5,
+        "end": 87.658,
+        "text": "Some assistant actions change something in CameraAI, and those prompt an approval dialog."
+      },
+      {
+        "start": 87.778,
+        "end": 92.29,
+        "text": "Review the details, then approve, choose always allow, or reject."
+      },
+      {
+        "start": 92.41,
+        "end": 95.757,
+        "text": "You cannot continue past a pending action until you answer it."
+      },
+      {
+        "start": 95.877,
+        "end": 103.339,
+        "text": "Under Chat settings, Always allowed actions lists the actions the assistant may run without asking first, and you can reset that list."
+      },
+      {
+        "start": 103.459,
+        "end": 106.206,
+        "text": "Read-only questions do not require approval."
+      },
+      {
+        "start": 107.0,
+        "end": 109.291,
+        "text": "You can inspect the work behind an answer."
+      },
+      {
+        "start": 109.411,
+        "end": 115.087,
+        "text": "Show tools reveals which tools were used, along with their calls, arguments, and results."
+      },
+      {
+        "start": 115.207,
+        "end": 123.364,
+        "text": "Under Chat settings, Show stats displays the generation rate in tokens per second and the context size, either while generating or always."
+      },
+      {
+        "start": 123.484,
+        "end": 126.274,
+        "text": "Auto-scroll follows new messages as they arrive."
+      },
+      {
+        "start": 126.394,
+        "end": 130.42,
+        "text": "If a request fails, the page shows an error and you can try again."
+      }
+    ],
+    "duration": 131.0,
+    "bytes": 2011702
+  },
+  {
+    "slug": "settings",
+    "menu": "Settings",
+    "title": "Configure detection, recording, and enrichment",
+    "doc": "configuration/config",
+    "nav": "Settings menu, or /settings",
+    "scenes": [
+      {
+        "title": "How the Settings page is organized",
+        "bullets": [
+          "Groups collapse, and one item renders without a group header",
+          "Camera pages need a camera chosen in the header",
+          "Viewer accounts see a reduced set of pages"
+        ],
+        "narration": "Settings is organized into collapsible groups covering UI settings, global configuration, cameras, enrichments, system, users, notifications, and maintenance. A group with more than one page starts collapsed. Camera pages are driven by the camera selected in the header, so pick one before editing. Non-admin accounts see a reduced set of pages and are returned to UI settings if they try to open an admin page. The current camera's name appears under the cameras group.",
+        "start": 0.0,
+        "duration": 29.5
+      },
+      {
+        "title": "Global versus camera-level settings",
+        "bullets": [
+          "Global pages set defaults for every camera",
+          "Camera pages override the global values",
+          "An override dot shows a section is not using the global value"
+        ],
+        "narration": "Global pages set a default that applies to every camera, covering detection, objects, motion, FFmpeg, recording, snapshots, review, audio detection, live playback, and timestamp style. Camera pages set values for one camera and override the global ones. A dot next to a camera menu item means that section is overridden, and hovering it says whether the value comes from a profile or from the global configuration.",
+        "start": 29.5,
+        "duration": 27.5
+      },
+      {
+        "title": "Pending changes and Save All",
+        "bullets": [
+          "Edits are pending until you save them",
+          "An unsaved dot marks a section with pending changes",
+          "Undo All discards every pending edit"
+        ],
+        "narration": "Editing a section does not write to the configuration immediately. Your edits become pending, and an unsaved dot marks the section in the menu. When a pending change lives outside the page you are looking at, Save All and Undo All buttons appear in the header, along with a preview popover that lists each changed field, its scope, and its new value, with credentials masked. Undo All discards every pending edit. Save is blocked while any section has validation errors.",
+        "start": 57.0,
+        "duration": 27.5
+      },
+      {
+        "title": "Saving and restarting",
+        "bullets": [
+          "Some changes need a restart to take effect",
+          "The success toast offers a restart action when required",
+          "Partial saves are reported separately from full failures"
+        ],
+        "narration": "Saving writes the pending overrides and refreshes the configuration. When a change requires a restart, the success toast includes a restart action that opens the restart dialog. If some sections save and others fail, you get a warning naming both counts rather than a single success message. Credentials in fields such as go2rtc stream sources are masked in the preview, so review the preview before saving anything sensitive.",
+        "start": 84.5,
+        "duration": 25.5
+      },
+      {
+        "title": "Profiles reuse a set of overrides",
+        "bullets": [
+          "A profile is a named bundle of section overrides",
+          "The header dropdown switches which profile you edit",
+          "Profile overrides are colored distinctly from global ones"
+        ],
+        "narration": "Profiles are named bundles of section overrides that you can apply to a camera, which is useful for switching a camera between modes of operation. On pages that support profiles, a dropdown in the header chooses which profile you are editing, and it indicates whether a profile already has data for that section. A profile override shows a colored dot, distinct from the global override dot, and you can delete that profile's section from the same menu.",
+        "start": 110.0,
+        "duration": 26.5
+      }
+    ],
+    "covers": [
+      "How the Settings page is organized",
+      "Global versus camera-level settings",
+      "Pending changes and Save All",
+      "Saving and restarting",
+      "Profiles reuse a set of overrides"
+    ],
+    "video": "settings.mp4",
+    "poster": "settings.jpg",
+    "captions": "settings.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 11.044,
+        "text": "Settings is organized into collapsible groups covering UI settings, global configuration, cameras, enrichments, system, users, notifications, and maintenance."
+      },
+      {
+        "start": 11.164,
+        "end": 13.982,
+        "text": "A group with more than one page starts collapsed."
+      },
+      {
+        "start": 14.102,
+        "end": 19.094,
+        "text": "Camera pages are driven by the camera selected in the header, so pick one before editing."
+      },
+      {
+        "start": 19.214,
+        "end": 25.571,
+        "text": "Non-admin accounts see a reduced set of pages and are returned to UI settings if they try to open an admin page."
+      },
+      {
+        "start": 25.691,
+        "end": 28.815,
+        "text": "The current camera's name appears under the cameras group."
+      },
+      {
+        "start": 29.5,
+        "end": 43.219,
+        "text": "Global pages set a default that applies to every camera, covering detection, objects, motion, FFmpeg, recording, snapshots, review, audio detection, live playback, and timestamp style."
+      },
+      {
+        "start": 43.339,
+        "end": 47.402,
+        "text": "Camera pages set values for one camera and override the global ones."
+      },
+      {
+        "start": 47.522,
+        "end": 56.215,
+        "text": "A dot next to a camera menu item means that section is overridden, and hovering it says whether the value comes from a profile or from the global configuration."
+      },
+      {
+        "start": 57.0,
+        "end": 60.596,
+        "text": "Editing a section does not write to the configuration immediately."
+      },
+      {
+        "start": 60.716,
+        "end": 65.039,
+        "text": "Your edits become pending, and an unsaved dot marks the section in the menu."
+      },
+      {
+        "start": 65.159,
+        "end": 77.99,
+        "text": "When a pending change lives outside the page you are looking at, Save All and Undo All buttons appear in the header, along with a preview popover that lists each changed field, its scope, and its new value, with credentials masked."
+      },
+      {
+        "start": 78.11,
+        "end": 80.3,
+        "text": "Undo All discards every pending edit."
+      },
+      {
+        "start": 80.42,
+        "end": 83.651,
+        "text": "Save is blocked while any section has validation errors."
+      },
+      {
+        "start": 84.5,
+        "end": 88.311,
+        "text": "Saving writes the pending overrides and refreshes the configuration."
+      },
+      {
+        "start": 88.431,
+        "end": 94.621,
+        "text": "When a change requires a restart, the success toast includes a restart action that opens the restart dialog."
+      },
+      {
+        "start": 94.741,
+        "end": 100.856,
+        "text": "If some sections save and others fail, you get a warning naming both counts rather than a single success message."
+      },
+      {
+        "start": 100.976,
+        "end": 109.125,
+        "text": "Credentials in fields such as go2rtc stream sources are masked in the preview, so review the preview before saving anything sensitive."
+      },
+      {
+        "start": 110.0,
+        "end": 118.009,
+        "text": "Profiles are named bundles of section overrides that you can apply to a camera, which is useful for switching a camera between modes of operation."
+      },
+      {
+        "start": 118.129,
+        "end": 127.586,
+        "text": "On pages that support profiles, a dropdown in the header chooses which profile you are editing, and it indicates whether a profile already has data for that section."
+      },
+      {
+        "start": 127.706,
+        "end": 135.795,
+        "text": "A profile override shows a colored dot, distinct from the global override dot, and you can delete that profile's section from the same menu."
+      }
+    ],
+    "duration": 136.5,
+    "bytes": 2068737
+  },
+  {
+    "slug": "system",
+    "menu": "System",
+    "title": "Check health and metrics",
+    "doc": "configuration/advanced/system",
+    "nav": "System menu, or /system",
+    "scenes": [
+      {
+        "title": "The System page tabs",
+        "bullets": [
+          "Health covers notices about your installation",
+          "Cameras and Enrichments show per-camera and per-feature stats",
+          "General and Storage cover host level metrics"
+        ],
+        "narration": "The System page collects diagnostics behind a set of tabs. Health reports notices about your installation. Cameras shows per-camera statistics, and Enrichments shows statistics for the enrichment features. General covers host level metrics and Storage covers disk usage. On narrow screens the tabs collapse into an overflow strip, and you can show all tabs or fewer from the header.",
+        "start": 0.0,
+        "duration": 23.5
+      },
+      {
+        "title": "Reading the Health tab",
+        "bullets": [
+          "An empty list means your installation is healthy",
+          "Notices include timestamps and how often they occurred",
+          "Notices link to the settings or documentation they affect"
+        ],
+        "narration": "The Health tab lists notices. When your installation is healthy the list is empty and says so. Each notice reports when it last occurred and how many times it has occurred since it was first seen, and notices that relate to a setting or a documentation page offer a button to open that settings page or link. Filter the list by severity, which is error, warning, or info, and you can show hidden notices to review the ones you dismissed.",
+        "start": 23.5,
+        "duration": 25.5
+      },
+      {
+        "title": "Acknowledge versus mute",
+        "bullets": [
+          "Acknowledge hides a notice until it happens again",
+          "Mute never shows that notice again",
+          "Show all again restores every hidden notice"
+        ],
+        "narration": "You have two ways to dismiss a notice, and they behave differently. Acknowledge hides it until the condition happens again. Mute never shows that notice again, and you can unmute it later. Hidden notices move to a hidden section that you can reveal with the show hidden filter, and Show all again restores every acknowledged and muted notice to the list.",
+        "start": 49.0,
+        "duration": 20.0
+      },
+      {
+        "title": "Notices worth acting on",
+        "bullets": [
+          "A restarted detector or a failed model download",
+          "Skipped detection frames, high FFmpeg or detection CPU",
+          "A low /dev/shm allocation or dropped tracked object frames"
+        ],
+        "narration": "Several notices point at concrete configuration problems. A detector that stopped responding gets restarted, and a model file that failed to download will not be available. Detection that could not keep up reports the percentage of frames it skipped. High FFmpeg or detection CPU usage, a /dev/shm allocation that is below the recommended size, tracked object processing that could not keep up so camera frames were dropped, failed login attempts, and an available upstream version are all surfaced here too.",
+        "start": 69.0,
+        "duration": 31.0
+      }
+    ],
+    "covers": [
+      "The System page tabs",
+      "Reading the Health tab",
+      "Acknowledge versus mute",
+      "Notices worth acting on"
+    ],
+    "video": "system.mp4",
+    "poster": "system.jpg",
+    "captions": "system.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 3.681,
+        "text": "The System page collects diagnostics behind a set of tabs."
+      },
+      {
+        "start": 3.801,
+        "end": 6.572,
+        "text": "Health reports notices about your installation."
+      },
+      {
+        "start": 6.692,
+        "end": 12.404,
+        "text": "Cameras shows per-camera statistics, and Enrichments shows statistics for the enrichment features."
+      },
+      {
+        "start": 12.524,
+        "end": 16.407,
+        "text": "General covers host level metrics and Storage covers disk usage."
+      },
+      {
+        "start": 16.527,
+        "end": 22.547,
+        "text": "On narrow screens the tabs collapse into an overflow strip, and you can show all tabs or fewer from the header."
+      },
+      {
+        "start": 23.5,
+        "end": 25.346,
+        "text": "The Health tab lists notices."
+      },
+      {
+        "start": 25.466,
+        "end": 28.859,
+        "text": "When your installation is healthy the list is empty and says so."
+      },
+      {
+        "start": 28.979,
+        "end": 40.366,
+        "text": "Each notice reports when it last occurred and how many times it has occurred since it was first seen, and notices that relate to a setting or a documentation page offer a button to open that settings page or link."
+      },
+      {
+        "start": 40.486,
+        "end": 48.231,
+        "text": "Filter the list by severity, which is error, warning, or info, and you can show hidden notices to review the ones you dismissed."
+      },
+      {
+        "start": 49.0,
+        "end": 52.719,
+        "text": "You have two ways to dismiss a notice, and they behave differently."
+      },
+      {
+        "start": 52.839,
+        "end": 55.831,
+        "text": "Acknowledge hides it until the condition happens again."
+      },
+      {
+        "start": 55.951,
+        "end": 59.612,
+        "text": "Mute never shows that notice again, and you can unmute it later."
+      },
+      {
+        "start": 59.732,
+        "end": 68.041,
+        "text": "Hidden notices move to a hidden section that you can reveal with the show hidden filter, and Show all again restores every acknowledged and muted notice to the list."
+      },
+      {
+        "start": 69.0,
+        "end": 72.59,
+        "text": "Several notices point at concrete configuration problems."
+      },
+      {
+        "start": 72.71,
+        "end": 78.93,
+        "text": "A detector that stopped responding gets restarted, and a model file that failed to download will not be available."
+      },
+      {
+        "start": 79.05,
+        "end": 83.143,
+        "text": "Detection that could not keep up reports the percentage of frames it skipped."
+      },
+      {
+        "start": 83.263,
+        "end": 99.083,
+        "text": "High FFmpeg or detection CPU usage, a /dev/shm allocation that is below the recommended size, tracked object processing that could not keep up so camera frames were dropped, failed login attempts, and an available upstream version are all surfaced here too."
+      }
+    ],
+    "duration": 100.0,
+    "bytes": 1480395
+  },
+  {
+    "slug": "logs",
+    "menu": "Logs",
+    "title": "Read CameraAI+ logs",
+    "doc": "configuration/advanced/system",
+    "nav": "Logs menu, or /logs",
+    "scenes": [
+      {
+        "title": "Choosing a log source",
+        "bullets": [
+          "CameraAI+ logs and go2rtc logs are separate sources",
+          "Nginx covers the web server, Messages covers websocket traffic",
+          "The active source is reflected in the page title"
+        ],
+        "narration": "The Logs page shows a stream of log lines and lets you choose which source you are reading. CameraAI+ logs come from the application itself, go2rtc logs come from the streaming server, Nginx logs cover the web server in front of it, and Messages covers websocket traffic. A toggle group in the header switches between them, and the browser tab title reflects the source you selected so you can keep several open.",
+        "start": 0.0,
+        "duration": 24.0
+      },
+      {
+        "title": "Reading a line",
+        "bullets": [
+          "Each line carries a level chip you can filter on",
+          "Log lines are parsed rather than shown as raw text",
+          "Follow keeps the newest lines in view as they arrive"
+        ],
+        "narration": "Log lines are parsed rather than displayed as raw text, so the level is shown as a colored chip alongside the message. Use the level chips to narrow the stream down to the severities you care about. Follow behavior keeps the newest lines in view as they arrive, which is what you want while reproducing a problem. A keyboard shortcut scrolls back to the newest line when you have scrolled away to read something older.",
+        "start": 24.0,
+        "duration": 23.5
+      },
+      {
+        "title": "Adjusting verbosity",
+        "bullets": [
+          "The log settings button opens the logger configuration",
+          "Set a default level and per-process levels",
+          "Verbose logging is expensive, so scope it narrowly"
+        ],
+        "narration": "The log settings button opens the logging configuration, where you set a default level and, more usefully, a per-process level for one component. When you are troubleshooting, prefer raising one specific processor to debug rather than raising the default, because verbose logging is expensive and generates a lot of noise. Some debug paths only help when enabled deliberately, so turn them off again once you have what you need.",
+        "start": 47.5,
+        "duration": 25.0
+      },
+      {
+        "title": "Copying and downloading logs",
+        "bullets": [
+          "Copy puts the current log text on the clipboard",
+          "Download saves the log for sharing or a bug report",
+          "Strip secrets before posting logs publicly"
+        ],
+        "narration": "Two buttons in the header let you copy the log text to the clipboard or download it as a file, which is how you attach logs to a bug report or share them with someone helping you. A log info dialog explains what each source contains. Before posting logs anywhere public, review them, because log output can include camera URLs and other details about your installation that you do not want to publish.",
+        "start": 72.5,
+        "duration": 23.5
+      }
+    ],
+    "covers": [
+      "Choosing a log source",
+      "Reading a line",
+      "Adjusting verbosity",
+      "Copying and downloading logs"
+    ],
+    "video": "logs.mp4",
+    "poster": "logs.jpg",
+    "captions": "logs.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 4.459,
+        "text": "The Logs page shows a stream of log lines and lets you choose which source you are reading."
+      },
+      {
+        "start": 4.579,
+        "end": 15.933,
+        "text": "CameraAI+ logs come from the application itself, go2rtc logs come from the streaming server, Nginx logs cover the web server in front of it, and Messages covers websocket traffic."
+      },
+      {
+        "start": 16.053,
+        "end": 23.387,
+        "text": "A toggle group in the header switches between them, and the browser tab title reflects the source you selected so you can keep several open."
+      },
+      {
+        "start": 24.0,
+        "end": 30.622,
+        "text": "Log lines are parsed rather than displayed as raw text, so the level is shown as a colored chip alongside the message."
+      },
+      {
+        "start": 30.742,
+        "end": 34.867,
+        "text": "Use the level chips to narrow the stream down to the severities you care about."
+      },
+      {
+        "start": 34.987,
+        "end": 41.223,
+        "text": "Follow behavior keeps the newest lines in view as they arrive, which is what you want while reproducing a problem."
+      },
+      {
+        "start": 41.343,
+        "end": 46.681,
+        "text": "A keyboard shortcut scrolls back to the newest line when you have scrolled away to read something older."
+      },
+      {
+        "start": 47.5,
+        "end": 55.999,
+        "text": "The log settings button opens the logging configuration, where you set a default level and, more usefully, a per-process level for one component."
+      },
+      {
+        "start": 56.119,
+        "end": 65.711,
+        "text": "When you are troubleshooting, prefer raising one specific processor to debug rather than raising the default, because verbose logging is expensive and generates a lot of noise."
+      },
+      {
+        "start": 65.831,
+        "end": 71.72,
+        "text": "Some debug paths only help when enabled deliberately, so turn them off again once you have what you need."
+      },
+      {
+        "start": 72.5,
+        "end": 81.939,
+        "text": "Two buttons in the header let you copy the log text to the clipboard or download it as a file, which is how you attach logs to a bug report or share them with someone helping you."
+      },
+      {
+        "start": 82.059,
+        "end": 85.411,
+        "text": "A log info dialog explains what each source contains."
+      },
+      {
+        "start": 85.531,
+        "end": 95.09,
+        "text": "Before posting logs anywhere public, review them, because log output can include camera URLs and other details about your installation that you do not want to publish."
+      }
+    ],
+    "duration": 96.0,
+    "bytes": 1425727
+  },
+  {
+    "slug": "config-editor",
+    "menu": "Configuration Editor",
+    "title": "Edit the raw configuration file",
+    "doc": "configuration/config",
+    "nav": "Configuration Editor menu, or /config",
+    "scenes": [
+      {
+        "title": "When to use the editor instead of Settings",
+        "bullets": [
+          "Settings covers most changes with forms and validation",
+          "The editor writes the YAML file directly",
+          "Prefer Settings when a form field exists"
+        ],
+        "narration": "The Configuration Editor shows the raw configuration file and lets you edit it as text. Most changes are better made in Settings, because those pages are forms with validation, they tell you when a change needs a restart, and they show you exactly which fields will change. Use the editor when a setting has no form field, when you want to paste a block of configuration, or when you are reviewing what the current effective file looks like.",
+        "start": 0.0,
+        "duration": 25.0
+      },
+      {
+        "title": "Saving your edits",
+        "bullets": [
+          "Save Only writes the file without restarting",
+          "Save and Restart writes the file and restarts",
+          "Copying the config is a safe read-only option"
+        ],
+        "narration": "Two save actions are available. Save Only writes the file without restarting CameraAI+, which is what you want when the change does not need a restart or when you intend to restart later. Save and Restart writes the file and restarts the process, which is required for settings that are read at startup. Copy Config puts the current configuration on your clipboard, which is a safe read-only way to keep a copy before you change anything.",
+        "start": 25.0,
+        "duration": 25.5
+      },
+      {
+        "title": "Safe mode",
+        "bullets": [
+          "A config validation error can start CameraAI+ in safe mode",
+          "The editor is labeled Safe Mode in that state",
+          "Fix the error, then save and restart"
+        ],
+        "narration": "If the configuration file fails validation, CameraAI+ starts in safe mode and the page is labeled Config Editor, Safe Mode, with a message saying that safe mode is active because of a validation error. This is your way back in. Open the editor, correct the invalid value, then save and restart. Editing in safe mode is the intended recovery path, not a workaround.",
+        "start": 50.5,
+        "duration": 23.0
+      },
+      {
+        "title": "Leaving without saving",
+        "bullets": [
+          "Navigating away with unsaved edits asks for confirmation",
+          "Unsaved edits are discarded if you confirm",
+          "Prefer Save Only to keep your work"
+        ],
+        "narration": "If you navigate away while you have unsaved edits, the editor asks whether you want to exit without saving. Confirming discards those edits, so use Save Only if you want to keep them and restart later. Because the editor writes the file directly, there is no pending-changes preview like the one in Settings, so read the file carefully before you save.",
+        "start": 73.5,
+        "duration": 20.5
+      }
+    ],
+    "covers": [
+      "When to use the editor instead of Settings",
+      "Saving your edits",
+      "Safe mode",
+      "Leaving without saving"
+    ],
+    "video": "config-editor.mp4",
+    "poster": "config-editor.jpg",
+    "captions": "config-editor.vtt",
+    "cues": [
+      {
+        "start": 0.0,
+        "end": 5.039,
+        "text": "The Configuration Editor shows the raw configuration file and lets you edit it as text."
+      },
+      {
+        "start": 5.159,
+        "end": 15.403,
+        "text": "Most changes are better made in Settings, because those pages are forms with validation, they tell you when a change needs a restart, and they show you exactly which fields will change."
+      },
+      {
+        "start": 15.523,
+        "end": 24.467,
+        "text": "Use the editor when a setting has no form field, when you want to paste a block of configuration, or when you are reviewing what the current effective file looks like."
+      },
+      {
+        "start": 25.0,
+        "end": 26.858,
+        "text": "Two save actions are available."
+      },
+      {
+        "start": 26.978,
+        "end": 35.409,
+        "text": "Save Only writes the file without restarting CameraAI+, which is what you want when the change does not need a restart or when you intend to restart later."
+      },
+      {
+        "start": 35.529,
+        "end": 41.709,
+        "text": "Save and Restart writes the file and restarts the process, which is required for settings that are read at startup."
+      },
+      {
+        "start": 41.829,
+        "end": 49.549,
+        "text": "Copy Config puts the current configuration on your clipboard, which is a safe read-only way to keep a copy before you change anything."
+      },
+      {
+        "start": 50.5,
+        "end": 62.328,
+        "text": "If the configuration file fails validation, CameraAI+ starts in safe mode and the page is labeled Config Editor, Safe Mode, with a message saying that safe mode is active because of a validation error."
+      },
+      {
+        "start": 62.448,
+        "end": 63.92,
+        "text": "This is your way back in."
+      },
+      {
+        "start": 64.04,
+        "end": 68.364,
+        "text": "Open the editor, correct the invalid value, then save and restart."
+      },
+      {
+        "start": 68.484,
+        "end": 72.765,
+        "text": "Editing in safe mode is the intended recovery path, not a workaround."
+      },
+      {
+        "start": 73.5,
+        "end": 79.465,
+        "text": "If you navigate away while you have unsaved edits, the editor asks whether you want to exit without saving."
+      },
+      {
+        "start": 79.585,
+        "end": 84.902,
+        "text": "Confirming discards those edits, so use Save Only if you want to keep them and restart later."
+      },
+      {
+        "start": 85.022,
+        "end": 93.35,
+        "text": "Because the editor writes the file directly, there is no pending-changes preview like the one in Settings, so read the file carefully before you save."
+      }
+    ],
+    "duration": 94.0,
+    "bytes": 1389535
+  }
+]

@@ -2,7 +2,7 @@ import type { SectionConfigOverrides } from "./types";
 
 const mqtt: SectionConfigOverrides = {
   base: {
-    sectionDocs: "/integrations/mqtt",
+    sectionDocs: "/configuration/advanced/reference/",
     restartRequired: [],
     fieldOrder: [
       "enabled",

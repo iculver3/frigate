@@ -8,7 +8,7 @@ from frigate.config import GenAIProviderEnum
 from frigate.config.config import RuntimeFilterConfig
 from frigate.const import MODEL_CACHE_DIR, REDACTED_CREDENTIAL_SENTINEL
 from frigate.genai import GenAIClient
-from frigate.models import Event, Recordings, ReviewSegment
+from frigate.models import Event, Recordings, ReviewSegment, User
 from frigate.stats.emitter import StatsEmitter
 from frigate.test.http_api.base_http_test import AuthTestClient, BaseTestHttp
 from frigate.util.env import FRIGATE_ENV_VARS
@@ -16,7 +16,7 @@ from frigate.util.env import FRIGATE_ENV_VARS
 
 class TestHttpApp(BaseTestHttp):
     def setUp(self):
-        super().setUp([Event, Recordings, ReviewSegment])
+        super().setUp([Event, Recordings, ReviewSegment, User])
         self.app = super().create_app()
 
     ####################################################################################################################
@@ -72,6 +72,13 @@ class TestHttpApp(BaseTestHttp):
     def test_camera_name_collision_keeps_admin_default(self):
         self.minimal_config["cameras"]["faces"] = self.minimal_config["cameras"].pop(
             "front_door"
+        )
+        self.minimal_config["camera_groups"] = {"permitted": {"cameras": ["faces"]}}
+        User.create(
+            username="viewer",
+            role="viewer",
+            password_hash="",
+            camera_groups=["permitted"],
         )
         app = super().create_app(enforce_default_admin=True)
         viewer = {"remote-user": "viewer", "remote-role": "viewer"}
@@ -198,16 +205,26 @@ class TestHttpApp(BaseTestHttp):
             assert mqtt["password"] == REDACTED_CREDENTIAL_SENTINEL
 
     def test_config_response_hides_notification_email_from_viewers(self):
+        self.minimal_config["camera_groups"] = {
+            "permitted": {"cameras": ["front_door"]}
+        }
+        User.create(
+            username="viewer",
+            role="viewer",
+            password_hash="",
+            camera_groups=["permitted"],
+        )
         self.minimal_config["notifications"] = {"email": "{FRIGATE_TEST_EMAIL}"}
         self.minimal_config["profiles"] = {"away": {"friendly_name": "Away"}}
         self.minimal_config["cameras"]["front_door"]["profiles"] = {
             "away": {"notifications": {"email": "{FRIGATE_TEST_EMAIL}"}}
         }
 
-        with patch.dict(FRIGATE_ENV_VARS, {"FRIGATE_TEST_EMAIL": "me@example.com"}):
+        recipients = "me@example.com, alerts@example.com"
+        with patch.dict(FRIGATE_ENV_VARS, {"FRIGATE_TEST_EMAIL": recipients}):
             app = super().create_app()
 
-        assert app.frigate_config.notifications.email == "me@example.com"
+        assert app.frigate_config.notifications.email == recipients
 
         with AuthTestClient(app) as client:
             response = client.get(
@@ -229,7 +246,7 @@ class TestHttpApp(BaseTestHttp):
             )
 
             response = client.get("/config")
-            assert response.json()["notifications"]["email"] == "me@example.com"
+            assert response.json()["notifications"]["email"] == recipients
 
     def test_config_response_limits_urls_and_go2rtc_for_viewers(self):
         secret_path = "rtsp://10.0.0.1:554/user=admin_password=hunter2_channel=1"

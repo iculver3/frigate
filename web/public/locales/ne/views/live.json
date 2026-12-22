@@ -1,7 +1,7 @@
 {
   "documentTitle": {
-    "default": "प्रत्यक्ष - फ्रिगेट",
-    "withCamera": "{{camera}} - प्रत्यक्ष - फ्रिगेट"
+    "default": "प्रत्यक्ष - CameraAI",
+    "withCamera": "{{camera}} - प्रत्यक्ष - CameraAI"
   },
   "lowBandwidthMode": "कम-ब्यान्डविथ मोड",
   "twoWayTalk": {

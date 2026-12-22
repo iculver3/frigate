@@ -6,7 +6,7 @@ title: Anonymous Analytics
 import AnalyticsFields from "@site/src/components/AnalyticsFields";
 import NavPath from "@site/src/components/NavPath";
 
-Frigate can send one anonymous usage report a day. The reports show the maintainers which hardware to support, which features people use, and how releases perform. Sharing is off until you turn it on.
+CameraAI+ can send one anonymous usage report a day. The reports show the maintainers which hardware to support, which features people use, and how releases perform. Sharing is off until you turn it on.
 
 ## Turning it on
 

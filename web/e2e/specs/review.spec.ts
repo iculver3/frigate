@@ -9,6 +9,7 @@
 import { test, expect } from "../fixtures/frigate-test";
 import { BasePage } from "../pages/base.page";
 import { ReviewPage } from "../pages/review.page";
+import { viewerProfile } from "../fixtures/mock-data/profile";
 import {
   expectBodyInteractive,
   waitForBodyInteractive,
@@ -63,6 +64,182 @@ test.describe("Review — severity tabs @critical", () => {
     await review.detectionsTab.click();
     await expect(review.detectionsTab).toHaveAttribute("data-state", "on");
     await expect(review.alertsTab).toHaveAttribute("data-state", "off");
+  });
+});
+
+test.describe("Review recording deletion @critical @mobile", () => {
+  test.use({
+    expectedErrors: [/500.*Internal Server Error|500.*reviews\/delete/],
+  });
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/api/genai/roles", (route) =>
+      route.fulfill({ json: {} }),
+    );
+  });
+
+  const start = Math.floor(Date.now() / 1000) - 600;
+  const reviews = ["front_door", "backyard", "garage"].map((camera, index) => ({
+    id: `review-${camera}`,
+    camera,
+    severity: "alert",
+    start_time: start + index,
+    end_time: index === 2 ? null : start + 30 + index,
+    has_been_reviewed: false,
+    thumb_path: `/media/frigate/clips/${camera}-thumb.jpg`,
+    data: { audio: [], detections: [], objects: ["person"], zones: [] },
+  }));
+
+  test("only deletes the confirmed recording and keeps it on failure", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    await frigateApp.installDefaults({ reviews });
+    const requests: { ids: string[] }[] = [];
+    await page.route("**/api/reviews/delete", (route) => {
+      expect(route.request().method()).toBe("POST");
+      requests.push(route.request().postDataJSON());
+      return requests.length === 1
+        ? route.fulfill({ status: 500, json: { message: "test failure" } })
+        : route.fulfill({ json: { success: true } });
+    });
+    await frigateApp.goto("/review");
+    const buttons = page.getByRole("button", {
+      name: "Delete recording",
+      exact: true,
+    });
+    await expect(page.locator(".review-item")).toHaveCount(3);
+    await expect(buttons).toHaveCount(2);
+    const dialog = page.getByRole("alertdialog");
+    await buttons.first().click();
+    await expect(dialog).toContainText("front_door");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    expect(requests).toEqual([]);
+
+    await buttons.first().click();
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(
+      page.getByText("Failed to delete: test failure"),
+    ).toBeVisible();
+    await expect(buttons).toHaveCount(2);
+
+    await buttons.first().click();
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(
+      page.locator(`.review-item[data-start="${start}"]`),
+    ).toHaveCount(0);
+    await expect(buttons).toHaveCount(1);
+    expect(requests).toEqual([
+      { ids: ["review-front_door"] },
+      { ids: ["review-front_door"] },
+    ]);
+  });
+
+  test("deletes only checked recordings in one confirmed batch", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    const keep = { ...reviews[0], id: "keep", start_time: start - 60 };
+    await frigateApp.installDefaults({ reviews: [...reviews, keep] });
+    const requests: { ids: string[] }[] = [];
+    await page.route("**/api/reviews/delete", (route) => {
+      requests.push(route.request().postDataJSON());
+      return requests.length === 1
+        ? route.fulfill({ status: 500, json: { message: "test failure" } })
+        : route.fulfill({ json: { success: true } });
+    });
+    await frigateApp.goto("/review");
+    const card = (time: number) =>
+      page.locator(`.review-item[data-start="${time}"]`);
+    await expect(card(start + 2).getByRole("checkbox")).toHaveCount(0);
+    await card(start).getByRole("checkbox").check();
+    await card(keep.start_time).getByRole("checkbox").check();
+    await card(keep.start_time).getByRole("checkbox").uncheck();
+    await card(start + 1)
+      .getByRole("checkbox")
+      .check();
+    await expect(page.getByText("2 selected", { exact: true })).toBeVisible();
+
+    const remove = page.getByRole("button", { name: "Delete", exact: true });
+    const dialog = page.getByRole("alertdialog", {
+      name: "Delete selected recordings",
+    });
+    await remove.click({ modifiers: ["Shift"] });
+    await expect(dialog).toContainText("2 review items");
+    await expect(dialog).toContainText("front_door, backyard");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    expect(requests).toEqual([]);
+
+    await remove.click();
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(
+      page.getByText("Failed to delete: test failure"),
+    ).toBeVisible();
+    await expect(card(start).getByRole("checkbox")).toBeChecked();
+    await expect(card(start + 1).getByRole("checkbox")).toBeChecked();
+    await remove.click();
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(card(start)).toHaveCount(0);
+    await expect(card(start + 1)).toHaveCount(0);
+    await expect(card(keep.start_time).getByRole("checkbox")).not.toBeChecked();
+    await expect(card(start + 2)).toBeVisible();
+    const batch = { ids: ["review-front_door", "review-backyard"] };
+    expect(requests).toEqual([batch, batch]);
+  });
+
+  test("Select all deletes completed recordings only in the current tab", async ({
+    frigateApp,
+  }) => {
+    const { page } = frigateApp;
+    await frigateApp.installDefaults({
+      reviews: [
+        ...reviews,
+        { ...reviews[0], id: "other-tab", severity: "detection" },
+      ],
+    });
+    const requests: { ids: string[] }[] = [];
+    await page.route("**/api/reviews/delete", (route) => {
+      requests.push(route.request().postDataJSON());
+      return route.fulfill({ json: { success: true } });
+    });
+    await frigateApp.goto("/review");
+    const selectAll = page.getByRole("button", {
+      name: "Select all",
+      exact: true,
+    });
+    await selectAll.click();
+    await expect(page.getByText("2 selected", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog).toContainText("2 review items");
+    expect(requests).toEqual([]);
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(selectAll).toBeDisabled();
+    expect(requests).toEqual([
+      { ids: ["review-front_door", "review-backyard"] },
+    ]);
+  });
+
+  test("viewers have no recording delete action", async ({ frigateApp }) => {
+    await frigateApp.installDefaults({
+      reviews,
+      profile: viewerProfile({ allowed_cameras: ["front_door"] }),
+    });
+    await frigateApp.goto("/review");
+    await expect(frigateApp.page.locator(".review-item").first()).toBeVisible();
+    await expect(
+      frigateApp.page.getByRole("button", { name: "Select all", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      frigateApp.page.locator(".review-item").getByRole("checkbox"),
+    ).toHaveCount(0);
+    await expect(
+      frigateApp.page.getByRole("button", {
+        name: "Delete recording",
+        exact: true,
+      }),
+    ).toHaveCount(0);
   });
 });
 

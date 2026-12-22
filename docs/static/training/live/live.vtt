@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.559
+Live view is the page you land on by default.
+
+00:00:02.679 --> 00:00:09.086
+The All Cameras dashboard shows every enabled camera, with a filmstrip of recent alerts scrolling across the top.
+
+00:00:09.206 --> 00:00:11.881
+Only alerts appear there, not detections.
+
+00:00:12.001 --> 00:00:20.350
+Smart streaming means a tile updates about once a minute while nothing is happening, then switches to a full live stream as soon as activity is detected.
+
+00:00:21.000 --> 00:00:23.797
+The icon rail switches between dashboards.
+
+00:00:23.917 --> 00:00:29.780
+The home icon is the All Cameras dashboard, and each camera group you create appears as its own icon.
+
+00:00:29.900 --> 00:00:38.360
+Admins use the pencil icon next to the rail to open the Camera Groups dialog, where you name a group, choose its cameras, and pick an icon.
+
+00:00:38.480 --> 00:00:43.233
+Grouping cameras by location gives each group its own layout and streaming preferences.
+
+00:00:44.000 --> 00:00:46.064
+Each tile reports its own state.
+
+00:00:46.184 --> 00:00:49.339
+A pulsing red dot means motion is currently detected.
+
+00:00:49.459 --> 00:00:53.345
+A red outline around the tile means an active tracked object is present.
+
+00:00:53.465 --> 00:01:00.934
+Label chips list the object types currently detected, and a placeholder appears when a stream is offline or the camera is turned off.
+
+00:01:01.500 --> 00:01:06.697
+Right-click a tile, or long-press it on a touchscreen, to open the context menu.
+
+00:01:06.817 --> 00:01:13.234
+It has volume, mute all, streaming statistics, the debug view, and notification options.
+
+00:01:13.354 --> 00:01:24.710
+For a non-default group it also exposes Streaming Settings, where you choose which stream to display, whether streaming is off, smart, or continuous, and whether compatibility mode is needed.
+
+00:01:24.830 --> 00:01:28.311
+These settings live in your browser, not in your config file.
+
+00:01:29.000 --> 00:01:31.668
+Clicking a tile opens the single-camera view.
+
+00:01:31.788 --> 00:01:40.357
+The top bar has Back, which is also the escape key, History, fullscreen, picture-in-picture, two-way talk, and camera audio.
+
+00:01:40.477 --> 00:01:42.047
+Scroll or pinch to zoom.
+
+00:01:42.167 --> 00:01:48.553
+The settings gear offers a stream selector, show stats, and a debug view that overlays detection regions.
+
+00:01:48.673 --> 00:01:57.667
+Admins also get toggles to turn object detection, recording, snapshots, audio detection, and autotracking on and off in real time.

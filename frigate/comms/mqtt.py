@@ -374,7 +374,7 @@ class MqttClient(Communicator):
                     break
         except Exception:
             logger.warning(
-                "MQTT is dormant and the broker could not be told Frigate is offline",
+                "MQTT is dormant and the broker could not be told CameraAI is offline",
                 exc_info=True,
             )
 

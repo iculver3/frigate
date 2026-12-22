@@ -2,7 +2,15 @@ import WebRtcPlayer from "./WebRTCPlayer";
 import { CameraConfig } from "@/types/frigateConfig";
 import AutoUpdatingCameraImage from "../camera/AutoUpdatingCameraImage";
 import ActivityIndicator from "../indicators/activity-indicator";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AuthContext } from "@/context/auth-context";
 import { useResizeObserver } from "@/hooks/resize-observer";
 import MSEPlayer from "./MsePlayer";
 import JSMpegPlayer from "./JSMpegPlayer";
@@ -66,7 +74,7 @@ export default function LivePlayer({
   className,
   cameraConfig,
   streamName,
-  preferredLiveMode,
+  preferredLiveMode: requestedMode,
   showStillWithoutActivity = true,
   alwaysShowCameraName = false,
   useWebGL = false,
@@ -89,6 +97,10 @@ export default function LivePlayer({
   onLiveAspectChange,
 }: LivePlayerProps) {
   const { t } = useTranslation(["components/player"]);
+
+  const { auth } = useContext(AuthContext);
+  const preferredLiveMode =
+    auth.user?.role === "viewer" ? "jsmpeg" : requestedMode;
 
   const internalContainerRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);

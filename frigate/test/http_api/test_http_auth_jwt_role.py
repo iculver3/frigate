@@ -107,6 +107,38 @@ class TestAuthJwtRole(BaseTestHttp):
         self.assertEqual(resp.headers["remote-user"], "bob")
         self.assertEqual(resp.headers["remote-role"], "garage")
 
+    def test_login_uses_stored_username_and_role_regardless_of_case(self):
+        self._insert_user("Alvin", "garage")
+        with AuthTestClient(self._create_app()) as client:
+            for username in ("Alvin", "alvin", "ALVIN"):
+                with self.subTest(username=username):
+                    resp = client.post(
+                        "/login", json={"user": username, "password": PASSWORD}
+                    )
+                    self.assertEqual(resp.status_code, 200)
+                    auth = self._auth(client, resp.cookies["frigate_token"])
+                    self.assertEqual(auth.status_code, 202)
+                    self.assertEqual(auth.headers["remote-user"], "Alvin")
+                    self.assertEqual(auth.headers["remote-role"], "garage")
+
+    def test_case_colliding_accounts_require_exact_spelling(self):
+        self._insert_user("Bob", "viewer")
+        with AuthTestClient(self._create_app()) as client:
+            resp = client.post("/login", json={"user": "BOB", "password": PASSWORD})
+            self.assertEqual(resp.status_code, 401)
+            self.assertNotIn("set-cookie", resp.headers)
+
+            for username, role in (("bob", "garage"), ("Bob", "viewer")):
+                with self.subTest(username=username):
+                    resp = client.post(
+                        "/login", json={"user": username, "password": PASSWORD}
+                    )
+                    self.assertEqual(resp.status_code, 200)
+                    auth = self._auth(client, resp.cookies["frigate_token"])
+                    self.assertEqual(auth.status_code, 202)
+                    self.assertEqual(auth.headers["remote-user"], username)
+                    self.assertEqual(auth.headers["remote-role"], role)
+
     def test_role_claim_is_ignored(self):
         app = self._create_app()
         with AuthTestClient(app) as client:

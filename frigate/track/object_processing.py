@@ -4,6 +4,7 @@ import json
 import logging
 import queue
 import threading
+import time
 from collections import defaultdict
 from enum import Enum
 from multiprocessing import Queue as MpQueue
@@ -14,6 +15,7 @@ import cv2
 import numpy as np
 from peewee import SQL, DoesNotExist
 
+from frigate.alert_rules.zones import ZoneMonitor
 from frigate.camera.state import CameraState
 from frigate.comms.detections_updater import DetectionPublisher, DetectionTypeEnum
 from frigate.comms.dispatcher import Dispatcher
@@ -35,10 +37,12 @@ from frigate.config.camera.updater import (
     CameraConfigUpdateSubscriber,
 )
 from frigate.const import (
+    ALERT_FRAME_MAX_AGE,
     FAST_QUEUE_TIMEOUT,
     UPDATE_CAMERA_ACTIVITY,
     UPSERT_REVIEW_SEGMENT,
 )
+from frigate.events.activity import merge_activity
 from frigate.events.types import EventStateEnum, EventTypeEnum
 from frigate.models import Event, ReviewSegment, Timeline
 from frigate.output.birdseye import get_canvas_shape
@@ -89,6 +93,7 @@ class TrackedObjectProcessor(threading.Thread):
             [
                 CameraConfigUpdateEnum.add,
                 CameraConfigUpdateEnum.enabled,
+                CameraConfigUpdateEnum.detect,
                 CameraConfigUpdateEnum.motion,
                 CameraConfigUpdateEnum.objects,
                 CameraConfigUpdateEnum.refresh,
@@ -263,6 +268,39 @@ class TrackedObjectProcessor(threading.Thread):
         camera_state.on("end", end)
         camera_state.on("snapshot", snapshot)
         camera_state.on("camera_activity", camera_activity)
+        engine = self.dispatcher.alert_rules
+        if engine is not None:
+            monitor = ZoneMonitor()
+
+            def zone_frame(
+                stamp: float,
+                tracks: dict[str, TrackedObject],
+                readable: bool,
+                frame_name: str,
+            ) -> None:
+                rules = engine.store.zone_rules
+                if stamp <= monitor.stamp:
+                    return
+                if not rules or not any(r.camera in ("all", camera) for _, r in rules):
+                    monitor.reset()
+                    return
+                if not (
+                    readable
+                    and 0 <= time.time() - stamp < ALERT_FRAME_MAX_AGE
+                    and camera_state.camera_config.detect.enabled
+                    and self.frame_manager.frame_is_current(frame_name, stamp)
+                    and engine.permitted(camera)
+                    and engine.detector_ready(camera)
+                ):
+                    monitor.reset()
+                    return
+                for match in monitor.observe(
+                    camera, camera_state.camera_config, rules, stamp, tracks.values()
+                ):
+                    engine.enqueue_zone_match(match)
+
+            camera_state.on("zone_frame", zone_frame)
+            camera_state.on("zone_reset", monitor.reset)
 
         with self.camera_states_lock:
             self.camera_states[camera] = camera_state
@@ -550,6 +588,49 @@ class TrackedObjectProcessor(threading.Thread):
             event.data = data
             event.save()
 
+    def update_activity(self, payload: dict[str, Any]) -> None:
+        """Attach activity to a person without changing their identity or retention."""
+        camera, event_id, incident = (
+            payload["camera"],
+            payload["id"],
+            payload["incident"],
+        )
+        state = self.camera_states.get(camera)
+        obj = state.tracked_objects.get(event_id) if state else None
+        if state is None or obj is None or obj.obj_data.get("end_time") is not None:
+            # Ordered behind the object's end message on the same publisher.
+            # Never send another ordinary update after end: it would reopen state.
+            self.event_sender.publish(
+                (
+                    EventTypeEnum.activity,
+                    EventStateEnum.update,
+                    camera,
+                    "",
+                    payload,
+                    None,
+                )
+            )
+            return
+        if obj.obj_data["label"] != "person" or obj.false_positive:
+            return
+        summaries = merge_activity(
+            obj.obj_data.get("activity_incidents", []), incident, camera, event_id
+        )
+        if summaries is not None:
+            obj.obj_data["activity_incidents"] = summaries
+            # No need to wait for a better thumbnail. Media eligibility and
+            # review severity are left exactly as the tracker computed them.
+            self.event_sender.publish(
+                (
+                    EventTypeEnum.tracked_object,
+                    EventStateEnum.update,
+                    camera,
+                    state.previous_frame_id or "",
+                    obj.to_dict(),
+                    state.current_frame_time,
+                )
+            )
+
     def save_lpr_snapshot(self, payload: tuple) -> None:
         # save the snapshot image
         (frame, event_id, camera) = payload
@@ -759,6 +840,11 @@ class TrackedObjectProcessor(threading.Thread):
         while not self.stop_event.is_set():
             # check for config updates
             updated_topics = self.camera_config_subscriber.check_for_updates()
+            for topic in ("enabled", "detect", "objects", "zones"):
+                for camera in updated_topics.get(topic, []):
+                    if state := self.camera_states.get(camera):
+                        for callback in state.callbacks["zone_reset"]:
+                            callback()
 
             # a single drain can carry several topics at once, so add and
             # remove are handled independently rather than as exclusive branches
@@ -847,6 +933,8 @@ class TrackedObjectProcessor(threading.Thread):
                     self.create_manual_event(payload)
                 elif topic.endswith(EventMetadataTypeEnum.manual_event_end.value):
                     self.end_manual_event(payload)
+                elif topic.endswith(EventMetadataTypeEnum.activity.value):
+                    self.update_activity(payload)
 
             try:
                 (
@@ -856,6 +944,8 @@ class TrackedObjectProcessor(threading.Thread):
                     current_tracked_objects,
                     motion_boxes,
                     regions,
+                    person_masks,
+                    detection_enabled,
                 ) = self.tracked_objects_queue.get(True, 1)
             except queue.Empty:
                 continue
@@ -873,7 +963,13 @@ class TrackedObjectProcessor(threading.Thread):
                 continue
 
             camera_state.update(
-                frame_name, frame_time, current_tracked_objects, motion_boxes, regions
+                frame_name,
+                frame_time,
+                current_tracked_objects,
+                motion_boxes,
+                regions,
+                person_masks,
+                detection_enabled,
             )
 
             self.update_mqtt_motion(camera, camera_config, frame_time, motion_boxes)

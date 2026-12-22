@@ -3,7 +3,7 @@
   "noRecordingsFoundForThisTime": "Inga inspelningar hittades vid den här tidpunkten",
   "noPreviewFoundFor": "Ingen förhandsvisning hittad för {{cameraName}}",
   "submitFrigatePlus": {
-    "title": "Skicka denna bild till Frigate+?",
+    "title": "Skicka denna bild till Plus?",
     "submit": "Skicka",
     "previewError": "Det gick inte att ladda förhandsgranskningen av ögonblicksbilden. Inspelningen är kanske inte tillgänglig just nu."
   },
@@ -30,32 +30,15 @@
       }
     },
     "decodedFrames": "Avkodade bildrutor:",
-    "droppedFrameRate": "Andel förlorade bildrutor:",
-    "stream": "Ström:",
-    "streamAuto": "{{stream}} (automatiskt)"
+    "droppedFrameRate": "Andel förlorade bildrutor:"
   },
   "toast": {
     "error": {
-      "submitFrigatePlusFailed": "Det gick inte att skicka bildrutan till Frigate+",
-      "playRecordingsFailed": "Det gick inte att spela upp inspelningarna (fel {{code}}): {{message}}"
+      "submitFrigatePlusFailed": "Det gick inte att skicka bildrutan till Plus"
     },
     "success": {
-      "submittedFrigatePlus": "Bildrutan har skickats till Frigate+"
+      "submittedFrigatePlus": "Bildrutan har skickats till Plus"
     }
   },
-  "cameraOff": "Kameran är avstängd",
-  "quality": {
-    "auto": "Automatiskt",
-    "autoLow": "Spelar med låg kvalitet (begränsad bandbredd)",
-    "autoLowCodec": "Spelar med låg kvalitet (originalet stöds inte av den här webbläsaren)",
-    "autoLowSaveData": "Spelar med låg kvalitet (datasparläge)",
-    "main": "Original",
-    "sub": "Låg",
-    "notSupportedBrowser": "Stöds inte av den här webbläsaren",
-    "label": "Kvalitet",
-    "noAudio": "Inget ljud",
-    "audioRate": "{{rate}} kHz ljud",
-    "audioCodecRate": "{{codec}} {{rate}} kHz",
-    "noRecordings": "Inga inspelningar i det här tidsintervallet"
-  }
+  "cameraOff": "Kameran är avstängd"
 }

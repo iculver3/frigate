@@ -8,6 +8,7 @@ export type OnvifProfile = {
 
 export type CameraPtzInfo = {
   name: string;
+  manufacturer?: string | null;
   features: PtzFeature[];
   presets: string[];
   profiles: OnvifProfile[];

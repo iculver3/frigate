@@ -1,13 +1,13 @@
 {
   "restart": {
-    "title": "Ești sigur că dorești să repornești Frigate?",
+    "title": "Ești sigur că dorești să repornești CameraAI?",
     "button": "Repornește",
     "restarting": {
-      "title": "Frigate repornește",
+      "title": "CameraAI repornește",
       "content": "Această pagină se va reâncărca automat în {{countdown}} secunde.",
       "button": "Forțează acum reîncărcarea"
     },
-    "description": "Acest lucru va opri temporar Frigate în timpul repornirii."
+    "description": "Acest lucru va opri temporar CameraAI în timpul repornirii."
   },
   "explore": {
     "plus": {
@@ -16,17 +16,17 @@
           "submitted": "Trimis"
         },
         "question": {
-          "label": "Confirmă această etichetă pentru Frigate Plus",
+          "label": "Confirmă această etichetă pentru Plus",
           "ask_a": "Este acest obiect un <code>{{label}}</code>?",
           "ask_an": "Este acest obiect un <code>{{label}}</code>?",
           "ask_full": "Este acest obiect un <code>{{untranslatedLabel}}</code> ({{translatedLabel}})?"
         },
         "toast": {
-          "error": "Trimiterea către Frigate+ a eșuat. Te rog să verifici conexiunea la rețea și să încerci din nou."
+          "error": "Trimiterea către Plus a eșuat. Te rog să verifici conexiunea la rețea și să încerci din nou."
         }
       },
       "submitToPlus": {
-        "label": "Trimite catre Frigate+",
+        "label": "Trimite catre Plus",
         "desc": "Obiectele din locațiile pe care dorești să le eviți nu sunt false-pozitive. Marcarea lor ca false-pozitive va induce confuzie modelul."
       }
     },
@@ -55,10 +55,10 @@
     "shareTimestamp": {
       "label": "Partajează timestamp-ul",
       "title": "Partajează timestamp-ul",
-      "description": "Partajează un URL cu timestamp al poziției actuale din player sau alege un timestamp personalizat. Reține că acesta nu este un URL de partajare publică și este accesibil doar utilizatorilor care au acces la Frigate și la această cameră.",
+      "description": "Partajează un URL cu timestamp al poziției actuale din player sau alege un timestamp personalizat. Reține că acesta nu este un URL de partajare publică și este accesibil doar utilizatorilor care au acces la CameraAI și la această cameră.",
       "custom": "Timestamp personalizat",
       "button": "Partajează URL-ul cu timestamp",
-      "shareTitle": "Timestamp review Frigate: {{camera}}"
+      "shareTitle": "Timestamp review CameraAI: {{camera}}"
     },
     "genaiDescription": {
       "toast": {
