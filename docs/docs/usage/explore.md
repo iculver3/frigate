@@ -3,6 +3,7 @@ id: explore
 title: Explore
 ---
 
+import TrainingVideo from "@site/src/components/TrainingVideo";
 import NavPath from "@site/src/components/NavPath";
 
 **Explore** is where you browse and search every **tracked object** CameraAI+ has saved. By default it groups recent objects by label; when [Semantic Search](/configuration/semantic_search) is enabled, you can also search by natural-language description or visual similarity. Selecting any object opens a detail pane with its snapshot, lifecycle, and metadata.
@@ -99,3 +100,7 @@ To act on many objects at once, Ctrl/Cmd-click or right-click to start a selecti
 ## Triggers
 
 From an object's actions menu, **Add trigger** sets up a per-camera trigger that uses Semantic Search to automate an action (a notification, sub label, or attribute) whenever a similar object appears. Triggers require Semantic Search and are managed under <NavPath path="Settings > Enrichments > Triggers" />. See [Triggers](/configuration/semantic_search#triggers) for full configuration and best practices.
+
+## Training video
+
+<TrainingVideo slug="explore" title="Find a specific tracked object" nav="Sidebar Explore icon, or /explore" duration="2:16" />

@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.459
+The Logs page shows a stream of log lines and lets you choose which source you are reading.
+
+00:00:04.579 --> 00:00:15.933
+CameraAI+ logs come from the application itself, go2rtc logs come from the streaming server, Nginx logs cover the web server in front of it, and Messages covers websocket traffic.
+
+00:00:16.053 --> 00:00:23.387
+A toggle group in the header switches between them, and the browser tab title reflects the source you selected so you can keep several open.
+
+00:00:24.000 --> 00:00:30.622
+Log lines are parsed rather than displayed as raw text, so the level is shown as a colored chip alongside the message.
+
+00:00:30.742 --> 00:00:34.867
+Use the level chips to narrow the stream down to the severities you care about.
+
+00:00:34.987 --> 00:00:41.223
+Follow behavior keeps the newest lines in view as they arrive, which is what you want while reproducing a problem.
+
+00:00:41.343 --> 00:00:46.681
+A keyboard shortcut scrolls back to the newest line when you have scrolled away to read something older.
+
+00:00:47.500 --> 00:00:55.999
+The log settings button opens the logging configuration, where you set a default level and, more usefully, a per-process level for one component.
+
+00:00:56.119 --> 00:01:05.711
+When you are troubleshooting, prefer raising one specific processor to debug rather than raising the default, because verbose logging is expensive and generates a lot of noise.
+
+00:01:05.831 --> 00:01:11.720
+Some debug paths only help when enabled deliberately, so turn them off again once you have what you need.
+
+00:01:12.500 --> 00:01:21.939
+Two buttons in the header let you copy the log text to the clipboard or download it as a file, which is how you attach logs to a bug report or share them with someone helping you.
+
+00:01:22.059 --> 00:01:25.411
+A log info dialog explains what each source contains.
+
+00:01:25.531 --> 00:01:35.090
+Before posting logs anywhere public, review them, because log output can include camera URLs and other details about your installation that you do not want to publish.

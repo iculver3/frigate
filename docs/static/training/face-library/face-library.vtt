@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.582
+The Face Library appears in the sidebar only for administrators, and only when face recognition is enabled in the configuration.
+
+00:00:07.702 --> 00:00:13.910
+Enable it under Settings, then Enrichments, then Face recognition, and restart CameraAI+.
+
+00:00:14.030 --> 00:00:23.924
+When a known person is recognized, their name is added to the object as a sub label, and that name then appears in the user interface, in filters, and in notifications.
+
+00:00:24.044 --> 00:00:27.512
+A person must be detected before a face can be detected.
+
+00:00:28.500 --> 00:00:31.291
+Use the Add Face button to start a new collection.
+
+00:00:31.411 --> 00:00:37.413
+The wizard asks for a face name, then an uploaded image showing that person's face from a front-facing angle.
+
+00:00:37.533 --> 00:00:41.497
+Build your training set in phases rather than uploading everything at once.
+
+00:00:41.617 --> 00:00:53.383
+Diversity matters far more than volume, and low quality images hurt recognition more than they help, so avoid blurry frames, extreme exposure, infrared gray scale, and hats or sunglasses.
+
+00:00:54.000 --> 00:01:02.326
+When CameraAI+ detects and attempts to recognize a face, the attempt appears in the Recent Recognitions tab along with its confidence score.
+
+00:01:02.446 --> 00:01:13.519
+Images are grouped by the person they were matched against, not by who they actually are, so a group labeled with a name can contain a crop that is really someone else that happened to score as a partial match.
+
+00:01:13.639 --> 00:01:17.535
+Read the name and score on each individual crop as that single attempt.
+
+00:01:18.500 --> 00:01:28.091
+From the Recent Recognitions tab you train a face as a new or existing person to improve future accuracy, and you reclassify a face when an existing assignment is wrong.
+
+00:01:28.211 --> 00:01:31.295
+Recognition is not decided one frame at a time.
+
+00:01:31.415 --> 00:01:42.052
+While a person is in view, CameraAI+ runs on many frames and the final sub label comes from all those attempts weighted by the area of each face, so larger closer faces count more.
+
+00:01:42.172 --> 00:01:48.193
+Rename, delete faces, and delete collections are available, and those deletions cannot be undone.

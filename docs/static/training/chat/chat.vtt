@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.605
+The Chat page is available to administrators, and only when at least one configured Generative AI provider has been given the chat role.
+
+00:00:07.725 --> 00:00:17.740
+Under Settings, then Enrichments, then Generative AI, each provider declares the roles it handles, which are chat, descriptions, embeddings, and transcribe.
+
+00:00:17.860 --> 00:00:20.853
+Each role may be assigned to exactly one provider.
+
+00:00:20.973 --> 00:00:29.496
+The configured model must be vision capable for chat, and running these models on a CPU is not recommended because inference times become impractical.
+
+00:00:30.500 --> 00:00:45.210
+The composer suggests starting requests, for example showing the recent events from the last hour, asking what the current status of your cameras is, getting a recap of what happened while you were away, or asking it to watch a camera and report when someone shows up.
+
+00:00:45.330 --> 00:00:47.529
+Use the New chat button to start over.
+
+00:00:47.649 --> 00:00:55.685
+When the configured model supports it, you can toggle thinking on or off directly from the composer, and reasoning can be expanded when it is shown.
+
+00:00:56.500 --> 00:01:02.263
+You can attach an event to a message so the assistant answers about real footage rather than in the abstract.
+
+00:01:02.383 --> 00:01:08.927
+Attached items appear as chips naming the label and the camera, and you can remove a chip or paste an event ID directly.
+
+00:01:09.047 --> 00:01:15.337
+Quick replies offer to find similar sightings, tell you more about this one, or say when else it was seen.
+
+00:01:15.457 --> 00:01:21.821
+Finding similar objects requires Semantic Search to be enabled, and each result shows a similarity score.
+
+00:01:22.500 --> 00:01:27.658
+Some assistant actions change something in CameraAI, and those prompt an approval dialog.
+
+00:01:27.778 --> 00:01:32.290
+Review the details, then approve, choose always allow, or reject.
+
+00:01:32.410 --> 00:01:35.757
+You cannot continue past a pending action until you answer it.
+
+00:01:35.877 --> 00:01:43.339
+Under Chat settings, Always allowed actions lists the actions the assistant may run without asking first, and you can reset that list.
+
+00:01:43.459 --> 00:01:46.206
+Read-only questions do not require approval.
+
+00:01:47.000 --> 00:01:49.291
+You can inspect the work behind an answer.
+
+00:01:49.411 --> 00:01:55.087
+Show tools reveals which tools were used, along with their calls, arguments, and results.
+
+00:01:55.207 --> 00:02:03.364
+Under Chat settings, Show stats displays the generation rate in tokens per second and the context size, either while generating or always.
+
+00:02:03.484 --> 00:02:06.274
+Auto-scroll follows new messages as they arrive.
+
+00:02:06.394 --> 00:02:10.420
+If a request fails, the page shows an error and you can try again.

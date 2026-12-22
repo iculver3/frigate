@@ -1,0 +1,52 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.681
+The System page collects diagnostics behind a set of tabs.
+
+00:00:03.801 --> 00:00:06.572
+Health reports notices about your installation.
+
+00:00:06.692 --> 00:00:12.404
+Cameras shows per-camera statistics, and Enrichments shows statistics for the enrichment features.
+
+00:00:12.524 --> 00:00:16.407
+General covers host level metrics and Storage covers disk usage.
+
+00:00:16.527 --> 00:00:22.547
+On narrow screens the tabs collapse into an overflow strip, and you can show all tabs or fewer from the header.
+
+00:00:23.500 --> 00:00:25.346
+The Health tab lists notices.
+
+00:00:25.466 --> 00:00:28.859
+When your installation is healthy the list is empty and says so.
+
+00:00:28.979 --> 00:00:40.366
+Each notice reports when it last occurred and how many times it has occurred since it was first seen, and notices that relate to a setting or a documentation page offer a button to open that settings page or link.
+
+00:00:40.486 --> 00:00:48.231
+Filter the list by severity, which is error, warning, or info, and you can show hidden notices to review the ones you dismissed.
+
+00:00:49.000 --> 00:00:52.719
+You have two ways to dismiss a notice, and they behave differently.
+
+00:00:52.839 --> 00:00:55.831
+Acknowledge hides it until the condition happens again.
+
+00:00:55.951 --> 00:00:59.612
+Mute never shows that notice again, and you can unmute it later.
+
+00:00:59.732 --> 00:01:08.041
+Hidden notices move to a hidden section that you can reveal with the show hidden filter, and Show all again restores every acknowledged and muted notice to the list.
+
+00:01:09.000 --> 00:01:12.590
+Several notices point at concrete configuration problems.
+
+00:01:12.710 --> 00:01:18.930
+A detector that stopped responding gets restarted, and a model file that failed to download will not be available.
+
+00:01:19.050 --> 00:01:23.143
+Detection that could not keep up reports the percentage of frames it skipped.
+
+00:01:23.263 --> 00:01:39.083
+High FFmpeg or detection CPU usage, a /dev/shm allocation that is below the recommended size, tracked object processing that could not keep up so camera frames were dropped, failed login attempts, and an available upstream version are all surfaced here too.

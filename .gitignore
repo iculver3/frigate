@@ -10,7 +10,6 @@ debug
 config/*
 !config/*.example
 models
-*.mp4
 *.db
 *.db-*
 *.csv

@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:10.326
+Open Alert Rules from the main navigation as an administrator to tell CameraAI+ when to send a notification, for example a push when a person enters a loading dock after closing.
+
+00:00:10.446 --> 00:00:12.589
+Rules are separate from Review alerts.
+
+00:00:12.709 --> 00:00:21.994
+A camera going offline can match a rule without creating a Review item, and to change which tracked objects appear in the Alerts tab you use Review configuration instead.
+
+00:00:22.114 --> 00:00:26.327
+The NVR evaluates enabled rules even when the rule editor is closed.
+
+00:00:27.000 --> 00:00:30.316
+Under Rule section you pick a category, then a condition.
+
+00:00:30.436 --> 00:00:33.982
+Motion and inactivity covers no motion and motion detected.
+
+00:00:34.102 --> 00:00:40.297
+Zone and area covers entered, exited, occupied, vacant, and unauthorized time-of-day entry.
+
+00:00:40.417 --> 00:00:43.384
+Object detection covers a specified object.
+
+00:00:43.504 --> 00:00:48.738
+There are also behavioral, environmental, audio, and camera health conditions.
+
+00:00:48.858 --> 00:00:55.864
+Only selectable entries are implemented, so grayed-out items are planned rather than features you can enable from camera settings.
+
+00:00:55.984 --> 00:01:01.466
+With All cameras, rules are evaluated per camera and do not give a camera a detector it lacks.
+
+00:01:02.000 --> 00:01:08.473
+Duration rules take a Permitted from and until time plus a time zone for that rule, and permitted hours can cross midnight.
+
+00:01:08.593 --> 00:01:16.171
+Active schedule is a separate filter for weekdays and weekends that uses the NVR's local time, not the camera's on-screen clock.
+
+00:01:16.291 --> 00:01:20.778
+Duration threshold controls how long a condition must hold before it matches.
+
+00:01:20.898 --> 00:01:32.145
+Alert cooldown limits how often the same rule can notify for the same camera, thirty minutes by default, and duration rules that offer repeat while active use a positive cooldown to space the reminders.
+
+00:01:33.000 --> 00:01:36.644
+Choose a severity, a cooldown, and at least one channel.
+
+00:01:36.764 --> 00:01:39.649
+New rules start paused unless you select Enable rule.
+
+00:01:39.769 --> 00:01:47.644
+Select Validate without sending to check the configuration and the camera prerequisites; validation neither saves the rule nor sends a message.
+
+00:01:47.764 --> 00:01:50.189
+Then select Save rule to start monitoring.
+
+00:01:50.309 --> 00:01:58.177
+In Saved rules you can pause or activate a rule without deleting its definition, and Clone opens a paused copy you can edit and save separately.
+
+00:01:59.000 --> 00:02:03.845
+Use Recent matches to tell a condition that never matched apart from a delivery problem.
+
+00:02:03.965 --> 00:02:12.933
+No match means you should check that the rule is enabled, that the active schedule includes the current time, and that camera notifications are enabled and not suspended.
+
+00:02:13.053 --> 00:02:19.274
+Queued means CameraAI+ queued the message for that channel, which does not confirm inbox or browser delivery.
+
+00:02:19.394 --> 00:02:28.910
+Unavailable means you should check notification setup, and you can use Send a test notification in Settings then Notifications to check the channel independently of the rule.
