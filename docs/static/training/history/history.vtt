@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.779
+History is the full-resolution recording viewer, and it has no menu item of its own.
+
+00:00:04.899 --> 00:00:06.517
+You reach it from another view.
+
+00:00:06.637 --> 00:00:12.289
+Clicking a review item in Review opens its recording scrubbed to just before the activity on that camera.
+
+00:00:12.409 --> 00:00:17.924
+The History button in a camera's single-camera view opens that camera about thirty seconds in the past.
+
+00:00:18.044 --> 00:00:21.857
+Opening a shared timestamp link jumps straight to that camera and moment.
+
+00:00:22.500 --> 00:00:27.303
+A toggle, or a drawer on mobile, switches the side panel between three modes.
+
+00:00:27.423 --> 00:00:38.592
+Timeline is a scrubbable vertical view of the selected camera, where horizontal lines represent motion and longer lines mean more motion, with review items shaded red for alerts and orange for detections.
+
+00:00:38.712 --> 00:00:43.851
+Events is a scrollable list of the camera's review items, and clicking one seeks the player.
+
+00:00:43.971 --> 00:00:47.643
+Detail turns the panel into an inspector for the objects in view.
+
+00:00:48.500 --> 00:00:56.724
+Drag the timeline handlebar to move through time, and the main player plus any secondary camera previews scrub together so everything stays in sync.
+
+00:00:56.844 --> 00:01:01.016
+Use the zoom buttons on the timeline to change from coarse to fine segments.
+
+00:01:01.136 --> 00:01:08.155
+On desktop, when more than one camera is available, a row of secondary previews shows the other cameras at the same moment.
+
+00:01:08.275 --> 00:01:14.472
+Clicking one makes it the main camera, so you can follow activity across cameras without losing your place.
+
+00:01:15.000 --> 00:01:24.314
+Detail mode lists one card per review item, each showing severity, start time, the labels involved, a count of tracked objects, and the duration.
+
+00:01:24.434 --> 00:01:29.112
+The active card is highlighted as the video plays, and clicking a card seeks to it.
+
+00:01:29.232 --> 00:01:37.402
+Expanding a card reveals the lifecycle of each object, a row per significant moment, where clicking a row seeks to that exact timestamp.
+
+00:01:37.522 --> 00:01:47.274
+The detail view settings also expose an annotation offset, a fine timing correction that aligns bounding boxes when your camera's snapshot and recording timestamps drift.
+
+00:01:48.000 --> 00:01:53.858
+On desktop the Actions menu, the film icon, collects what you can do with the footage you are viewing.
+
+00:01:53.978 --> 00:01:58.456
+Export saves a clip of a chosen range so it is never removed by retention.
+
+00:01:58.576 --> 00:02:06.620
+Share Timestamp generates a link to the current moment for another CameraAI+ user; it is an internal link, not a public share URL.
+
+00:02:06.740 --> 00:02:16.159
+Motion Search scans the recordings for changes in a region you draw, and admins also get Debug Replay, which replays a range back through the detection pipeline.

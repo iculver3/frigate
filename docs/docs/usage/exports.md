@@ -3,6 +3,8 @@ id: exports
 title: Exports
 ---
 
+import TrainingVideo from "@site/src/components/TrainingVideo";
+
 **Exports** are how you keep a specific piece of footage permanently.
 
 CameraAI+'s recordings are governed by your [retention settings](/configuration/record): once footage ages past its retention window (or, depending on your configuration, once it is only kept where motion, alerts, or detections occurred), it is deleted to free up disk space. An **export** saves a copy of a chosen time range to a separate location that is **never removed by retention**, so it stays available until you delete it yourself.
@@ -41,3 +43,7 @@ You can also select multiple exports at once to **delete** them in bulk, or to *
 A **case** groups related exports together: for example, all the clips from a single incident across multiple cameras. On the **Exports** page you can create a case with a name and description, add existing exports to it (or create a new case while exporting), and **download the entire case as a single archive** to hand off as one package.
 
 Exports that don't belong to a case appear under **Uncategorized Exports**. Deleting a case lets you either keep its exports (they move back to uncategorized) or delete them along with the case.
+
+## Training video
+
+<TrainingVideo slug="exports" title="Keep a clip permanently" nav="Sidebar Export icon, or /export (desktop)" duration="1:46" />

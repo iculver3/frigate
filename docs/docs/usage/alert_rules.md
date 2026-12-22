@@ -3,6 +3,8 @@ id: alert_rules
 title: Alert Rules
 ---
 
+import TrainingVideo from "@site/src/components/TrainingVideo";
+
 Open **Alert Rules** in the main navigation as an administrator to tell CameraAI+ when to send a notification. For example, you can request a push when a person enters a loading dock after closing, or an email when a camera stops delivering frames. The NVR evaluates enabled rules even when the rule editor is closed.
 
 Rules are separate from [Review alerts](/usage/review). A camera going offline can match a rule without creating a Review item. To change which tracked objects appear in the **Alerts** tab of Review, use [Review configuration](/configuration/review) instead.
@@ -53,3 +55,7 @@ Use **Recent matches** to distinguish a condition that never matched from a deli
 - **Unavailable:** Check [notification setup](/configuration/notifications). Email needs configured recipients and a working SMTP or SendGrid provider. Push needs a registered browser for a user with access to the camera. Use **Send a test notification** in **Settings → Notifications** to check the channel independently of the rule.
 
 Email and push can be selected together. SMS and webhook delivery are not available in the rule builder.
+
+## Training video
+
+<TrainingVideo slug="alert-rules" title="Decide when to send a notification" nav="Sidebar Alert Rules icon, or /alert-rules (admins)" duration="2:30" />

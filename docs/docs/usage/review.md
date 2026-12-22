@@ -3,6 +3,7 @@ id: review
 title: Review
 ---
 
+import TrainingVideo from "@site/src/components/TrainingVideo";
 import NavPath from "@site/src/components/NavPath";
 
 **Review** is where you triage what happened on your cameras. It groups activity into **review items**, segments of time on a single camera that bundle together the objects and audio that were active at once, and sorts them into **Alerts**, **Detections**, and **Motion**. From here you can scrub through activity, mark items as reviewed, filter, export, and jump to the full recording in [History](/usage/history).
@@ -138,3 +139,7 @@ To increase the speed of searches:
 When [Generative AI review](/configuration/genai/genai_review) is configured, CameraAI+ can generate a title, description, and threat classification for review items and surface them automatically in Review and History. Clicking the summary chip opens an **AI Analysis** dialog with the generated detail and any flagged concerns.
 
 In Review, an additional icon appears on unreviewed items that the AI classified as **suspicious** (Level 1) or **critical** (Level 2), so the activity that most warrants attention stands out before you open it. The icon goes away once the item has been reviewed.
+
+## Training video
+
+<TrainingVideo slug="review" title="Triage what happened on your cameras" nav="Sidebar Review icon, or /review" duration="2:04" />

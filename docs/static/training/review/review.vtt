@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.809
+Review groups activity into review items, which are segments of time on a single camera that bundle the objects and audio active at once.
+
+00:00:07.929 --> 00:00:12.365
+The toggle at the top switches between three severities and one is always selected.
+
+00:00:12.485 --> 00:00:19.877
+Alerts are what you most want to see, detections are everything else that was tracked, and Motion covers periods of significant motion.
+
+00:00:19.997 --> 00:00:24.962
+Review items are only created for a camera when object tracking and recording are enabled.
+
+00:00:25.500 --> 00:00:30.476
+Review items appear as a grid of thumbnail cards next to a vertical activity timeline.
+
+00:00:30.596 --> 00:00:33.333
+Hovering a card plays a short preview inline.
+
+00:00:33.453 --> 00:00:39.778
+Clicking a card opens its recording in History and marks the item as reviewed, which turns the object chip green.
+
+00:00:39.898 --> 00:00:46.337
+Reviewed state is tracked per user, so marking an item does not hide it for anyone else, and nothing is deleted.
+
+00:00:46.457 --> 00:00:48.885
+Footage stays until retention removes it.
+
+00:00:49.500 --> 00:00:56.013
+To act on several items at once, start a selection with a control click on desktop or a long press on mobile.
+
+00:00:56.133 --> 00:00:58.992
+Selected cards gain a ring in their severity color.
+
+00:00:59.112 --> 00:01:06.796
+Keyboard shortcuts speed this up: control or command plus A selects all, R marks the selection reviewed, and escape clears it.
+
+00:01:06.916 --> 00:01:13.455
+With items selected, an action bar appears for exporting, changing reviewed state, and deleting for admins.
+
+00:01:14.000 --> 00:01:17.290
+Use the filter controls in the header to narrow what is shown.
+
+00:01:17.410 --> 00:01:23.513
+Alerts and Detections can be filtered by camera, date, label, zone, and whether they are reviewed.
+
+00:01:23.633 --> 00:01:27.488
+The Motion tab filters by camera, date, and motion only.
+
+00:01:27.608 --> 00:01:31.103
+The calendar shows Last 24 Hours until you pick a day.
+
+00:01:31.223 --> 00:01:37.350
+An underline under a day means recordings exist, and a colored dot means there is unreviewed activity that day.
+
+00:01:38.000 --> 00:01:42.389
+The Motion tab is where you look for activity that never became a tracked object.
+
+00:01:42.509 --> 00:01:53.624
+Motion Previews shows preview clips for those ranges, with a heatmap overlay, a speed control, and a sixteen by sixteen filter grid that keeps only clips with motion in the cells you select.
+
+00:01:53.744 --> 00:02:03.326
+Motion Search goes further and re-analyzes the saved recordings inside a region you draw, so it can find changes that were missed, for example inside a motion mask.

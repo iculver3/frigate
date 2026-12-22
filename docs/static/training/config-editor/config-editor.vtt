@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.039
+The Configuration Editor shows the raw configuration file and lets you edit it as text.
+
+00:00:05.159 --> 00:00:15.403
+Most changes are better made in Settings, because those pages are forms with validation, they tell you when a change needs a restart, and they show you exactly which fields will change.
+
+00:00:15.523 --> 00:00:24.467
+Use the editor when a setting has no form field, when you want to paste a block of configuration, or when you are reviewing what the current effective file looks like.
+
+00:00:25.000 --> 00:00:26.858
+Two save actions are available.
+
+00:00:26.978 --> 00:00:35.409
+Save Only writes the file without restarting CameraAI+, which is what you want when the change does not need a restart or when you intend to restart later.
+
+00:00:35.529 --> 00:00:41.709
+Save and Restart writes the file and restarts the process, which is required for settings that are read at startup.
+
+00:00:41.829 --> 00:00:49.549
+Copy Config puts the current configuration on your clipboard, which is a safe read-only way to keep a copy before you change anything.
+
+00:00:50.500 --> 00:01:02.328
+If the configuration file fails validation, CameraAI+ starts in safe mode and the page is labeled Config Editor, Safe Mode, with a message saying that safe mode is active because of a validation error.
+
+00:01:02.448 --> 00:01:03.920
+This is your way back in.
+
+00:01:04.040 --> 00:01:08.364
+Open the editor, correct the invalid value, then save and restart.
+
+00:01:08.484 --> 00:01:12.765
+Editing in safe mode is the intended recovery path, not a workaround.
+
+00:01:13.500 --> 00:01:19.465
+If you navigate away while you have unsaved edits, the editor asks whether you want to exit without saving.
+
+00:01:19.585 --> 00:01:24.902
+Confirming discards those edits, so use Save Only if you want to keep them and restart later.
+
+00:01:25.022 --> 00:01:33.350
+Because the editor writes the file directly, there is no pending-changes preview like the one in Settings, so read the file carefully before you save.

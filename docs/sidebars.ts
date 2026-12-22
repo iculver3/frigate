@@ -13,6 +13,7 @@ const sidebars: SidebarsConfig = {
       "usage/explore",
       "usage/exports",
     ],
+    Training: ["training"],
     Configuration: [
       "configuration/config",
       "configuration/config_overrides",

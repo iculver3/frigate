@@ -3,6 +3,7 @@ id: history
 title: History
 ---
 
+import TrainingVideo from "@site/src/components/TrainingVideo";
 import NavPath from "@site/src/components/NavPath";
 
 **History** is CameraAI+'s full-resolution recording viewer. Unlike Live, Review, and Explore, there is no menu item for it. You reach it from within another view, then scrub the timeline, switch cameras, inspect a tracked object's lifecycle, and export or share any moment.
@@ -73,3 +74,7 @@ When [Generative AI review](/configuration/genai/genai_review) is configured, Ca
 - **In the Detail side panel**: the item's card shows the title alongside its tracking details.
 
 Clicking any of these opens the **AI Analysis** dialog with the generated detail and any flagged concerns for that item.
+
+## Training video
+
+<TrainingVideo slug="history" title="Scrub through recorded footage" nav="Reached from Review, Live, or a share link (no menu item)" duration="2:17" />

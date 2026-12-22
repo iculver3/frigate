@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CameraAI+ Training Videos</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0b1324;color:#e5edf9;font:16px/1.55 system-ui,sans-serif}
+header,main{max-width:1500px;margin:auto;padding:24px}h1{margin:0;color:#fff}a{color:#69d4ee}
+.notice{background:#17263d;border-left:4px solid #58c9e8;padding:16px;margin:20px 0}
+.layout{display:grid;grid-template-columns:350px minmax(0,1fr);gap:24px}nav{max-height:85vh;overflow:auto}
+input{width:100%;padding:12px;background:#17263d;color:white;border:1px solid #526681;border-radius:6px}
+button{font:inherit;cursor:pointer}nav button{display:block;width:100%;text-align:left;border:1px solid #33435a;
+background:#142139;color:#e5edf9;padding:12px;margin:8px 0;border-radius:6px}
+nav button[aria-current=true]{border-color:#58c9e8;background:#203751}small{display:block;color:#b3c3d9}
+video{width:100%;background:black;border-radius:8px}.caption{min-height:90px;padding:16px;font-size:20px;
+background:#17263d;border-radius:6px;text-align:center}h2{margin:0 0 8px}.actions{display:flex;flex-wrap:wrap;gap:20px;margin:16px 0}
+details{margin-top:20px;padding:16px;background:#142139}section.step{border-top:1px solid #33435a;padding:12px 0}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}nav{max-height:300px}}
+</style></head><body><header><h1>CameraAI+ Training Videos</h1>
+<p>{{LESSON_COUNT}} short lessons &middot; {{MINUTES}} minutes total &middot; English narration &middot; 1080p MP4</p>
+<div class="notice">These are narrated concept videos, not screen recordings. No camera footage, event data,
+or personal information is shown. Availability depends on your role and configuration, so admin-only pages and
+features that require an extra integration may not appear on your installation.</div>
+<a href="./catalog.json">Download the catalog as JSON</a>
+</header><main class="layout"><nav aria-label="Training lessons">
+<input id="search" type="search" aria-label="Find a lesson" placeholder="Search modules or features...">
+<div id="lessons"></div></nav><article><h2 id="title"></h2><p id="module"></p>
+<video id="player" controls playsinline preload="metadata"></video>
+<div id="caption" class="caption" aria-label="Synchronized English captions"></div>
+<div class="actions"><a id="download">Open / download MP4</a><a id="vtt">Download captions</a></div>
+<p id="nav-path"></p><p id="coverage"></p><a id="doc-link">Read the full documentation page</a>
+<details><summary>Lesson transcript and steps</summary><div id="transcript"></div></details>
+<noscript>Enable JavaScript to use the catalog, or open the MP4 files directly from this folder.</noscript>
+</article></main><script>
+const lessons={{LESSONS_JSON}};
+const player=document.querySelector('#player'), caption=document.querySelector('#caption');
+let active=lessons[0];
+function clock(s){const n=Math.round(s);return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`}
+function list(){
+ const query=document.querySelector('#search').value.toLowerCase(), box=document.querySelector('#lessons');
+ box.replaceChildren();
+ const matches=lessons.filter(x=>(x.title+' '+x.menu+' '+x.covers.join(' ')).toLowerCase().includes(query));
+ if(!matches.length){
+  const p=document.createElement('p');p.setAttribute('role','status');
+  p.textContent='No lessons match your search.';box.append(p);
+ }
+ matches.forEach(x=>{
+  const b=document.createElement('button');b.type='button';b.dataset.lesson=x.slug;b.setAttribute('aria-current',String(x.slug===active.slug));
+  b.append(document.createTextNode(x.menu+' \u00b7 '+x.title));
+  const meta=document.createElement('small');meta.textContent=clock(x.duration)+' \u00b7 '+x.menu;b.append(meta);
+  b.onclick=()=>select(x);box.append(b);
+ });
+}
+function select(x){
+ active=x;player.pause();player.replaceChildren();
+ const track=document.createElement('track');track.kind='captions';track.label='English';track.srclang='en';
+ track.src=x.captions;player.append(track);
+ player.src=x.video;player.poster=x.poster;player.load();caption.textContent='Select Play to begin. Captions appear here.';
+ document.querySelector('#title').textContent=x.title;
+ document.querySelector('#module').textContent=x.menu+' \u00b7 '+clock(x.duration);
+ document.querySelector('#download').href=x.video;document.querySelector('#vtt').href=x.captions;
+ document.querySelector('#nav-path').textContent='Where to find it: '+x.nav;
+ document.querySelector('#doc-link').href='/docs/'+x.doc;
+ document.querySelector('#coverage').textContent='Covers: '+x.covers.join(' \u00b7 ');
+ const transcript=document.querySelector('#transcript');transcript.replaceChildren();
+ x.scenes.forEach(s=>{const section=document.createElement('section');section.className='step';
+ const h=document.createElement('h3');h.textContent=clock(s.start)+' \u00b7 '+s.title;
+ const p=document.createElement('p');p.textContent=s.narration;section.append(h,p);transcript.append(section)});
+ history.replaceState(null,'','#'+x.slug);list();
+}
+player.addEventListener('timeupdate',()=>{
+ const cue=active.cues.find(c=>player.currentTime>=c.start&&player.currentTime<c.end);
+ caption.textContent=cue?cue.text:'';
+});
+document.querySelector('#search').addEventListener('input',list);
+window.addEventListener('hashchange',()=>{
+ const lesson=lessons.find(x=>x.slug===location.hash.slice(1))||lessons[0];
+ if(lesson.slug!==active.slug) select(lesson);
+});
+select(lessons.find(x=>x.slug===location.hash.slice(1))||lessons[0]);
+</script></body></html>

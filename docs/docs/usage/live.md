@@ -3,6 +3,7 @@ id: live
 title: Live View
 ---
 
+import TrainingVideo from "@site/src/components/TrainingVideo";
 import NavPath from "@site/src/components/NavPath";
 
 **Live view** is CameraAI+'s real-time dashboard and the page you land on by default. It shows all of your cameras at a glance, streams your most recent alerts across the top, and lets you open any camera in a full-resolution single-camera view with audio, two-way talk, PTZ, and on-demand recording controls.
@@ -116,3 +117,7 @@ See [Recording](/configuration/record) and [Snapshots](/configuration/snapshots)
 For ONVIF cameras that support it, a control panel provides pan/tilt arrows, **zoom**, **focus**, and saved **presets**. You can also enable a **click-to-move / drag-to-zoom** overlay: click a point in the frame to center the camera there, or drag a box to pan and zoom to that area (dragging top-left to bottom-right zooms in, the reverse zooms out).
 
 For continuous, automatic tracking of a moving object, see [Autotracking](/configuration/autotracking).
+
+## Training video
+
+<TrainingVideo slug="live" title="Watch your cameras in real time" nav="Sidebar icon 1, or the home icon at /" duration="1:58" />
