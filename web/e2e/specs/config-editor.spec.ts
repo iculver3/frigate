@@ -226,7 +226,8 @@ test.describe("Config Editor — Cmd+S keyboard shortcut @medium", () => {
 
     // Focus the editor so Monaco's keybinding receives the shortcut.
     await frigateApp.page.locator(".monaco-editor").first().click();
-    await frigateApp.page.keyboard.press("ControlOrMeta+s");
+    // Monaco sees the desktop project's Linux user agent even on macOS hosts.
+    await frigateApp.page.keyboard.press("Control+s");
 
     await expect
       .poll(() => capture.capturedUrl(), { timeout: 5_000 })

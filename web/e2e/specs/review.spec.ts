@@ -160,7 +160,11 @@ test.describe("Review recording deletion @critical @mobile", () => {
       .check();
     await expect(page.getByText("2 selected", { exact: true })).toBeVisible();
 
-    const remove = page.getByRole("button", { name: "Delete", exact: true });
+    const remove = page
+      .getByRole("main")
+      .getByRole("button", { name: "Delete", exact: true });
+    // Clearing the batch changes the title before the exit animation ends.
+    const alertDialog = page.getByRole("alertdialog", { includeHidden: true });
     const dialog = page.getByRole("alertdialog", {
       name: "Delete selected recordings",
     });
@@ -168,7 +172,7 @@ test.describe("Review recording deletion @critical @mobile", () => {
     await expect(dialog).toContainText("2 review items");
     await expect(dialog).toContainText("front_door, backyard");
     await dialog.getByRole("button", { name: "Cancel" }).click();
-    await expect(dialog).toBeHidden();
+    await expect(alertDialog).toHaveCount(0);
     expect(requests).toEqual([]);
 
     await remove.click();
@@ -178,6 +182,7 @@ test.describe("Review recording deletion @critical @mobile", () => {
     ).toBeVisible();
     await expect(card(start).getByRole("checkbox")).toBeChecked();
     await expect(card(start + 1).getByRole("checkbox")).toBeChecked();
+    await expect(alertDialog).toHaveCount(0);
     await remove.click();
     await dialog.getByRole("button", { name: "Delete", exact: true }).click();
     await expect(card(start)).toHaveCount(0);

@@ -24,6 +24,13 @@ export class LivePage extends BasePage {
     return this.page.getByText("Back", { exact: true });
   }
 
+  get streamingSettingsButton(): Locator {
+    return this.page.getByRole("button", {
+      name: "Streaming Settings",
+      exact: true,
+    });
+  }
+
   /** History button on the single-camera view header (desktop text). */
   get historyButton(): Locator {
     return this.page.getByText("History", { exact: true });

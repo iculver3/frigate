@@ -106,7 +106,7 @@ async function mockGo2rtc(page: Page, failing: string[] = []) {
 async function openDesktopSettings(page: Page) {
   const live = new LivePage(page, true);
   await expect(live.backButton).toBeVisible({ timeout: 10_000 });
-  await page.locator("button:has(svg)").last().click();
+  await live.streamingSettingsButton.click();
   const menu = page.locator('[role="menu"], [data-radix-menu-content]').first();
   await expect(menu).toBeVisible({ timeout: 3_000 });
   return menu;

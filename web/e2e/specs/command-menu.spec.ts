@@ -228,7 +228,9 @@ test.describe("Command menu - permissions @high", () => {
   );
 
   test("viewers get cameras but no admin entries", async ({ frigateApp }) => {
-    await frigateApp.installDefaults({ profile: viewerProfile() });
+    await frigateApp.installDefaults({
+      profile: viewerProfile({ allowed_cameras: ["front_door"] }),
+    });
     await frigateApp.goto("/");
     await openMenu(frigateApp);
 

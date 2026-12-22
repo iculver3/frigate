@@ -80,10 +80,7 @@ test.describe("WebRTC availability gating @critical", () => {
     const live = new LivePage(frigateApp.page, true);
     await expect(live.backButton).toBeVisible({ timeout: 10_000 });
 
-    // Open the desktop camera-settings dropdown (the FaCog gear is the last
-    // button-like trigger in the single-camera header).
-    const gearButtons = frigateApp.page.locator("button:has(svg)");
-    await gearButtons.last().click();
+    await live.streamingSettingsButton.click();
 
     const menu = frigateApp.page
       .locator('[role="menu"], [data-radix-menu-content]')
@@ -201,8 +198,7 @@ test.describe("WebRTC availability gating @critical", () => {
     const live = new LivePage(frigateApp.page, true);
     await expect(live.backButton).toBeVisible({ timeout: 10_000 });
 
-    const gearButtons = frigateApp.page.locator("button:has(svg)");
-    await gearButtons.last().click();
+    await live.streamingSettingsButton.click();
 
     const menu = frigateApp.page
       .locator('[role="menu"], [data-radix-menu-content]')
@@ -260,7 +256,7 @@ test.describe("WebRTC availability gating @critical", () => {
     const live = new LivePage(frigateApp.page, true);
     await expect(live.backButton).toBeVisible({ timeout: 10_000 });
 
-    await frigateApp.page.locator("button:has(svg)").last().click();
+    await live.streamingSettingsButton.click();
 
     const menu = frigateApp.page
       .locator('[role="menu"], [data-radix-menu-content]')
@@ -309,8 +305,7 @@ test.describe("WebRTC availability gating @critical", () => {
     const live = new LivePage(frigateApp.page, true);
     await expect(live.backButton).toBeVisible({ timeout: 10_000 });
 
-    const gearButtons = frigateApp.page.locator("button:has(svg)");
-    await gearButtons.last().click();
+    await live.streamingSettingsButton.click();
 
     const menu = frigateApp.page
       .locator('[role="menu"], [data-radix-menu-content]')
@@ -360,8 +355,7 @@ test.describe("WebRTC availability gating @critical", () => {
     const live = new LivePage(frigateApp.page, true);
     await expect(live.backButton).toBeVisible({ timeout: 10_000 });
 
-    const gearButtons = frigateApp.page.locator("button:has(svg)");
-    await gearButtons.last().click();
+    await live.streamingSettingsButton.click();
 
     const menu = frigateApp.page
       .locator('[role="menu"], [data-radix-menu-content]')

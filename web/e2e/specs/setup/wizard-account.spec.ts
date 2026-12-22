@@ -103,6 +103,7 @@ test.describe("setup wizard account @high @mobile", () => {
         username: "family",
         password: "a-long-enough-password",
         role: "viewer",
+        camera_groups: [],
       });
   });
 

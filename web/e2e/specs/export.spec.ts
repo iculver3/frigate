@@ -1340,7 +1340,9 @@ test.describe("Multi-Camera Export from History @high", () => {
   });
 
   test("viewers can export without a case", async ({ frigateApp }) => {
-    await frigateApp.installDefaults({ profile: viewerProfile() });
+    await frigateApp.installDefaults({
+      profile: viewerProfile({ allowed_cameras: ["front_door"] }),
+    });
 
     let capturedPayload: Record<string, unknown> | null = null;
     await frigateApp.page.route("**/api/exports/batch", async (route) => {
