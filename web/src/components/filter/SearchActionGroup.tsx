@@ -34,11 +34,14 @@ export default function SearchActionGroup({
 }: SearchActionGroupProps) {
   const { t } = useTranslation(["components/filter"]);
   const isAdmin = useIsAdmin();
+  const [deleting, setDeleting] = useState(false);
   const onClearSelected = useCallback(() => {
     setSelectedObjects([]);
   }, [setSelectedObjects]);
 
   const onDelete = useCallback(async () => {
+    if (!isAdmin || deleting || !selectedObjects.length) return;
+    setDeleting(true);
     await axios
       .delete(`events/`, {
         data: { event_ids: selectedObjects },
@@ -60,8 +63,16 @@ export default function SearchActionGroup({
         toast.error(t("trackedObjectDelete.toast.error", { errorMessage }), {
           position: "top-center",
         });
-      });
-  }, [selectedObjects, setSelectedObjects, pullLatestData, t]);
+      })
+      .finally(() => setDeleting(false));
+  }, [
+    isAdmin,
+    deleting,
+    selectedObjects,
+    setSelectedObjects,
+    pullLatestData,
+    t,
+  ]);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [bypassDialog, setBypassDialog] = useState(false);
@@ -81,10 +92,7 @@ export default function SearchActionGroup({
 
   return (
     <>
-      <AlertDialog
-        open={deleteDialogOpen}
-        onOpenChange={() => setDeleteDialogOpen(!deleteDialogOpen)}
-      >
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
@@ -105,6 +113,7 @@ export default function SearchActionGroup({
             </AlertDialogCancel>
             <AlertDialogAction
               className={buttonVariants({ variant: "destructive" })}
+              disabled={deleting}
               onClick={onDelete}
             >
               {t("button.delete", { ns: "common" })}
@@ -122,21 +131,26 @@ export default function SearchActionGroup({
             })}
           </div>
           <div className="p-1">{"|"}</div>
-          <div
+          <button
+            type="button"
+            disabled={deleting}
             className="cursor-pointer p-2 text-primary hover:rounded-lg hover:bg-secondary"
             onClick={onClearSelected}
           >
             {t("button.unselect", { ns: "common" })}
-          </div>
+          </button>
           {selectedObjects.length < totalItems && (
             <>
               <div className="p-1">{"|"}</div>
-              <div
+              <button
+                type="button"
+                disabled={deleting}
+                title={t("selectLoaded", { ns: "views/explore" })}
                 className="cursor-pointer p-2 text-primary hover:rounded-lg hover:bg-secondary"
                 onClick={onSelectAllObjects}
               >
-                {t("select_all", { ns: "views/events" })}
-              </div>
+                {t("selectAll", { ns: "views/explore" })}
+              </button>
             </>
           )}
         </div>
@@ -146,6 +160,7 @@ export default function SearchActionGroup({
               className="flex items-center gap-2 p-2"
               aria-label={t("button.delete", { ns: "common" })}
               size="sm"
+              disabled={deleting}
               onClick={handleDelete}
             >
               <HiTrash className="text-secondary-foreground" />

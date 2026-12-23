@@ -34,6 +34,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { use24HourTime } from "@/hooks/use-date-utils";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import { useAllowedCameras } from "@/hooks/use-allowed-cameras";
 
@@ -87,14 +88,15 @@ export default function SearchView({
   // set by in-app links, since an iOS home screen app has no back gesture
   const canGoBack = location.state?.canGoBack === true;
 
-  const { data: exploreEvents } = useSWR<SearchResult[]>(
+  const isSummary =
     (!searchFilter || Object.keys(searchFilter).length === 0) &&
-      !searchTerm &&
-      defaultView === "summary"
-      ? ["events/explore", { limit: isMobileOnly ? 5 : 10 }]
-      : null,
-    { revalidateOnFocus: true },
-  );
+    !searchTerm &&
+    defaultView === "summary";
+  const { data: exploreEvents, mutate: refreshSummary } = useSWR<
+    SearchResult[]
+  >(isSummary ? ["events/explore", { limit: isMobileOnly ? 5 : 10 }] : null, {
+    revalidateOnFocus: true,
+  });
 
   // grid
 
@@ -256,7 +258,18 @@ export default function SearchView({
 
   // search interaction
 
-  const [selectedObjects, setSelectedObjects] = useState<string[]>([]);
+  const objectIds = useMemo(
+    () =>
+      new Set(
+        (isSummary ? exploreEvents : uniqueResults)?.map((item) => item.id),
+      ),
+    [isSummary, exploreEvents, uniqueResults],
+  );
+  const [selection, setSelectedObjects] = useState<string[]>([]);
+  const selectedObjects = useMemo(
+    () => selection.filter((id) => objectIds.has(id)),
+    [selection, objectIds],
+  );
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const onSelectSearch = useCallback(
@@ -288,21 +301,24 @@ export default function SearchView({
   );
 
   const onSelectAllObjects = useCallback(() => {
-    if (!uniqueResults || uniqueResults.length == 0) {
-      return;
-    }
+    setSelectedObjects(
+      selectedObjects.length < objectIds.size ? [...objectIds] : [],
+    );
+  }, [objectIds, selectedObjects.length]);
 
-    if (selectedObjects.length < uniqueResults.length) {
-      setSelectedObjects(uniqueResults.map((value) => value.id));
-    } else {
-      setSelectedObjects([]);
-    }
-  }, [uniqueResults, selectedObjects]);
+  const renderSelection = (item: SearchResult) => (
+    <Checkbox
+      className="absolute right-1 top-1 z-40 size-6 rounded-md bg-background/90 shadow"
+      aria-label={t("selectObject", { camera: item.camera, label: item.label })}
+      checked={selectedObjects.includes(item.id)}
+      onCheckedChange={() => onSelectSearch(item, true)}
+    />
+  );
 
   useEffect(() => {
     setSelectedObjects([]);
     // unselect items when search term or filter changes
-  }, [searchTerm, searchFilter]);
+  }, [searchTerm, searchFilter, isSummary]);
 
   // confidence score
 
@@ -373,7 +389,7 @@ export default function SearchView({
 
   const onKeyboardShortcut = useCallback(
     (key: string | null, modifiers: KeyModifiers) => {
-      if (inputFocused) {
+      if (inputFocused || (key === "a" && searchDetail)) {
         return false;
       }
 
@@ -405,6 +421,7 @@ export default function SearchView({
       uniqueResults,
       exploreEvents,
       inputFocused,
+      searchDetail,
       onSelectAllObjects,
       goToPrevious,
       goToNext,
@@ -581,6 +598,15 @@ export default function SearchView({
             <div className="flex flex-row gap-2">
               {selectedObjects.length == 0 ? (
                 <>
+                  {objectIds.size > 0 && (
+                    <Button
+                      className="shrink-0"
+                      onClick={onSelectAllObjects}
+                      title={t("selectLoaded")}
+                    >
+                      {t("selectAll")}
+                    </Button>
+                  )}
                   <SearchFilterGroup
                     className={cn(
                       "w-full justify-between md:justify-start lg:justify-end",
@@ -608,9 +634,9 @@ export default function SearchView({
                   <SearchActionGroup
                     selectedObjects={selectedObjects}
                     setSelectedObjects={setSelectedObjects}
-                    pullLatestData={refresh}
+                    pullLatestData={isSummary ? refreshSummary : refresh}
                     onSelectAllObjects={onSelectAllObjects}
-                    totalItems={uniqueResults.length}
+                    totalItems={objectIds.size}
                   />
                 </div>
               )}
@@ -623,7 +649,7 @@ export default function SearchView({
         ref={contentRef}
         className="no-scrollbar flex flex-1 flex-wrap content-start gap-2 overflow-y-auto"
       >
-        {uniqueResults?.length == 0 && !isLoading && (
+        {!isSummary && uniqueResults?.length == 0 && !isLoading && (
           <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center">
             <LuSearchX className="size-16" />
             {t("noTrackedObjects")}
@@ -674,9 +700,10 @@ export default function SearchView({
                           }
                         }}
                       />
+                      {renderSelection(value)}
                       {(searchTerm ||
                         searchFilter?.search_type?.includes("similarity")) && (
-                        <div className={cn("absolute right-2 top-2 z-40")}>
+                        <div className={cn("absolute right-1 top-9 z-40")}>
                           <Tooltip>
                             <TooltipTrigger>
                               <Chip
@@ -754,18 +781,18 @@ export default function SearchView({
           </>
         )}
       </div>
-      {searchFilter &&
-        Object.keys(searchFilter).length === 0 &&
-        !searchTerm &&
-        defaultView == "summary" && (
-          <div className="scrollbar-container flex size-full flex-col overflow-y-auto">
-            <ExploreView
-              setSearchDetail={(item) => setSelectedId(item?.id)}
-              setSimilaritySearch={setSimilaritySearch}
-              onSelectSearch={onSelectSearch}
-            />
-          </div>
-        )}
+      {isSummary && (
+        <div className="scrollbar-container flex size-full flex-col overflow-y-auto">
+          <ExploreView
+            setSearchDetail={(item) =>
+              item && onSelectSearch(item, selectedObjects.length > 0)
+            }
+            renderSelection={renderSelection}
+            setSimilaritySearch={setSimilaritySearch}
+            onSelectSearch={onSelectSearch}
+          />
+        </div>
+      )}
     </div>
   );
 }

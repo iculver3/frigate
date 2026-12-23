@@ -1,5 +1,8 @@
 {
   "documentTitle": "Explore - CameraAI",
+  "selectObject": "Select {{label}} from {{camera}}",
+  "selectAll": "Select All",
+  "selectLoaded": "Select all loaded objects in this view",
   "generativeAI": "Generative AI",
   "exploreMore": "Explore more {{label}} objects",
   "exploreIsUnavailable": {
