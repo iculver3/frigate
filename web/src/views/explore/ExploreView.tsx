@@ -25,12 +25,14 @@ import { getTranslatedLabel } from "@/utils/i18n";
 import { LuSearchX } from "react-icons/lu";
 
 type ExploreViewProps = {
+  renderSelection: (item: SearchResult) => React.ReactNode;
   setSearchDetail: (search: SearchResult | undefined) => void;
   setSimilaritySearch: (search: SearchResult) => void;
   onSelectSearch: (item: SearchResult, ctrl: boolean, page?: SearchTab) => void;
 };
 
 export default function ExploreView({
+  renderSelection,
   setSearchDetail,
   setSimilaritySearch,
   onSelectSearch,
@@ -100,6 +102,7 @@ export default function ExploreView({
     <div className="mx-2 space-y-4">
       {Object.entries(eventsByLabel).map(([label, filteredEvents]) => (
         <ThumbnailRow
+          renderSelection={renderSelection}
           key={label}
           searchResults={filteredEvents}
           isValidating={isValidating}
@@ -116,6 +119,7 @@ export default function ExploreView({
 }
 
 type ThumbnailRowType = {
+  renderSelection: ExploreViewProps["renderSelection"];
   label: string;
   labelType: EventType;
   searchResults?: SearchResult[];
@@ -127,6 +131,7 @@ type ThumbnailRowType = {
 };
 
 function ThumbnailRow({
+  renderSelection,
   label,
   labelType,
   searchResults,
@@ -166,6 +171,7 @@ function ThumbnailRow({
             key={event.id}
             className="relative aspect-square h-auto max-w-[20%] flex-grow md:max-w-[10%]"
           >
+            {renderSelection(event)}
             <ExploreThumbnailImage
               event={event}
               setSearchDetail={setSearchDetail}
