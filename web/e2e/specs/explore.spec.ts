@@ -34,6 +34,73 @@
  */
 
 import { test, expect } from "../fixtures/frigate-test";
+import events from "../fixtures/mock-data/events.json" with { type: "json" };
+import { viewerProfile } from "../fixtures/mock-data/profile";
+
+test.describe("Explore object selection", () => {
+  for (const summary of [true, false]) {
+    test(`${summary ? "summary" : "grid"} deletes only confirmed objects`, async ({
+      frigateApp,
+    }) => {
+      const { page } = frigateApp;
+      let results = summary
+        ? events
+        : events.filter((e) => e.label === "person");
+      const requests: string[][] = [];
+      await page.route(/\/api\/events(?:\/explore)?\/?(\?.*)?$/, (route) => {
+        if (route.request().method() !== "DELETE") {
+          return route.fulfill({ json: results });
+        }
+        const ids: string[] = route.request().postDataJSON().event_ids;
+        requests.push(ids);
+        results = results.filter((event) => !ids.includes(event.id));
+        return route.fulfill({
+          json: { success: true, deleted_events: ids, not_found_events: [] },
+        });
+      });
+      await frigateApp.goto(summary ? "/explore" : "/explore?labels=person");
+      const boxes = page.getByRole("checkbox", { name: /^Select .* from / });
+      await expect(boxes).toHaveCount(results.length);
+      const all = page.getByRole("button", { name: "Select All", exact: true });
+      await all.click();
+      await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(
+        results.length,
+      );
+      await page.getByRole("button", { name: "Unselect" }).click();
+      await boxes.first().click();
+      const remove = page.getByRole("button", { name: "Delete", exact: true });
+      await remove.click();
+      const dialog = page.getByRole("alertdialog");
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      await expect(page.locator('[role="alertdialog"]')).toHaveCount(0);
+      expect(requests).toEqual([]);
+      await expect(boxes.first()).toBeChecked();
+      if (summary) await all.click();
+      const expected = (summary ? results : results.slice(0, 1)).map(
+        (e) => e.id,
+      );
+      const remaining = results.length - expected.length;
+      await remove.click();
+      await dialog.getByRole("button", { name: "Delete" }).click();
+      await expect.poll(() => requests).toEqual([expected]);
+      await expect(page.locator('[role="alertdialog"]')).toHaveCount(0);
+      await expect(boxes).toHaveCount(remaining);
+      await expect(remove).toHaveCount(0);
+    });
+  }
+
+  test("viewers cannot delete selected objects", async ({ frigateApp }) => {
+    await frigateApp.installDefaults({
+      profile: viewerProfile({ allowed_cameras: ["front_door"] }),
+      events: [events[0]],
+    });
+    await frigateApp.goto("/explore?labels=person");
+    const { page } = frigateApp;
+    await page.getByRole("button", { name: "Select All" }).click();
+    await expect(page.getByRole("button", { name: "Unselect" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
+  });
+});
 
 // Semantic search config override used by multiple tests. Using model:
 // "genai" (not in JINA_EMBEDDING_MODELS) sets isGenaiEmbeddings=true, which
